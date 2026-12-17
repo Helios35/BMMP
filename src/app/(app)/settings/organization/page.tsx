@@ -38,6 +38,7 @@ import {
   ORGANIZATION_PAGE_DESCRIPTION,
   RETURN_TO_SHIPMENT,
 } from "@/features/settings/copy";
+import { mayTakeFireCodeAction } from "@/domain/access/fire-code-actions";
 import { readOrganizationSettings } from "@/features/settings/read-organization-settings";
 import {
   readShipmentReturn,
@@ -145,7 +146,10 @@ export default async function OrganizationSettingsPage({
           returnTo={returnTo}
         />
         <ClockMethodCard sites={view.profiles.map((profile) => profile.site)} />
-        <SiteJurisdictionSection profiles={view.profiles} />
+        <SiteJurisdictionSection
+          profiles={view.profiles}
+          canRecordFireCode={mayTakeFireCodeAction(ctx.role, "record_profile")}
+        />
         <TermsOfServiceCard
           consent={view.consent}
           gate={view.gate}

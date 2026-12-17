@@ -98,6 +98,11 @@ function gapWords(reading: FireCodeReading, measure: string): string {
   return parts.join("; ");
 }
 
+function containerList(codes: readonly string[]): string {
+  if (codes.length <= 1) return codes[0] ?? "";
+  return `${codes.slice(0, -1).join(", ")} and ${codes[codes.length - 1] ?? ""}`;
+}
+
 function lineWords(
   reading: FireCodeReading,
   lines: readonly FireCodeLimitLine[],
@@ -106,27 +111,29 @@ function lineWords(
   const [first] = lines;
   if (first === undefined) return "";
   const limit = `${quantityText(first.limit)} ${first.unit}`;
-  const subject =
+  const codes = lines.flatMap((line) =>
+    line.subject.kind === "container" ? [line.subject.containerCode] : [],
+  );
+  // "All counted containers at the site: 152.07 cu ft, over …", "Container
+  // C-0007: 42.38 cu ft, over …", "Containers C-0007 and C-0008: each over …".
+  const lead =
     first.scope === "site"
-      ? SITE_SUBJECT
-      : `Container ${lines
-          .map((line) =>
-            line.subject.kind === "container" ? line.subject.containerCode : "",
-          )
-          .join(", ")}`;
-  const figure =
-    first.scope === "site"
-      ? `${quantityText(first.reading)} ${first.unit}`
-      : lines.length === 1
-        ? `${quantityText(first.reading)} ${first.unit}`
-        : "each";
+      ? `${SITE_SUBJECT}: ${quantityText(first.reading)} ${first.unit},`
+      : codes.length === 1
+        ? `Container ${codes[0] ?? ""}: ${quantityText(first.reading)} ${first.unit},`
+        : `Containers ${containerList(codes)}: each`;
   switch (state) {
     case "over":
-      return `${subject}: ${figure}, over the ${limit} limit (${first.citation}).`;
+      return `${lead} over the ${limit} limit (${first.citation}).`;
     case "approaching":
-      return `${subject}: ${figure}, approaching the ${limit} limit (${first.citation}). ${shareStatement(reading.share.words)}`;
-    case "cant_tell":
+      return `${lead} approaching the ${limit} limit (${first.citation}). ${shareStatement(reading.share.words)}`;
+    case "cant_tell": {
+      const subject =
+        first.scope === "site"
+          ? SITE_SUBJECT
+          : `${codes.length === 1 ? "Container" : "Containers"} ${containerList(codes)}`;
       return `${subject}: can't tell against the ${limit} limit (${first.citation}) — ${gapWords(reading, first.measure)}.`;
+    }
   }
 }
 

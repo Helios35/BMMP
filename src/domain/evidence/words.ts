@@ -70,3 +70,11 @@ export const PROHIBITED_PACK_PATTERNS: readonly RegExp[] = [
   /\bsafe\b/iu,
   /\bcheaper\b/iu,
 ];
+
+/** How the dialog marks a section before issuing (Rule 9.12) — "filled or a gap". */
+export const EVIDENCE_SECTION_STATUS_LABELS = {
+  filled: "Filled",
+  gap: "Has a gap",
+  none: NONE_IN_THIS_PERIOD,
+  not_held: NOT_HELD_HERE,
+} as const;

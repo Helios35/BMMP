@@ -18,6 +18,8 @@ import {
   emergencyVerification,
   type EmergencyVerification,
 } from "@/domain/transport/emergency-verification";
+import type { SiteFireCodeReading } from "@/domain/fire-code";
+import { readFireCodeReadings } from "@/features/fire-code/server/check";
 import { organizationSites, type OrganizationSite } from "./sites";
 
 /**
@@ -70,6 +72,13 @@ export interface SiteJurisdictionProfile {
   readonly rules: readonly SiteRuleRow[];
   /** The calendar day the versions were resolved against, in the **site's** zone (Rule 4.29). */
   readonly asOfDate: IsoDate;
+  /**
+   * The site's fire-code reading — the version in force, its edition and
+   * citation, and the profile it was read with (Rules 9.6, 9.7; UX §3.17).
+   */
+  readonly fireCode: SiteFireCodeReading | null;
+  /** Who recorded the current profile entry, by name. */
+  readonly fireProfileRecordedByName: string | null;
 }
 
 export interface ConsentRow {
@@ -173,6 +182,10 @@ export async function readOrganizationSettings(
   });
   const sites = organizationSites(organization, containers.items);
 
+  const fireCode = await readFireCodeReadings(ctx, asOf);
+  const fireCodeFor = (key: string): SiteFireCodeReading | null =>
+    fireCode.find((entry) => entry.site.key === key) ?? null;
+
   const chainCache = new Map<Uuid, readonly Jurisdiction[]>();
   const ruleCache = new Map<string, readonly SiteRuleRow[]>();
   const profiles: SiteJurisdictionProfile[] = [];
@@ -183,7 +196,14 @@ export async function readOrganizationSettings(
     if (site.jurisdictionId === null) {
       // E-13. **No fallback jurisdiction and no default threshold** (Rule 3.10):
       // the profile is empty and the screen says so.
-      profiles.push({ site, chain: [], rules: [], asOfDate });
+      profiles.push({
+        site,
+        chain: [],
+        rules: [],
+        asOfDate,
+        fireCode: fireCodeFor(site.key),
+        fireProfileRecordedByName: null,
+      });
       continue;
     }
 
@@ -193,11 +213,17 @@ export async function readOrganizationSettings(
       (await data.jurisdictions.chainFrom(ctx, site.jurisdictionId));
     chainCache.set(site.jurisdictionId, chain);
 
+    const siteFireCode = fireCodeFor(site.key);
     profiles.push({
       site,
       chain,
       rules: await rulesForChain(ctx, chain, asOfDate, ruleCache),
       asOfDate,
+      fireCode: siteFireCode,
+      fireProfileRecordedByName: await userName(
+        ctx,
+        siteFireCode?.profile?.recordedBy ?? null,
+      ),
     });
   }
 

@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 
+import { recheckFireCodeAfterWrite } from "@/features/fire-code/server/check";
 import { data } from "@/data";
 import type { RequestContext } from "@/data/contracts";
 import { civilDateInZone } from "@/domain/storage/clock-display";
@@ -179,6 +180,9 @@ export async function commitIntake(
       attribution,
     );
   }
+  // Rule 9.10 — a placement changes a counted container: the site's
+  // fire-code reading is re-checked, and never fails the commit.
+  await recheckFireCodeAfterWrite(ctx, at, attribution);
   revalidatePath("/batteries");
   revalidatePath(`/batteries/${committed.id}`);
   revalidatePath("/review");

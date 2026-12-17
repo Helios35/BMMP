@@ -24,6 +24,7 @@ import type {
   SiteRuleRow,
 } from "../read-organization-settings";
 import { formatAddressLine } from "../sites";
+import { SiteFireCodeBlock } from "@/features/fire-code/components/site-fire-code-block";
 import {
   CalendarDay,
   Field,
@@ -58,8 +59,11 @@ export const SITES_SECTION_ID = "sites-and-jurisdiction";
 
 export function SiteJurisdictionSection({
   profiles,
+  canRecordFireCode = false,
 }: {
   readonly profiles: readonly SiteJurisdictionProfile[];
+  /** P2 and P6 record a site's storage method and permit (Rule 9.6). */
+  readonly canRecordFireCode?: boolean;
 }) {
   return (
     <SettingsSection
@@ -70,7 +74,7 @@ export function SiteJurisdictionSection({
       <ul className="flex flex-col gap-4" data-site-count={profiles.length}>
         {profiles.map((profile) => (
           <li key={profile.site.key}>
-            <SiteCard profile={profile} />
+            <SiteCard profile={profile} canRecordFireCode={canRecordFireCode} />
           </li>
         ))}
       </ul>
@@ -78,7 +82,13 @@ export function SiteJurisdictionSection({
   );
 }
 
-function SiteCard({ profile }: { readonly profile: SiteJurisdictionProfile }) {
+function SiteCard({
+  profile,
+  canRecordFireCode,
+}: {
+  readonly profile: SiteJurisdictionProfile;
+  readonly canRecordFireCode: boolean;
+}) {
   const { site, chain, rules, asOfDate } = profile;
 
   return (
@@ -133,6 +143,14 @@ function SiteCard({ profile }: { readonly profile: SiteJurisdictionProfile }) {
           )}
         </>
       )}
+
+      <SiteFireCodeBlock
+        siteKey={site.key}
+        siteLabel={formatAddressLine(site.address)}
+        reading={profile.fireCode}
+        recordedByName={profile.fireProfileRecordedByName}
+        canRecord={canRecordFireCode}
+      />
     </SectionCard>
   );
 }

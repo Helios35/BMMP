@@ -35,6 +35,8 @@ import type { RoleCode } from "@/domain/taxonomy/role";
 import { NewContainerAction } from "@/features/containers/components/new-container-action";
 import { NewLotAction } from "@/features/containers/components/lot-controls";
 import { rankNowControl } from "@/features/hazard-ranking/components/rank-now-control";
+import { FireCodePanel } from "@/features/fire-code/components/fire-code-panel";
+import { readFireCodeReadings } from "@/features/fire-code/server/check";
 import { readRankingLookup } from "@/features/hazard-ranking/server/read-rankings";
 import {
   CONTAINER_DETAIL_ROLES_REASON,
@@ -212,7 +214,7 @@ export default async function ContainersPage({
   const selection = containerListSelection(listQuery);
   const containerIds = await containersAtTier(ctx, selection.tier);
 
-  const [result, rankings] = await Promise.all([
+  const [result, rankings, fireCode] = await Promise.all([
     readContainerList(ctx, {
       ...toPageRequest(listQuery),
       search: selection.search,
@@ -227,6 +229,9 @@ export default async function ContainersPage({
     // The Ranking column — every container's current ranking, one read for
     // the page (Rules 10.23, 10.24).
     readRankingLookup(ctx, "container", asOf),
+    // The Fire code panel — every site read against the code in force there
+    // (Rules 9.8–9.11; UX §3.9). A read only: Check now writes.
+    readFireCodeReadings(ctx, asOf),
   ]);
 
   const canOpen = canReadRoute(ctx.role, "/containers/[id]");
@@ -237,6 +242,8 @@ export default async function ContainersPage({
           the header's height is the same for every role. */}
       {header}
       {tabs}
+
+      <FireCodePanel readings={fireCode} role={ctx.role} />
 
       <RecordTable
         caption={LIST_CAPTION}

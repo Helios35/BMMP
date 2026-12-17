@@ -337,6 +337,8 @@ export interface FireCodeReading {
   readonly permit: FireCodePermitLine | null;
   /** True where the rule data sets no limit for the site's method (T-72). */
   readonly noLimitsForMethod: boolean;
+  /** True where the method sets a `container` limit — the container page's second meter (UX §3.10). */
+  readonly hasContainerLimit: boolean;
   /** Rule 9.11 — the method's, then every method's. Never shown as met. */
   readonly notChecked: readonly FireCodeRequirement[];
   /** The most urgent state of any line — `over`, then `cant_tell` or `approaching`, then `within`. */
@@ -656,6 +658,7 @@ export function readFireCodeSite(
     limits: ordered,
     permit,
     noLimitsForMethod: rule.limits.length === 0,
+    hasContainerLimit: rule.limits.some((limit) => limit.scope === "container"),
     notChecked: [...rule.notChecked, ...payload.notCheckedAll],
     state,
   };
