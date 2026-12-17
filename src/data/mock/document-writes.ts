@@ -142,7 +142,9 @@ export async function writeRender(
       | { readonly shipmentId: Uuid }
       | { readonly containerId: Uuid }
       // A filing packet belongs to one deadline (TECH §8.2; Rule 8.19).
-      | { readonly obligationDeadlineId: Uuid };
+      | { readonly obligationDeadlineId: Uuid }
+      // An evidence pack's document belongs to its pack (Rule 9.12).
+      | { readonly evidencePackId: Uuid };
     readonly supersedesDocumentRenderId: Uuid | null;
   },
 ): Promise<DocumentRender> {
@@ -200,7 +202,8 @@ export async function writeRender(
     containerId:
       "containerId" in input.subject ? input.subject.containerId : null,
     batteryRecordId: null,
-    evidencePackId: null,
+    evidencePackId:
+      "evidencePackId" in input.subject ? input.subject.evidencePackId : null,
     obligationDeadlineId:
       "obligationDeadlineId" in input.subject
         ? input.subject.obligationDeadlineId
@@ -246,7 +249,8 @@ export async function recordRenderFailure(
       | {
           readonly entityTable: "obligation_deadline";
           readonly entityId: Uuid;
-        };
+        }
+      | { readonly entityTable: "evidence_pack"; readonly entityId: Uuid };
     readonly inputs: JsonObject;
   },
 ): Promise<void> {

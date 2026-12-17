@@ -314,3 +314,16 @@ export const PLATFORM_OBLIGATION_ALERT_CONFIGURATION = {
   daysBefore: [90, 30, 7],
   overdue: true,
 } as const;
+
+/**
+ * When a fire-code reading starts to read Approaching — Rule 9.9; spec §6.
+ * **Platform configuration, not law**, and the only place in `src/` the share
+ * exists: a reading at or above this share of a limit, and at or below the
+ * limit, reads Approaching. Stamped on every reading and every
+ * `storage_volume` alert by its version. Validated on every read by
+ * `validateFireCodeAlertConfiguration`.
+ */
+export const PLATFORM_FIRE_CODE_ALERT_CONFIGURATION = {
+  configurationVersion: "fire-code-share-2026-12",
+  approachingShare: 0.8,
+} as const;

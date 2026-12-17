@@ -183,6 +183,8 @@ export const JURISDICTION_RULE = {
   caProducerFilings: uid("0a000006", 41),
   coProducerFilings: uid("0a000006", 42),
   njProducerFilings: uid("0a000006", 43),
+  /** b1b-14 — Washington's fire code for stored lithium batteries (Rule 9.7; Appendix C). */
+  waFireCode: uid("0a000006", 44),
 } as const;
 
 export const RULE_VERSION = {
@@ -237,6 +239,10 @@ export const RULE_VERSION = {
   caProducerFilings: uid("0a000007", 44),
   coProducerFilings: uid("0a000007", 45),
   njProducerFilings: uid("0a000007", 46),
+  /** b1b-14 — Appendix C: WAC 51-54A-0322, published, in force from 2024-03-15. */
+  waFireCode2024: uid("0a000007", 47),
+  /** b1b-14 — Appendix C: WAC 51-54A-0320 as proposed. **Draft — never resolves** (T-42). */
+  waFireCode2027Draft: uid("0a000007", 48),
 } as const;
 
 export const CATALOG = {
@@ -423,6 +429,8 @@ export const DOCUMENT_RENDER = {
   airShippingPaper: uid("0a000013", 3),
   /** b1b-13 — California's notice for the 2026-07-01 deadline, issued by Priya (spec §6). */
   caNoticePacket: uid("0a000013", 4),
+  /** b1b-14 — Cascade's evidence pack, Jan–Sep 2026, prepared for Sam's grant (spec §6). */
+  cascadeEvidencePack: uid("0a000013", 5),
 } as const;
 
 export const SHIPPING_PAPER = {
@@ -529,6 +537,10 @@ export const AUDIT = {
   caNoticeDeadlineCompleted: uid("0a000018", 11),
   /** b1b-13 — marking it done resolves its overdue alert (Rule 8.13). */
   caNoticeAlertResolved: uid("0a000018", 12),
+  /** b1b-14 — Marta records Tumwater's fire-code profile (Rule 9.6). */
+  tumwaterFireProfileRecorded: uid("0a000018", 13),
+  /** b1b-14 — Marta issues the evidence pack prepared for Sam's grant (Rule 9.12). */
+  cascadeEvidencePackIssued: uid("0a000018", 14),
 } as const;
 
 /** b2-11 — Cascade's seeded ranking run, so the screens show a ranking before Rank now. */
@@ -583,4 +595,16 @@ export const PRODUCER_SALES = {
   tidewaterIllinois2025: producerSalesRecordId(2),
   /** Its correction. */
   tidewaterIllinois2025Corrected: producerSalesRecordId(19),
+} as const;
+
+/** b1b-14 — a site's fire-code profile entries (Rule 9.6). */
+export const SITE_FIRE_PROFILE = {
+  /** Cascade's Tumwater site: an indoor storage area, permit on file (spec §6). */
+  cascadeTumwater: uid("0a000028", 1),
+} as const;
+
+/** b1b-14 — evidence packs (Rule 9.12). */
+export const EVIDENCE_PACK = {
+  /** Cascade, all sites, 2026-01-01 to 2026-09-30, issued 2026-10-05 by Marta, for Sam's grant. */
+  cascadeSeeded: uid("0a000029", 1),
 } as const;

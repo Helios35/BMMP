@@ -6,10 +6,12 @@ import { validateRecallMatchConfiguration } from "@/domain/recalls/configuration
 import { validateLookAlikeConfiguration } from "@/domain/photo-checks/look-alike";
 import { validateHazardRankingScheme } from "@/domain/hazard/scheme";
 import { validateObligationAlertConfiguration } from "@/domain/producer/alerts";
+import { validateFireCodeAlertConfiguration } from "@/domain/fire-code/configuration";
 import { DataIntegrityError } from "@/lib/errors";
 
 import {
   PLATFORM_EMERGENCY_CONTACT_CONFIGURATION,
+  PLATFORM_FIRE_CODE_ALERT_CONFIGURATION,
   PLATFORM_HAZARD_RANKING_SCHEME,
   PLATFORM_INTAKE_GATE_CONFIGURATION,
   PLATFORM_LOOK_ALIKE_CONFIGURATION,
@@ -114,6 +116,21 @@ export const mockPlatformConfiguration: PlatformConfigurationRepository = {
       throw new DataIntegrityError({
         userMessage:
           "The deadline alert configuration could not be loaded. No alert was raised — ask an Admin.",
+        correlationId: ctx.correlationId,
+        context: { issues: validation.issues },
+      });
+    }
+    return validation.configuration;
+  },
+
+  async readFireCodeAlertConfiguration(ctx: RequestContext) {
+    const validation = validateFireCodeAlertConfiguration(
+      PLATFORM_FIRE_CODE_ALERT_CONFIGURATION,
+    );
+    if (!validation.ok) {
+      throw new DataIntegrityError({
+        userMessage:
+          "The fire-code configuration could not be loaded. Nothing was checked — ask an Admin.",
         correlationId: ctx.correlationId,
         context: { issues: validation.issues },
       });

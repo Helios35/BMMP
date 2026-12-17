@@ -47,6 +47,8 @@ import type { CatalogReferencePhoto, PhotoCheck } from "@/types/photo-check";
 
 import { HAZARD_RANKING_SEED } from "./hazard-ranking-seed";
 import { PRODUCER_SEED } from "./producer-seed";
+import { EVIDENCE_SEED } from "./evidence-seed";
+import type { EvidencePack, SiteFireProfile } from "@/types/evidence";
 import type {
   ObligationDeadline,
   ProducerObligation,
@@ -110,6 +112,8 @@ export interface MockStore {
   readonly producerObligations: TenantTable<ProducerObligation>;
   readonly obligationDeadlines: TenantTable<ObligationDeadline>;
   readonly producerSalesRecords: TenantTable<ProducerSalesRecord>;
+  readonly siteFireProfiles: TenantTable<SiteFireProfile>;
+  readonly evidencePacks: TenantTable<EvidencePack>;
   readonly auditEvents: TenantTable<TenantAuditEvent>;
 
   /** Object bytes, keyed `bucket:path`. */
@@ -124,6 +128,7 @@ const seededAuditEvents: readonly TenantAuditEvent[] = [
   ...FIXTURES.auditEvents,
   HAZARD_RANKING_SEED.auditEvent,
   ...PRODUCER_SEED.auditEvents,
+  ...EVIDENCE_SEED.auditEvents,
 ].map((event) => ({ ...event, organizationId: event.organizationId as Uuid }));
 
 /**
@@ -133,6 +138,7 @@ const seededAuditEvents: readonly TenantAuditEvent[] = [
 const seededDocumentRenders: readonly DocumentRender[] = [
   ...FIXTURES.documentRenders,
   ...PRODUCER_SEED.documentRenders,
+  EVIDENCE_SEED.documentRender,
 ];
 
 /**
@@ -325,6 +331,14 @@ function buildStore(): MockStore {
       "producerSalesRecords",
       FIXTURES.producerSalesRecords,
     ),
+    siteFireProfiles: new TenantTable(
+      "site_fire_profile",
+      "siteFireProfiles",
+      FIXTURES.siteFireProfiles,
+    ),
+    evidencePacks: new TenantTable("evidence_pack", "evidencePacks", [
+      EVIDENCE_SEED.pack,
+    ]),
     auditEvents: new TenantTable(
       "audit_event",
       "auditEvents",

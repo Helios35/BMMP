@@ -24,9 +24,9 @@ export const WRITER_SETS = {
   W_STORAGE: ["compliance_handler", "facility_manager"],
   /** P1 — shipments, shipping papers, classification decisions. */
   W_SHIP: ["compliance_handler"],
-  /** P2 — organization, membership. */
+  /** P2 — organization, membership; site fire-code profiles and evidence packs (B1b, D-82). */
   W_ORG: ["facility_manager"],
-  /** P3 — producer obligations, deadlines, evidence packs (B1b). */
+  /** P3 — producer obligations, deadlines. */
   W_PRODUCER: ["producer_compliance_officer"],
   /** P2, P5 — `audit_event` read. */
   R_AUDIT: ["facility_manager", "auditor"],
@@ -70,6 +70,8 @@ export type PolicyTable =
   | "producer_obligation"
   | "obligation_deadline"
   | "producer_sales_record"
+  | "site_fire_profile"
+  | "evidence_pack"
   | "audit_event";
 
 export type PolicyAction = "select" | "insert" | "update";
@@ -226,6 +228,17 @@ export const POLICY_MATRIX: Readonly<Record<PolicyTable, PolicyRow>> = {
   producer_sales_record: {
     select: R,
     insert: WRITER_SETS.W_PRODUCER,
+    update: [],
+  },
+  // B1b, D-82 — §9.5: INSERT `W_ORG` ∨ `PA`; UPDATE only by the supersede
+  // trigger (the definer door), so no role holds it; no DELETE.
+  site_fire_profile: { select: R, insert: WRITER_SETS.W_ORG, update: [] },
+  // B1b, D-82 — §9.5: SELECT `R` ∧ (`W_ORG` ∨ `PA` ∨ (`R_AUDIT` ∧ the pack
+  // names the reader's grant)). The role half is here; "names the reader's
+  // grant" is a row test the repository holds (`mayOpenEvidencePack`).
+  evidence_pack: {
+    select: [...WRITER_SETS.W_ORG, ...WRITER_SETS.R_AUDIT],
+    insert: WRITER_SETS.W_ORG,
     update: [],
   },
 
