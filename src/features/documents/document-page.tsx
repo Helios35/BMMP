@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactElement } from "react";
 
 import { ContainerLabelDocument } from "@/components/documents/container-label-document";
+import { EvidencePackSummary } from "@/components/documents/evidence-pack-summary";
 import { FilingPacketSummary } from "@/components/documents/filing-packet-summary";
 import { ShippingPaperDocument } from "@/components/documents/shipping-paper-document";
 import {
@@ -22,6 +23,7 @@ import {
   INTEGRITY_FAILED_TITLE,
   NO_STORED_FILE,
   NO_STORED_FILE_FILING,
+  NO_STORED_FILE_PACK,
   OPEN_SOURCE_RECORD,
   VOIDED_DETAIL_ELSEWHERE,
   voidedDetail,
@@ -122,6 +124,23 @@ export function DocumentPageContent({
         {marking}
         <p className="text-h1">{view.page.content.title}</p>
         <FilingPacketSummary content={view.page.content} />
+      </div>
+    );
+  }
+
+  if (view.page.kind === "evidence_pack") {
+    const content = view.page.content;
+    return (
+      <div className="flex flex-col gap-6" data-evidence-pack-page="true">
+        {marking}
+        <p className="text-h1">{content.title}</p>
+        <p className="text-body">{`${content.scopeWords} · ${content.periodWords} · issued ${content.issuedAtText}`}</p>
+        <EvidencePackSummary
+          opening={content.opening}
+          gapsWords={content.gaps.words}
+          sections={content.sections}
+          manifest={content.manifest.documents}
+        />
       </div>
     );
   }
@@ -246,7 +265,9 @@ export function DocumentPanel({
       >
         {view.page.kind === "filing_packet"
           ? NO_STORED_FILE_FILING
-          : NO_STORED_FILE}
+          : view.page.kind === "evidence_pack"
+            ? NO_STORED_FILE_PACK
+            : NO_STORED_FILE}
       </p>
       <RenderViewer
         renderId={render.id}

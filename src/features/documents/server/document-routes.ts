@@ -2,17 +2,13 @@ import "server-only";
 
 import { data } from "@/data";
 import type { RequestContext } from "@/data/contracts";
-import {
-  FILING_DOCUMENT_REFUSAL,
-  FILING_DOCUMENT_RULE,
-  mayOpenDocumentType,
-} from "@/domain/access/document-access";
 import { canReadRoute } from "@/domain/access/route-capability";
 import { recordDocumentDenial, recordNotFound } from "@/lib/auth/record-denial";
 import { resolveRequestContext } from "@/lib/auth/session";
 import { isAppError, type AppErrorCode } from "@/lib/errors";
 import type { DocumentRender } from "@/types/documents";
 
+import { documentRefusal } from "./document-access";
 import type { DocumentRequestAttribution } from "./document-events";
 
 /**
@@ -141,23 +137,20 @@ export async function openDocument(
       ),
     };
   }
-  // Rule 8.22 — a filing packet or annual report follows `/obligations`
-  // access, for the bytes as for the page; the refusal is evidence.
-  if (!mayOpenDocumentType(ctx.role, render.documentType)) {
+  // Rules 8.22, 9.14 — a filing follows `/obligations` access and an
+  // evidence pack its own rule, for the bytes as for the page; the refusal
+  // is evidence.
+  const refusal = await documentRefusal(ctx, render);
+  if (refusal !== null) {
     await recordDocumentDenial(
       ctx,
       render.id,
       render.documentType,
-      FILING_DOCUMENT_RULE,
+      refusal.rule,
     );
     return {
       ok: false,
-      response: documentProblem(
-        "FORBIDDEN",
-        403,
-        FILING_DOCUMENT_REFUSAL,
-        instance,
-      ),
+      response: documentProblem("FORBIDDEN", 403, refusal.words, instance),
     };
   }
   return { ok: true, ctx, render };

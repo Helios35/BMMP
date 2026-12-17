@@ -9,7 +9,7 @@ import {
   type RecordTableErrorState,
 } from "@/components/record-table/record-table";
 import { ReadOnlyBanner } from "@/components/access/read-only-banner";
-import { PageHeader, PageShell } from "@/components/page";
+import { PageHeader, PageShell, RouteTabs } from "@/components/page";
 import { showsReadOnlyBanner } from "@/domain/access/control-treatment";
 import { data } from "@/data";
 import type { Page } from "@/data/contracts";
@@ -20,9 +20,12 @@ import { AUDIT_PAGE_DESCRIPTION } from "@/features/audit/audit-copy";
 import { auditFilters } from "@/features/audit/audit-filters";
 import {
   AUDIT_LIST_SPEC,
+  activeAuditTab,
   auditExportHref,
   toAuditEventQuery,
 } from "@/features/audit/audit-query";
+import { EvidencePacksTab } from "@/features/evidence/components/evidence-packs-tab";
+import { TAB_LOG, TAB_PACKS } from "@/features/evidence/copy";
 import { toAuditRowView } from "@/features/audit/audit-row";
 import { formatAuditTimestamp } from "@/features/audit/audit-timestamp";
 import {
@@ -98,6 +101,59 @@ export default async function AuditPage({
   }
 
   const timeZone = organization.timeZone;
+  const tab = activeAuditTab(query);
+  const tabs = (
+    <RouteTabs
+      tabs={[
+        { id: "log", label: TAB_LOG },
+        { id: "packs", label: TAB_PACKS },
+      ]}
+      basePath="/audit"
+      query={query}
+      spec={AUDIT_LIST_SPEC}
+      active={tab}
+      label="Audit log and evidence packs"
+      dataAttribute="data-audit-tab"
+    />
+  );
+
+  // §3.20 pins the banner to this route, and it is the one route where the
+  // answer is not a function of mutating controls: nobody may change an audit
+  // event, for any role including P6 (Rule 1.21), so there is nothing to
+  // disable and `routeHasMutatingControls` is honestly `false`.
+  //
+  // **The decision is still the domain's.** Unit 01 rendered the banner from a
+  // role literal on this page with a comment; `showsReadOnlyBanner` now takes
+  // the third input the case needs, so no screen re-derives an access answer.
+  const showsBanner = showsReadOnlyBanner({
+    role: ctx.role,
+    routeHasMutatingControls: false,
+    bannerIsFixedOnRoute: true,
+  });
+  const header = (
+    <PageHeader
+      title={APP_ROUTE_NAMES["/audit"]}
+      description={AUDIT_PAGE_DESCRIPTION}
+      // §2.9 pins the banner directly below the page title, and this is the
+      // only slot that puts it there. Export is not a header action: §3.20
+      // requires it to carry the screen's current filter state, which makes
+      // it a control that reads the toolbar it sits in.
+      notice={showsBanner ? <ReadOnlyBanner /> : undefined}
+    />
+  );
+
+  if (tab === "packs") {
+    // Rules 9.12, 9.14 — P2 and P6 make packs here; P5 reads the packs
+    // prepared for their grant with no live controls (E-8a).
+    return (
+      <PageShell>
+        {header}
+        {tabs}
+        <EvidencePacksTab ctx={ctx} query={query} timeZone={timeZone} />
+      </PageShell>
+    );
+  }
+
   const directory = await readAuditActorDirectory(ctx);
 
   let result: Page<AuditEvent> | null = null;
@@ -123,31 +179,10 @@ export default async function AuditPage({
     toAuditRowView(event, directory, ctx.role, timeZone),
   );
 
-  // §3.20 pins the banner to this route, and it is the one route where the
-  // answer is not a function of mutating controls: nobody may change an audit
-  // event, for any role including P6 (Rule 1.21), so there is nothing to
-  // disable and `routeHasMutatingControls` is honestly `false`.
-  //
-  // **The decision is still the domain's.** Unit 01 rendered the banner from a
-  // role literal on this page with a comment; `showsReadOnlyBanner` now takes
-  // the third input the case needs, so no screen re-derives an access answer.
-  const showsBanner = showsReadOnlyBanner({
-    role: ctx.role,
-    routeHasMutatingControls: false,
-    bannerIsFixedOnRoute: true,
-  });
-
   return (
     <PageShell>
-      <PageHeader
-        title={APP_ROUTE_NAMES["/audit"]}
-        description={AUDIT_PAGE_DESCRIPTION}
-        // §2.9 pins the banner directly below the page title, and this is the
-        // only slot that puts it there. Export is not a header action: §3.20
-        // requires it to carry the screen's current filter state, which makes
-        // it a control that reads the toolbar it sits in.
-        notice={showsBanner ? <ReadOnlyBanner /> : undefined}
-      />
+      {header}
+      {tabs}
 
       <RecordTable
         caption="Audit log, newest first"

@@ -592,7 +592,9 @@ export const mockEvidencePacks: EvidencePackRepository = {
     }
     const pack = input.pack.result;
     if (
-      pack.scope.siteKey !== input.siteKey ||
+      // The site key is an input, never printed (the font refuses its
+      // separator): the outcome's inputs carry it.
+      (input.pack.inputsSnapshot.siteKey ?? null) !== input.siteKey ||
       pack.period.startOn !== input.periodStartOn ||
       pack.period.endOn !== input.periodEndOn ||
       (pack.preparedFor?.membershipId ?? null) !==

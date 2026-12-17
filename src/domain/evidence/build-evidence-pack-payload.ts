@@ -272,8 +272,8 @@ export type EvidencePackContent = {
   };
   readonly scope: {
     readonly kind: "site" | "all_sites";
-    readonly siteKey: string | null;
-    readonly siteKeys: readonly string[];
+    /** The sites in scope, as they read — the site keys are inputs, never printed. */
+    readonly siteLabels: readonly string[];
     readonly words: string;
   };
   readonly period: {
@@ -628,6 +628,15 @@ function containerLines(
   return lines;
 }
 
+/**
+ * The instant a clock became overdue — just after its `dueAt`, the last
+ * instant inside the period (the clock's own convention), so the day printed
+ * is the day the dashboard says the period elapsed on.
+ */
+function overdueAt(dueAt: IsoTimestamp): IsoTimestamp {
+  return new Date(Date.parse(dueAt) + 1).toISOString();
+}
+
 function clockLines(
   inputs: EvidencePackInputs,
   siteKeys: ReadonlySet<string>,
@@ -636,7 +645,7 @@ function clockLines(
   return [...inputs.overdueClocks]
     .filter((clock) => {
       if (!siteKeys.has(clock.siteKey)) return false;
-      const overdueFrom = civilDateInZone(clock.dueAt, zone);
+      const overdueFrom = civilDateInZone(overdueAt(clock.dueAt), zone);
       if (overdueFrom > inputs.period.endOn) return false;
       return (
         clock.stoppedAt === null ||
@@ -646,7 +655,7 @@ function clockLines(
     .sort((a, b) => a.containerCode.localeCompare(b.containerCode))
     .map((clock) =>
       value(
-        `${clock.containerCode}: overdue from ${dayOf(clock.dueAt, zone)}; ${
+        `${clock.containerCode}: overdue from ${dayOf(overdueAt(clock.dueAt), zone)}; ${
           clock.stoppedAt === null
             ? "still overdue"
             : `ended ${dayOf(clock.stoppedAt, zone)}${clock.stopReason === null ? "" : `: ${clock.stopReason}`}`
@@ -843,8 +852,7 @@ export function buildEvidencePackContent(
     },
     scope: {
       kind: inputs.scope.kind,
-      siteKey: inputs.scope.kind === "site" ? inputs.scope.siteKey : null,
-      siteKeys: inputs.sites.map((site) => site.key),
+      siteLabels: inputs.sites.map((site) => site.label),
       words: scopeWords,
     },
     period: { ...inputs.period, words: periodWords },
@@ -875,6 +883,7 @@ export function buildEvidencePackContent(
       ruleVersionsApplied: applied,
       inputsSnapshot: {
         scope: inputs.scope.kind,
+        siteKey: inputs.scope.kind === "site" ? inputs.scope.siteKey : null,
         siteKeys: inputs.sites.map((site) => site.key),
         startOn: inputs.period.startOn,
         endOn: inputs.period.endOn,

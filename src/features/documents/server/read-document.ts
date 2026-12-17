@@ -7,6 +7,10 @@ import {
   readStoredFilingPacket,
   type StoredFilingPacket,
 } from "@/domain/documents/stored-filing-packet";
+import {
+  readStoredEvidencePack,
+  type StoredEvidencePack,
+} from "@/domain/evidence/stored-evidence-pack";
 import { isFilingDocumentType } from "@/domain/producer/filings";
 import {
   DOCUMENT_RENDER_STATUSES,
@@ -71,6 +75,11 @@ export type DocumentPage =
    * input, never today's rule data or sales (Rule 8.19).
    */
   | { readonly kind: "filing_packet"; readonly content: StoredFilingPacket }
+  /**
+   * An evidence pack — its content from the render's stored input, never
+   * today's records or rule data (Rule 9.12).
+   */
+  | { readonly kind: "evidence_pack"; readonly content: StoredEvidencePack }
   /** A type whose page arrives with its own unit — shown as the render's own record. */
   | { readonly kind: "render_record" };
 
@@ -217,6 +226,10 @@ export async function readDocument(
   const filing = isFilingDocumentType(render.documentType)
     ? readStoredFilingPacket(render.inputSnapshot)
     : null;
+  const pack =
+    render.documentType === "evidence_pack"
+      ? readStoredEvidencePack(render.inputSnapshot)
+      : null;
 
   const source: DocumentSource =
     container !== null
@@ -242,27 +255,36 @@ export async function readDocument(
                 ? `/obligations?state=${encodeURIComponent(filing.state.code)}`
                 : null,
             }
-          : { label: "Not recorded", href: null };
+          : pack !== null
+            ? {
+                label: `${pack.scopeWords} · ${pack.periodWords}`,
+                href: canReadRoute(ctx.role, "/audit")
+                  ? "/audit?tab=packs"
+                  : null,
+              }
+            : { label: "Not recorded", href: null };
 
   const label = labels?.items[0] ?? null;
   const paper = papers?.items[0] ?? null;
   const page: DocumentPage =
     filing !== null
       ? { kind: "filing_packet", content: filing }
-      : render.documentType === "container_label" && label !== null
-        ? { kind: "container_label", label, container }
-        : render.documentType === "shipping_paper" && paper !== null
-          ? {
-              kind: "shipping_paper",
-              paper,
-              header: readStoredPaperHeader(render.inputSnapshot),
-              shipment,
-              shipper:
-                organization === null
-                  ? "Not recorded"
-                  : (organization.legalName ?? organization.name),
-            }
-          : { kind: "render_record" };
+      : pack !== null
+        ? { kind: "evidence_pack", content: pack }
+        : render.documentType === "container_label" && label !== null
+          ? { kind: "container_label", label, container }
+          : render.documentType === "shipping_paper" && paper !== null
+            ? {
+                kind: "shipping_paper",
+                paper,
+                header: readStoredPaperHeader(render.inputSnapshot),
+                shipment,
+                shipper:
+                  organization === null
+                    ? "Not recorded"
+                    : (organization.legalName ?? organization.name),
+              }
+            : { kind: "render_record" };
 
   const [storedFile, voidRecord] = await Promise.all([
     readStoredFile(ctx, render),

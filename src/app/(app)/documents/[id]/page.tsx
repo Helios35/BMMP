@@ -3,21 +3,21 @@ import { notFound } from "next/navigation";
 
 import { CircleAlert } from "lucide-react";
 
+import { EvidencePackSummary } from "@/components/documents/evidence-pack-summary";
 import { FilingPacketSummary } from "@/components/documents/filing-packet-summary";
+import { documentRefusal } from "@/features/documents/server/document-access";
 import { PageHeader, PageSection, PageShell } from "@/components/page";
 import { ReadOnlyBanner } from "@/components/access/read-only-banner";
 import { INTENT_SURFACE_CLASSES } from "@/components/status/intent-classes";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { data } from "@/data";
 import { showsReadOnlyBanner } from "@/domain/access/control-treatment";
-import {
-  FILING_DOCUMENT_REFUSAL,
-  FILING_DOCUMENT_RULE,
-  mayOpenDocumentType,
-} from "@/domain/access/document-access";
 import { APP_ROUTE_NAMES } from "@/domain/access/routes";
 import { VerifyCodeForm } from "@/features/documents/components/verify-code-form";
-import { FILING_CONTENT_HEADING } from "@/features/documents/document-copy";
+import {
+  FILING_CONTENT_HEADING,
+  PACK_CONTENT_HEADING,
+} from "@/features/documents/document-copy";
 import { DocumentPanel } from "@/features/documents/document-page";
 import { readDocument } from "@/features/documents/server/read-document";
 import { Breadcrumbs } from "@/features/shell/chrome/breadcrumbs";
@@ -67,25 +67,26 @@ export default async function DocumentPage({
     notFound();
   }
 
-  if (!mayOpenDocumentType(ctx.role, render.documentType)) {
+  // Rules 8.22, 9.14 — a filing and an evidence pack each follow their own
+  // rule; the same test the two route handlers ask (Rule 1.26).
+  const refusal = await documentRefusal(ctx, render);
+  if (refusal !== null) {
     await recordDocumentDenial(
       ctx,
       render.id,
       render.documentType,
-      FILING_DOCUMENT_RULE,
+      refusal.rule,
     );
     return (
       <PageShell>
         <PageHeader title={APP_ROUTE_NAMES["/documents/[id]"]} />
         <Alert
           role="alert"
-          data-document-refused={FILING_DOCUMENT_RULE}
+          data-document-refused={refusal.rule}
           className={cn(INTENT_SURFACE_CLASSES.critical, "gap-2 px-4 py-4")}
         >
           <CircleAlert aria-hidden="true" />
-          <AlertTitle className="text-body-strong">
-            {FILING_DOCUMENT_REFUSAL}
-          </AlertTitle>
+          <AlertTitle className="text-body-strong">{refusal.words}</AlertTitle>
         </Alert>
       </PageShell>
     );
@@ -126,6 +127,20 @@ export default async function DocumentPage({
           dataAttributes={{ "data-filing-content": "true" }}
         >
           <FilingPacketSummary content={view.page.content} />
+        </PageSection>
+      ) : null}
+      {view.page.kind === "evidence_pack" &&
+      view.storedFile.state === "stored" ? (
+        <PageSection
+          title={PACK_CONTENT_HEADING}
+          dataAttributes={{ "data-evidence-pack-content": "true" }}
+        >
+          <EvidencePackSummary
+            opening={view.page.content.opening}
+            gapsWords={view.page.content.gaps.words}
+            sections={view.page.content.sections}
+            manifest={view.page.content.manifest.documents}
+          />
         </PageSection>
       ) : null}
       <DocumentPanel view={view} />
