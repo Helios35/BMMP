@@ -66,6 +66,10 @@
  * by planning (D-81) and added at TAXONOMY.md v1.12: units for a product,
  * state and year (Rule 8.17), and an entry replaced, with the old and new
  * units.
+ * **`site_fire_profile.changed` and `evidence_pack.issued`** were authored by
+ * planning (D-82) and added at TAXONOMY.md v1.13: a site's method or permit
+ * recorded, with old and new (Rule 9.6), and a pack issued, with its scope,
+ * period, grant and the pack it supersedes (Rule 9.12).
  *
  * **Never invent a value.** If one is needed and is not here, it does not exist
  * yet — raise it to P6 (TAXONOMY.md §1.1).
@@ -103,6 +107,8 @@ export const AUDIT_EVENT_TYPES = [
   "obligation_deadline.reopened",
   "producer_sales.recorded",
   "producer_sales.corrected",
+  "site_fire_profile.changed",
+  "evidence_pack.issued",
   "container.status_changed",
   "lot.created",
   "lot.status_changed",
@@ -172,6 +178,8 @@ export const AUDIT_EVENT_TYPE_LABELS: Readonly<Record<AuditEventType, string>> =
     "obligation_deadline.reopened": "Deadline reopened",
     "producer_sales.recorded": "Sales recorded",
     "producer_sales.corrected": "Sales corrected",
+    "site_fire_profile.changed": "Fire-code profile changed",
+    "evidence_pack.issued": "Evidence pack issued",
     "container.status_changed": "Container status changed",
     "lot.created": "Lot created",
     "lot.status_changed": "Lot status changed",
