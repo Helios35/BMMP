@@ -1,5 +1,5 @@
 # Taxonomy — BMMP
-**Version:** 1.12 · **Date:** 2026-11-24 · **Owner:** Nathan Ivy / Next Sketch LLC
+**Version:** 1.13 · **Date:** 2026-12-17 · **Owner:** Nathan Ivy / Next Sketch LLC
 **Answers:** How is everything in this product classified?
 **Reads from:** `_ANCHORS.md` · `PRD.md` · `BUSINESS_RULES.md` · `PROJECT_SETUP_BMMP.md`  ·  **Feeds:** `TECHNICAL_SPEC.md` · `ERD.md` · `UX_SPEC.md` · `SITE_ARCHITECTURE.md` · every builder brief
 
@@ -9,6 +9,14 @@
 ---
 
 ## Changelog
+
+**v1.13 · 2026-12-17 — fire-code quantities and the evidence pack (`Decision Log.md` D-82)**
+
+- T-72, T-73, T-74, T-38, T-43 and T-48 changes authored by planning (D-82); transcribed by `b1b-14-evidence-firecode`.
+- **Three systems added: T-72 Fire-code storage method**, on the site fire-code profile; **T-73 Evidence pack status**, on `evidence_pack.status`; **T-74 Evidence pack section**, the sections of a pack in order.
+- **T-38:** `evidence_pack` is the records this platform holds for a site and a period, with every gap named (Rules 9.12–9.14).
+- **T-43 gains `site_fire_profile.changed` and `evidence_pack.issued`.**
+- **T-48:** the fire-code row of the severity table is replaced by two rows (Rules 9.9, 9.10).
 
 **v1.12 · 2026-11-24 — filings (`Decision Log.md` D-80, D-81)**
 
@@ -271,6 +279,10 @@ Two citations in this document are deliberately **not** numbered, because what t
 | T-70 | Deadline due basis | `obligation_deadline.due_basis` | single | B1b (from `b1b-12`) |
 | **N. Filings — added at v1.12** ||||
 | T-71 | Filing item source | each item of a `producer.filings` payload (rule data, not a column) | single per item | B1b (from `b1b-13`) |
+| **O. Fire code and evidence — added at v1.13** ||||
+| T-72 | Fire-code storage method | the site fire-code profile's storage method | single | B1b (from `b1b-14`) |
+| T-73 | Evidence pack status | `evidence_pack.status` | single | B1b (from `b1b-14`) |
+| T-74 | Evidence pack section | each section of an evidence pack, in order (not a column) | single per section | B1b (from `b1b-14`) |
 
 ---
 
@@ -1272,7 +1284,7 @@ Two citations in this document are deliberately **not** numbered, because what t
 | `shipment_record` | Shipment record | The retained record of a completed shipment, held for the statutory retention period. | B1a |
 | `audit_export` | Audit export | A filtered, exportable extract of the audit log. | B1a |
 | `training_record` | Training record | Employee training documentation on its recurrent cycle. | B1a |
-| `evidence_pack` | Evidence pack | The underwriter-facing export assembling inspection logs, thermal scans, training records, emergency response plan and quantity and segregation reports for a renewal or audit. | B1b |
+| `evidence_pack` | Evidence pack | The underwriter-facing export: the records this platform holds for a site and a period, with every gap named (Rules 9.12–9.14). | B1b |
 | `filing_packet` | Filing packet | A producer registration filing packet formatted for a specific state agency. | B1b |
 | `annual_report` | Annual report | An annual sales or units-placed-on-market report, mapped from one canonical dataset into a specific state's schema. | B1b |
 | `air_travel_packet` | Air travel packet | The document set for a person travelling by air with their own mobility device battery — the information set, the energy calculation against the applicable limit, transport certification confirmation and the correct labels. | B3 |
@@ -1441,6 +1453,8 @@ Two citations in this document are deliberately **not** numbered, because what t
 | `obligation_deadline.reopened` | Deadline reopened | A deadline marked done was reopened, with the reason (Rule 8.12). |
 | `producer_sales.recorded` | Sales recorded | Units for a product, state and year (Rule 8.17). |
 | `producer_sales.corrected` | Sales corrected | An entry replaced, with the old and new units. |
+| `site_fire_profile.changed` | Fire-code profile changed | A site's method or permit recorded, with old and new. |
+| `evidence_pack.issued` | Evidence pack issued | A pack issued, with its scope, period, grant and the pack it supersedes. |
 | `container.status_changed` | Container status changed | The container moved between values of T-24. |
 | `lot.created` | Lot created | P1 or P6 created a lot. It starts at `open` (T-25); every later move is `lot.status_changed`. |
 | `lot.status_changed` | Lot status changed | The lot moved between values of T-25 — closed, reopened, allocated to a shipment, returned to `closed` when that shipment let it go, shipped on departure, or dissolved. A dissolved lot's row is retained for audit (T-25). |
@@ -1607,7 +1621,8 @@ Severity is set by the code that raises the alert, from the condition that raise
 | A damaged, defective or recalled record blocking a shipment (**Rules 6.7, 6.16**) | `critical` |
 | A record entering quarantine and needing handling (**Rule 6.17**) | `attention` |
 | Records waiting in the confidence-gated review queue (**Rule 2.14**) | `attention` |
-| A container over its fire-code quantity limit — **B1a warns and blocks nothing** (**Rule 4.26**) | `attention` |
+| A site approaching a fire-code limit, or a reading that can't tell (**Rules 9.9, 9.10**) | `attention` |
+| A site over a fire-code limit, or over the permit threshold with no permit on file (**Rules 9.9, 9.10**) | `critical` |
 | A container approaching its fill limit | `attention` |
 | A published rule version that affects open records and requires action (**Rule 3.17**) | `attention` |
 | An open obligation deadline inside a configured alert offset (**Rule 8.13**) | `attention` |
@@ -2111,6 +2126,64 @@ Severity is set by the code that raises the alert, from the condition that raise
 
 - **Every item carries its citation.**
 - **`not_held` is printed by name, never left out (Rule 8.20).**
+
+---
+
+### T-72 · Fire-code storage method
+
+**Stored on:** the site fire-code profile's storage method · **Cardinality:** single-select · **Phase:** B1b (from `b1b-14`)
+
+| Stored value | Display label | Definition |
+|---|---|---|
+| `limited_indoor_containers` | Limited indoor storage in containers | Batteries kept indoors in collection containers, under the code's small-quantity limits. |
+| `indoor_storage_area` | Indoor storage area | A dedicated indoor area built and protected for battery storage. |
+| `outdoor_storage` | Outdoor storage | Storage outside a building, including under weather protection. |
+
+**Rules**
+
+- **Which limits apply to each method is rule data (Rule 9.7). A version with no limits for a method lists none, and the reading says so.**
+- **Recorded by P2 or P6. Never inferred.**
+
+---
+
+### T-73 · Evidence pack status
+
+**Stored on:** `evidence_pack.status` · **Cardinality:** single-select · **Phase:** B1b (from `b1b-14`)
+
+| Stored value | Display label |
+|---|---|
+| `issued` | Issued |
+| `superseded` | Superseded |
+
+**Rules**
+
+- **A pack is never edited. A new pack for the same scope and period supersedes (Rule 9.12).**
+
+---
+
+### T-74 · Evidence pack section
+
+**Stored on:** each section of an evidence pack, in order (not a column) · **Cardinality:** single per section · **Phase:** B1b (from `b1b-14`)
+
+| Stored value | Display label | Definition |
+|---|---|---|
+| `scope` | Scope and period | Organization, sites, period, who made it, who it was prepared for. |
+| `emergency_contact` | 24-hour emergency number | The number and its verification (Rule 5.6). |
+| `site_profile` | Fire-code profile | Jurisdiction, the version in force and its edition, storage method, permit. |
+| `fire_code_reading` | Fire-code reading | Each limit, its state and its citation, and what is not checked (Rule 9.11). |
+| `quantity_alerts` | Quantity alerts | `storage_volume` alerts raised in the period, and what happened to each. |
+| `containers` | Containers on site | Code, type, status, volume, clock status. |
+| `storage_clocks` | Overdue clocks | Every container that was overdue in the period, and how it ended. |
+| `damaged_and_recalled` | Damaged and recalled batteries | Records with a DDR flag or a confirmed recall in the period, with their DDR packets. |
+| `hazard_ranking` | Hazard ranking | Each container's latest band and reasons (Rules 10.19–10.26). |
+| `shipments_out` | Shipments out | Shipments departed in the period, with their shipping papers. |
+| `training` | Training records | Not held here. |
+| `emergency_plan` | Emergency response plan | Not held here (Rule 9.15). |
+| `inspections` | Inspection log | Not held here (Rule 9.15). |
+
+**Rules**
+
+- **A section with nothing in it says "None in this period". A section the platform doesn't keep says "Not held here", by name. Neither is ever left out.**
 
 ---
 

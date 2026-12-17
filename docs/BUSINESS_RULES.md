@@ -1,5 +1,5 @@
 # Business Rules — BMMP
-**Version:** 1.7 · **Date:** 2026-11-24 · **Owner:** Nathan Ivy / Next Sketch LLC
+**Version:** 1.8 · **Date:** 2026-12-17 · **Owner:** Nathan Ivy / Next Sketch LLC
 **Answers:** What decisions does the system make, and on what basis?
 **Reads from:** `docs/_ANCHORS.md`, `docs/PRD.md`, `ROADMAP_BMMP_2026-07-28.md` (v3.0), `Decision Log.md` (D-1–D-11), `RESEARCH_battery-management-feature-sweep_2026-07-28.md`, `PROJECT_SETUP_BMMP.md`  ·  **Feeds:** `docs/TAXONOMY.md`, `docs/TECHNICAL_SPEC.md`, `docs/ERD.md`, `docs/UX_SPEC.md`, `docs/SITE_ARCHITECTURE.md`, `docs/RUNBOOK.md`, every builder brief
 
@@ -9,6 +9,14 @@
 ---
 
 ## Changelog
+
+**v1.8 · 2026-12-17 — fire-code quantities and the evidence pack (`Decision Log.md` D-82)**
+
+- **New Rules 9.6–9.15** — the site's fire-code profile, fire-code rule data, the reading, limit states, alerts before a limit is crossed, what is not checked, the evidence pack, what a pack never says, who, and the reserved emergency plan and inspection log. They append to the end of section 9, after Rule 9.5. Section 9's stub line comes off.
+- **Rule 9.1** reads "This section governs:". Nothing else in 9.1 changes. **Rule 9.5** is replaced.
+- **Rule 4.26's** last sentence points at Rules 9.6–9.14.
+- **The P2 role's CAN** gains recording a site's fire-code storage method and permit and making evidence packs. **The P5 role's CAN** reads and downloads an evidence pack prepared for their grant (Rule 9.14).
+- Authored by planning in `SPEC_evidence-firecode_2026-12-17.md`, transcribed by `b1b-14-evidence-firecode`. **No rule was renumbered.**
 
 **v1.7 · 2026-11-24 — filings (`Decision Log.md` D-79, D-80, D-81)**
 
@@ -209,7 +217,7 @@ Page-level access follows the fixed page list in `_ANCHORS.md` §5. Where this s
 
 ### P2 — Facility Manager (B1a)
 
-**CAN:** everything P1 can do · invite users to the organization and revoke invitations · assign and change roles for other members · deactivate a member · edit the organization profile and the site jurisdiction profile · choose and change a site's demonstration method · view and export the audit log · grant, scope, time-box and revoke P5 access · receive and act on storage-clock and volume alerts · acknowledge warnings on the organization's behalf · accept the Terms of Service if they hold the organization's binding authority (Rule 7.3).
+**CAN:** everything P1 can do · invite users to the organization and revoke invitations · assign and change roles for other members · deactivate a member · edit the organization profile and the site jurisdiction profile · choose and change a site's demonstration method · view and export the audit log · grant, scope, time-box and revoke P5 access · receive and act on storage-clock and volume alerts · acknowledge warnings on the organization's behalf · accept the Terms of Service if they hold the organization's binding authority (Rule 7.3) · record a site's fire-code storage method and permit · make evidence packs.
 
 **CANNOT:** change their own role · remove the last member holding binding authority (Rule 1.12) · edit or delete an audit event · edit the platform catalog or jurisdiction rule data · disable, bypass or lower the confidence gate · clear an air-transport block · edit a generated document render · grant a P5 access without an expiry · act in another organization.
 
@@ -231,7 +239,7 @@ Page-level access follows the fixed page list in `_ANCHORS.md` §5. Where this s
 
 **This is the airtight one. P5 is read-only at the system level, not by convention and not by hiding buttons.**
 
-**CAN:** sign in as an external user · open only the organizations for which an unexpired access grant exists · read only the records, documents and audit entries inside the scope of that grant · read the audit log within scope · export within scope, where the grant permits export · read an evidence pack prepared for them (section 9).
+**CAN:** sign in as an external user · open only the organizations for which an unexpired access grant exists · read only the records, documents and audit entries inside the scope of that grant · read the audit log within scope · export within scope, where the grant permits export · read and, where the grant permits export, download an evidence pack prepared for their grant (Rule 9.14).
 
 **CANNOT — every one of these is denied at the system level and the denial is itself logged (Rule 1.16):** create, edit, void, supersede or delete any record of any kind · start an intake session · confirm, correct or reject any extracted field · create, fill, move or close a container · create a lot or a shipment · generate, regenerate or void any document · acknowledge a warning · change any setting · invite, remove or re-role any user · accept or decline Terms of Service · read anything outside the grant's scope, including other sites in the same organization if the grant is site-scoped · retain access after the grant's expiry, including inside a session already open (Rule 1.28) · be granted access without an expiry.
 
@@ -688,7 +696,7 @@ No other field is compared.
 
 **4.25** Every container records a capacity and a current fill level. Fill level updates on every placement and removal.
 
-**4.26** Per-container and site-aggregate quantity limits are jurisdiction and fire-code data, read per Rule 1.23. In B1a, crossing a limit raises a warning to P2 with the limit's source stated. The monitoring, alerting and evidence behavior around those limits is section 9 (B1b), and B1a must not implement it ahead of specification.
+**4.26** Per-container and site-aggregate quantity limits are jurisdiction and fire-code data, read per Rule 1.23. In B1a, crossing a limit raises a warning to P2 with the limit's source stated. The monitoring, alerting and evidence behavior around those limits is section 9 (Rules 9.6–9.14).
 
 **4.27** Damaged, defective or recalled records are placed in a segregated quarantine container. See Rule 6.17.
 
@@ -1024,11 +1032,11 @@ Every entry, every packet and every denial writes an `audit_event`.
 
 ---
 
-### 9. Insurance evidence and fire-code volume — B1b — STUB
+### 9. Insurance evidence and fire-code volume — B1b
 
-*Reserved. Specified at **Gate 2** (11 December 2026). Nothing in this section may be implemented ahead of that specification.*
+*Rules 9.6–9.15 are in force from `b1b-14-evidence-firecode` (D-82).*
 
-**9.1** This section will govern: the insurance evidence pack and what it contains; live storage-quantity monitoring against fire-code limits and clearance rules; the alerting that fires before a violation rather than after; the jurisdiction profile engine that decides which code edition and which local amendments apply at each site address; the emergency response plan and its recurring review cadence; and the thermal and visual inspection log with its scheduled cadence and exception escalation.
+**9.1** This section governs: the insurance evidence pack and what it contains; live storage-quantity monitoring against fire-code limits and clearance rules; the alerting that fires before a violation rather than after; the jurisdiction profile engine that decides which code edition and which local amendments apply at each site address; the emergency response plan and its recurring review cadence; and the thermal and visual inspection log with its scheduled cadence and exception escalation.
 
 **9.2** Every quantity limit, clearance distance, separation distance, code edition and adoption date in this section is jurisdiction data under Rule 1.23. Fire codes are adopted by different jurisdictions 12 to 24 months apart, and some jurisdictions measure by volume where others measure by energy. Per-jurisdiction versioning is a day-one property of the data model, not a later feature.
 
@@ -1036,7 +1044,80 @@ Every entry, every packet and every denial writes an `audit_event`.
 
 **9.4** Nothing in this section ever expresses hazard as a probability of ignition. See Rules 1.25 and 10.3.
 
-**9.5** Until this section is specified at Gate 2, B1a raises a warning when a recorded limit is crossed (Rule 4.26) and does no more. A builder encountering a monitoring or evidence-pack requirement raises it as a decision-log entry rather than implementing it.
+**9.5** B1a warned when a recorded limit was crossed (Rule 4.26). From `b1b-14-evidence-firecode`, Rules 9.6–9.14 govern the profile, the reading, the alerts and the evidence pack.
+
+**9.6 — THE SITE'S FIRE-CODE PROFILE.** Each site (Rule 3.5) holds one fire-code profile:
+
+- its jurisdiction, which is the site's jurisdiction (T-40 order: local, then state)
+- the storage method in use (T-72), recorded by P2 or P6
+- the permit, where one is held: number, who issued it, the date issued and the expiry date if any, recorded by P2 or P6
+
+The code edition is never typed. It is read from the fire-code rule version in force at that site on the date (Rule 9.7).
+
+- A site with no method recorded, or no fire-code rule on file, has no reading. It says which input is missing and who can supply it. Nothing is defaulted.
+- A change to the profile is a new entry. The old one is kept.
+
+**9.7 — FIRE-CODE RULE DATA.** What the code says about stored lithium batteries is rule data: `fire_code.lithium_storage` (T-41 `fire_code`), one version per adoption, each item with its citation (Rule 12.15). A version names:
+
+- the edition and the adopting law, in the law's words
+- the chemistries it covers (T-01 values)
+- the measure each limit uses (volume or energy) and its unit (Rule 9.2)
+- the permit threshold, if the code sets one
+- for each storage method: its limits, each with a scope (`container` or `site`), a value, a unit and a citation
+- the requirements the platform does not measure, in the law's words, each with its citation
+
+A local version applies over a state version. A draft version never applies (T-42).
+
+**9.8 — THE READING.** A site's reading, on a date, against the version in force there:
+
+- **Counted containers:** containers at the site whose status is `open`, `full`, `overdue`, `closed` or `staged`, that hold at least one battery record whose chemistry the version covers.
+- **Volume** is each counted container's recorded capacity volume. The code limits the space batteries are stored in, so the container's size is the quantity, not the batteries' own volume.
+- **Energy** is the rated energy of the covered records in the counted containers.
+- A counted container with no volume on file, or a covered record with no rated energy on file, is a gap. The reading says how many are missing and reads "Can't tell". It is never shown as within a limit.
+- Every reading names the rule version and the date it was taken.
+
+**9.9 — LIMIT STATES.** For each limit and the permit threshold, the reading is one of:
+
+- **Within:** below the configured share of the limit
+- **Approaching:** at or above the configured share, and at or below the limit
+- **Over:** above the limit
+- **Can't tell:** a gap in the inputs (Rule 9.8)
+
+The share is platform configuration, not law, and is stated where it is used. Over the permit threshold with a permit on file is not a breach; it reads "Permit on file" with its number. Over it with none on file is **Over**.
+
+**9.10 — ALERTS COME BEFORE, NOT AFTER.**
+
+- Approaching raises a `storage_volume` alert at `attention`. Over raises one at `critical`. Can't tell raises one at `attention`.
+- One alert per site, limit and state. Re-checking never duplicates one.
+- The reading is re-checked on every write that changes a counted container (placement, removal, status, volume), on every profile change, by the scheduled job and by **Check now** (P2, P6).
+- An action that would take a site to Approaching or Over shows the site's reading after the action before the person confirms it.
+- Nothing is blocked. The batteries are already on site; a block can't remove them (Rule 4.26).
+
+**9.11 — WHAT IS NOT CHECKED.** Separation, clearance, pile size, area, height, construction, sprinklers, detection and the code's own exceptions are shown in the law's words with their citations and the words "Not checked by the platform". They are never shown as met.
+
+**9.12 — THE EVIDENCE PACK.** P2 or P6 makes a pack for one site, or all of an organization's sites, over a period they pick.
+
+- It holds the sections in T-74, in order. Each section lists the records that exist and names each gap.
+- The fire-code reading in a pack is the one taken when the pack is issued, and says so.
+- Before issuing, the person sees what is filled and what is a gap. Issuing stores the pack as a document (Rule 5.12). A pack has no draft.
+- The pack lists every document it includes by id and content hash. Its own hash is taken over that list.
+- A new pack for the same scope and period supersedes the old one (Rule 5.15). Nothing is edited.
+
+**9.13 — WHAT A PACK NEVER SAYS.**
+
+- Never that the facility is compliant, insurable or safe.
+- Never that it lowers a premium (D-20).
+- Never a probability, likelihood or chance of fire (Rules 1.25, 9.4, 10.3).
+- Every pack opens with: "This pack lists records held in this platform for the scope and period shown. It is not a certificate of compliance, and every gap is shown as a gap."
+
+**9.14 — WHO.**
+
+- P2 and P6 record the profile and make packs. P1 reads the reading on `/containers`.
+- P2 and P6 read packs. P5 reads a pack prepared for their grant, inside its scope and before it expires, and downloads it where the grant permits export (Rules 1.15, 1.28, 5.27).
+- P1, P3 and P4 can't open a pack.
+- Every profile entry, every pack and every denial writes an `audit_event`.
+
+**9.15 — RESERVED.** The emergency response plan with its review cadence, and the thermal and visual inspection log with its cadence and exception escalation, are reserved. Nothing may be built for them ahead of their specification. Until then a pack names each as "Not held here".
 
 ---
 

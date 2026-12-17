@@ -377,9 +377,10 @@ P1 sets the assessed condition to the damaged/defective value at step 3. See **F
 
 1. P5 signs in with an auditor `membership` and lands on `/`, which renders in read-only form with no create actions.
 2. P5 opens `/audit`, filters by date range, actor, entity type and event type, and exports (BR §12). The retention period is read from jurisdiction data, never written as a number (Rules 5.18, 1.23). P5 may view and download within an active grant's scope and may generate nothing (Rule 5.27).
-3. P5 opens `/batteries`, `/batteries/[id]`, `/shipments`, `/shipments/[id]`, `/documents/[id]`, `/catalog` — all read-only.
-4. P5 **cannot** open `/containers/[id]`, `/batteries/new`, `/review`, `/shipments/new` or any `/settings/*` route. See RN-1.
-5. Every mutating control P5 encounters is disabled with a stated reason, not hidden — the auditor is assessing the system's controls, and invisible controls cannot be assessed. Destructive controls are omitted entirely. See Edge Case E-8.
+3. P5 opens **Evidence packs** on `/audit` and opens the pack prepared for their grant at `/documents/[id]`. Every gap is named in it (Rule 9.12).
+4. P5 opens `/batteries`, `/batteries/[id]`, `/shipments`, `/shipments/[id]`, `/documents/[id]`, `/catalog` — all read-only.
+5. P5 **cannot** open `/containers/[id]`, `/batteries/new`, `/review`, `/shipments/new` or any `/settings/*` route. See RN-1.
+6. Every mutating control P5 encounters is disabled with a stated reason, not hidden — the auditor is assessing the system's controls, and invisible controls cannot be assessed. Destructive controls are omitted entirely. See Edge Case E-8.
 
 ---
 
@@ -458,6 +459,8 @@ Derived from the FIXED table in `_ANCHORS.md` §5, with "any member" expanded to
 | `/obligations` | — | R | **W** | — | R | **W** | B1b, D-78. A nav item "Obligations" for these four. |
 
 `/documents/[id]` for a filing packet or annual report follows `/obligations` access (Rule 8.22).
+
+`/documents/[id]` for an evidence pack follows Rule 9.14. `/audit` is read for P2, but P2 and P6 make packs there.
 
 ### 5.3 Enforcement rules
 
