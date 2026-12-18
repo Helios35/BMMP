@@ -245,6 +245,9 @@ describe("§3.17 — the jurisdiction profile, per site", () => {
       ),
     ],
     asOfDate: "2026-08-21",
+    // b1b-14 — the fire-code block reads these; no reading here (Rule 9.6).
+    fireCode: null,
+    fireProfileRecordedByName: null,
   } as const;
 
   it("renders a list even with one site, never a single organisation-wide value", () => {

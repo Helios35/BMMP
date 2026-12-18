@@ -99,7 +99,16 @@ describe("the seam", () => {
     ] as const) {
       expect(mockAdapter[key], key).toBeDefined();
     }
-    for (const later of ["grades", "recallMatches", "evidencePacks"]) {
+    // b1b-14 gave `site_fire_profile` and `evidence_pack` theirs, and the
+    // readings' alerts a repository of their own (Rules 9.6–9.14; D-82).
+    for (const key of [
+      "siteFireProfiles",
+      "fireCodeReadings",
+      "evidencePacks",
+    ] as const) {
+      expect(mockAdapter[key], key).toBeDefined();
+    }
+    for (const later of ["grades", "recallMatches"]) {
       expect(
         (mockAdapter as unknown as Record<string, unknown>)[later],
         later,
@@ -280,13 +289,15 @@ describe("role enforcement, using the same sets Postgres uses", () => {
     // b1b-12's three: the obligations run, DC's deadline marked done, and the
     // alert that resolved (Rules 8.11–8.13); and b1b-13's three: California's
     // notice issued, its deadline marked done with the notice as evidence,
-    // and its alert resolved (Rule 8.19).
+    // and its alert resolved (Rule 8.19); and b1b-14's two: Tumwater's
+    // fire-code profile recorded, and the pack prepared for Sam's grant
+    // issued (Rules 9.6, 9.12).
     await expect(
       mockAdapter.auditEvents.list(MANAGER, PAGE),
-    ).resolves.toHaveProperty("total", 12);
+    ).resolves.toHaveProperty("total", 14);
     await expect(
       mockAdapter.auditEvents.list(AUDITOR, PAGE),
-    ).resolves.toHaveProperty("total", 12);
+    ).resolves.toHaveProperty("total", 14);
   });
 
   it("refuses a rule-version publish from anyone but P6", async () => {
