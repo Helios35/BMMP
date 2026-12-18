@@ -156,15 +156,13 @@ function PermitRow({
       </div>
       <span className="tabular text-body">
         {`${readingText({ ...permit, state: permit.measuredState })} against ${quantityText(permit.threshold)} ${permit.unit}`}
+        <span className="text-caption text-muted-foreground">{` · ${permit.citation}`}</span>
       </span>
       {permit.permit === null ? null : (
         <span className="text-body" data-fire-code-permit-number="true">
           {`${PERMIT_ON_FILE}: ${permit.permit.number}, issued by ${permit.permit.issuedBy} on ${basisCivilDate(permit.permit.issuedOn)}`}
         </span>
       )}
-      <span className="text-caption text-muted-foreground">
-        {permit.citation}
-      </span>
     </li>
   );
 }
@@ -179,10 +177,13 @@ function SiteReadingCard({
   const build = entry.build;
   return (
     <SectionCard
-      headingLevel={3}
       title={
         <span className="break-words">{`${FIRE_CODE} — ${entry.label}`}</span>
       }
+      description={PANEL_DESCRIPTION}
+      // Check now sits in the card's header, so the panel stays short enough
+      // that the containers table starts in view (UX §3.9).
+      {...(control === null ? {} : { action: <div>{control}</div> })}
       dataAttributes={{
         "data-fire-code-panel": entry.site.key,
         "data-fire-code-reading": build.ok
@@ -206,7 +207,6 @@ function SiteReadingCard({
       ) : (
         <ReadingBody entry={entry} />
       )}
-      {control === null ? null : <div>{control}</div>}
     </SectionCard>
   );
 }
@@ -220,7 +220,7 @@ function ReadingBody({
   const reading = entry.build.outcome.result;
   return (
     <div className="flex flex-col gap-4">
-      <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+      <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
         <div className="flex flex-col gap-1">
           <dt className="text-label text-foreground">{VERSION_IN_FORCE}</dt>
           <dd
@@ -249,11 +249,11 @@ function ReadingBody({
             {/* In the site's own zone (Rule 4.29). */}
             {formatInstant(reading.takenAt, entry.site.timeZone)}
           </dd>
+          <dd className="text-caption text-muted-foreground">
+            {shareStatement(reading.share.words)}
+          </dd>
         </div>
       </dl>
-      <p className="max-w-[72ch] text-caption text-muted-foreground">
-        {shareStatement(reading.share.words)}
-      </p>
       <ul className="flex list-none flex-col gap-3">
         {reading.limits.map((line) => (
           <LimitRow
@@ -300,18 +300,10 @@ export function FireCodePanel({
   const control = checkNowControl(role);
   return (
     <section
-      aria-labelledby="fire-code-heading"
+      aria-label={FIRE_CODE}
       className="flex flex-col gap-3"
       data-fire-code="true"
     >
-      <div className="flex flex-col gap-1">
-        <h2 id="fire-code-heading" className="text-h2">
-          {FIRE_CODE}
-        </h2>
-        <p className="max-w-[72ch] text-body text-muted-foreground">
-          {PANEL_DESCRIPTION}
-        </p>
-      </div>
       {readings.map((entry) => (
         <SiteReadingCard key={entry.site.key} entry={entry} control={control} />
       ))}
