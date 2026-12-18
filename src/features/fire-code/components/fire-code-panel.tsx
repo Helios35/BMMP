@@ -277,7 +277,7 @@ function ReadingBody({
         </summary>
         <ul className="mt-2 flex list-none flex-col gap-2">
           {reading.notChecked.map((item, index) => (
-            <li key={String(index)} className="flex flex-col gap-0.5">
+            <li key={String(index)} className="flex flex-col gap-1">
               <span className="text-body">{item.text}</span>
               <span className="text-caption text-muted-foreground">
                 {`${NOT_CHECKED_BY_THE_PLATFORM} · ${item.citation}`}

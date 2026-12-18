@@ -791,9 +791,23 @@ export function buildEvidencePackContent(
   }
   const applied: AppliedRuleVersion[] = [];
   for (const site of inputs.sites) {
-    if (!site.reading.ok) continue;
-    for (const version of site.reading.outcome.ruleVersionsApplied) {
-      applied.push(version);
+    const reading = site.reading;
+    if (reading.ok) {
+      applied.push(...reading.outcome.ruleVersionsApplied);
+      continue;
+    }
+    // No reading — no method recorded — but a version in force: the pack
+    // still stands on it, and prints the missing input as a gap (Rule 9.6).
+    if (reading.version !== null) {
+      applied.push({
+        jurisdictionRuleId: reading.version.jurisdictionRuleId,
+        ruleVersionId: reading.version.ruleVersionId,
+        ruleKey: reading.version.ruleKey,
+        versionLabel: reading.version.versionLabel,
+        citation: reading.version.citation,
+        inputs: { siteKey: site.key },
+        outcome: reading.reason,
+      });
     }
   }
   if (applied.length === 0) {

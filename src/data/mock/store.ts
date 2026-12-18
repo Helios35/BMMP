@@ -403,6 +403,8 @@ export function resetMockStore(): MockStore {
   store.producerObligations.replaceAll(PRODUCER_SEED.obligations);
   store.obligationDeadlines.replaceAll(PRODUCER_SEED.deadlines);
   store.producerSalesRecords.replaceAll(FIXTURES.producerSalesRecords);
+  store.siteFireProfiles.replaceAll(FIXTURES.siteFireProfiles);
+  store.evidencePacks.replaceAll([EVIDENCE_SEED.pack]);
   store.auditEvents.replaceAll(seededAuditEvents);
 
   store.objects.clear();

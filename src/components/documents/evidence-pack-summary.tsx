@@ -78,7 +78,7 @@ function Line({ line }: { readonly line: EvidenceLine }): ReactElement {
       );
     case "not_checked":
       return (
-        <li className="flex flex-col gap-0.5" data-pack-line="not_checked">
+        <li className="flex flex-col gap-1" data-pack-line="not_checked">
           <span className="text-body break-words">{line.text}</span>
           <span className="text-caption text-muted-foreground">
             {line.citation}
