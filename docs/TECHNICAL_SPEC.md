@@ -1044,7 +1044,7 @@ export interface HealthTesterReading {
   readonly deviceIdentifier: string        // what the tester was clipped to
   readonly readAt: string                  // ISO 8601
   readonly measurements: Readonly<Record<string, number | string | null>>
-  readonly vendorRaw: unknown              // stored verbatim
+  readonly vendorRaw: JsonValue            // as received; stored, never shown
 }
 
 export interface HealthTesterAdapter {
