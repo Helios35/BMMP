@@ -10,7 +10,8 @@ import type { RoleCode } from "@/domain/taxonomy/role";
  * direction to let the person who receives the notice move in quickly (Rule
  * 6.23). Removing one is held to a stricter bar: dismissing a possible match
  * and withdrawing a confirmed one are P1's and P6's, with a reason (Rule
- * 6.24). **P5 may do none of these**, and neither may P3 or P4.
+ * 6.24). **P5 may do none of these**, and neither may P3. P4 holds P1's
+ * (Rule 11.7).
  *
  * One map, read by the screen, the Server Actions and the adapter, so a button
  * and the refusal behind it can never disagree.
@@ -28,6 +29,8 @@ export type RecallAction = (typeof RECALL_ACTIONS)[number];
 
 const BY_ROLE: Readonly<Partial<Record<RoleCode, readonly RecallAction[]>>> = {
   compliance_handler: [...RECALL_ACTIONS],
+  // Rule 11.7 — P4 holds every permission P1 holds.
+  mobility_supplier_technician: [...RECALL_ACTIONS],
   facility_manager: ["check_now", "confirm", "record"],
   platform_admin: [...RECALL_ACTIONS],
 };

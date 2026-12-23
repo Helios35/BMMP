@@ -16,18 +16,18 @@ import {
  * instead of from a role literal**, because the map is the one structure the
  * guard, the navigation, the palette and every cross-route link read
  * (`SITE_ARCHITECTURE.md` §5.3(3), §7.2). A role name written here is a second
- * copy of the map that drifts the first time a capability moves — and B3 already
- * moves one (P4 gains `write` on `/batteries/new`).
+ * copy of the map that drifts the first time a capability moves — and B3
+ * moved one (P4 holds P1's `write` on `/batteries/new`, Rule 11.7).
  *
  * The branches, in order, and what each resolves to today:
  *
  * | Capability asked | Roles that hold it | Action |
  * |---|---|---|
- * | `write` on `/batteries/new` | P1, P6 | **Log a battery** |
+ * | `write` on `/batteries/new` | P1, P4, P6 | **Log a battery** |
  * | `write` on `/containers/[id]` | P2 | the most urgent storage-clock alert's own action |
  * | `write` on `/obligations` | P3 | **Open obligations** (D-78) |
  * | `read` on `/audit` | P5 | **Open the audit log** |
- * | none of the above | P4 | no primary action |
+ * | none of the above | — | no primary action |
  *
  * P2 is asked for `write` on the container detail rather than for her name: she
  * is the role that *resolves* a container alert, which is exactly what §3.4

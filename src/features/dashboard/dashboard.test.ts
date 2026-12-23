@@ -165,7 +165,8 @@ describe("the primary action", () => {
     ).toMatchObject({ href: "/audit" });
   });
 
-  it("gives P3 Open obligations (D-78) and P4 no primary action", () => {
+  // b3-15 — P4 acts as P1 (Rule 11.7; UX §3.4): Log a battery, not nothing.
+  it("gives P3 Open obligations (D-78) and P4 P1's Log a battery", () => {
     expect(
       dashboardPrimaryAction({
         role: "producer_compliance_officer",
@@ -179,7 +180,7 @@ describe("the primary action", () => {
         hasStorageClockAlert: true,
         isIntakeBlocked: false,
       }),
-    ).toBeNull();
+    ).toMatchObject({ href: "/batteries/new" });
   });
 });
 
@@ -191,7 +192,11 @@ describe("E-1 — zero batteries, five role variants", () => {
     platform_admin: { variant: "handler", href: "/batteries/new" },
     facility_manager: { variant: "facility_manager", href: "/containers" },
     producer_compliance_officer: { variant: "observer", href: "/catalog" },
-    mobility_supplier_technician: { variant: "observer", href: "/catalog" },
+    // b3-15 — UX E-1: P4 is on the P1 and P6 row (Rule 11.7).
+    mobility_supplier_technician: {
+      variant: "handler",
+      href: "/batteries/new",
+    },
     auditor: { variant: "auditor", href: "/audit" },
   };
 
@@ -223,7 +228,8 @@ describe("E-1 — zero batteries, five role variants", () => {
 });
 
 describe("quick actions", () => {
-  it("yields both for P1 and P6 and none for P2, P3, P4 and P5", () => {
+  // b3-15 — P4 holds P1's quick actions (Rule 11.7).
+  it("yields both for P1, P4 and P6 and none for P2, P3 and P5", () => {
     const options = { isIntakeBlocked: false };
     expect(
       quickActionsFor("compliance_handler", options).map((a) => a.route),
@@ -231,10 +237,14 @@ describe("quick actions", () => {
     expect(
       quickActionsFor("platform_admin", options).map((a) => a.route),
     ).toEqual(["/batteries/new", "/shipments/new"]);
+    expect(
+      quickActionsFor("mobility_supplier_technician", options).map(
+        (a) => a.route,
+      ),
+    ).toEqual(["/batteries/new", "/shipments/new"]);
     for (const role of [
       "facility_manager",
       "producer_compliance_officer",
-      "mobility_supplier_technician",
       "auditor",
     ] as const) {
       expect(quickActionsFor(role, options)).toEqual([]);
@@ -251,12 +261,15 @@ describe("quick actions", () => {
 });
 
 describe("the review queue card", () => {
-  it("frames the same count differently, and is absent for P3, P4 and P5", () => {
+  // b3-15 — UX §3.4: the review queue card treats P4 as P1.
+  it("frames the same count differently, and is absent for P3 and P5", () => {
     expect(reviewQueueFraming("compliance_handler")).toBe("confirming");
     expect(reviewQueueFraming("platform_admin")).toBe("confirming");
     expect(reviewQueueFraming("facility_manager")).toBe("unidentified");
     expect(reviewQueueFraming("producer_compliance_officer")).toBeNull();
-    expect(reviewQueueFraming("mobility_supplier_technician")).toBeNull();
+    expect(reviewQueueFraming("mobility_supplier_technician")).toBe(
+      "confirming",
+    );
     expect(reviewQueueFraming("auditor")).toBeNull();
   });
 
@@ -461,7 +474,9 @@ describe("every region reads without a denial, for every role", () => {
     });
   }
 
-  it("shows P1 two alert cards, P2 one, P3 its deadline alerts (Rule 8.13), and P4 and P5 the empty state", async () => {
+  // b3-15 — P4 now reads P1's alerts (Rule 11.7); P5 is the role with none
+  // (brief 15, landmines).
+  it("shows P1 two alert cards, P2 one, P3 its deadline alerts (Rule 8.13), P4 P1's, and P5 the empty state", async () => {
     const seen = async (role: RoleCode) => {
       const element = await AlertsRegion({
         ctx: ctx({ userId: ROLE_USERS[role], role }),
@@ -473,7 +488,7 @@ describe("every region reads without a denial, for every role", () => {
     expect(await seen("compliance_handler")).toBe("default");
     expect(await seen("facility_manager")).toBe("default");
     expect(await seen("producer_compliance_officer")).toBe("default");
-    expect(await seen("mobility_supplier_technician")).toBe("empty");
+    expect(await seen("mobility_supplier_technician")).toBe("default");
     expect(await seen("auditor")).toBe("empty");
   });
 });

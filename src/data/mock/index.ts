@@ -207,6 +207,7 @@ import {
 } from "./fire-code-writes";
 import { mockFilingPackets, mockProducerSales } from "./filing-writes";
 import { prohibitsAir, withDamageFlags } from "@/domain/recalls/recalled-flag";
+import { alertReachesRole } from "@/domain/access/alert-audience";
 
 /**
  * The condition door carries no request attribution (`ConditionOutcome`), so
@@ -2097,7 +2098,7 @@ const alertBase = tenantRepository<
     (query.isOpen === undefined ||
       query.isOpen === (row.resolvedAt === null)) &&
     (query.audienceRole === undefined ||
-      row.audienceRoles.includes(query.audienceRole)) &&
+      alertReachesRole(row.audienceRoles, query.audienceRole)) &&
     matchesSearch(query.search, row.title, row.body),
   build: (ctx, input, id) => ({
     ...input,

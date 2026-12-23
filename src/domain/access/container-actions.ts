@@ -56,20 +56,27 @@ export type ContainerAction = (typeof CONTAINER_ACTIONS)[number];
 
 type ContainerRole = Extract<
   RoleCode,
-  "compliance_handler" | "facility_manager" | "platform_admin"
+  | "compliance_handler"
+  | "mobility_supplier_technician"
+  | "facility_manager"
+  | "platform_admin"
 >;
 
-/** §5.5, P1 · P2 · P6. */
+/** §5.5's P1 column — P4's too: "P1, P4" (Rule 11.7). */
+const HANDLER_ACTIONS: readonly ContainerAction[] = [
+  "create",
+  "record_storage_event",
+  "add_or_remove_records",
+  "mark_ready_to_ship",
+  "ship_this_container",
+  "generate_label",
+  "manage_lot",
+];
+
+/** §5.5, P1, P4 · P2 · P6. */
 const WRITE_SET: Readonly<Record<ContainerRole, readonly ContainerAction[]>> = {
-  compliance_handler: [
-    "create",
-    "record_storage_event",
-    "add_or_remove_records",
-    "mark_ready_to_ship",
-    "ship_this_container",
-    "generate_label",
-    "manage_lot",
-  ],
+  compliance_handler: HANDLER_ACTIONS,
+  mobility_supplier_technician: HANDLER_ACTIONS,
   facility_manager: [
     "create",
     "record_storage_event",

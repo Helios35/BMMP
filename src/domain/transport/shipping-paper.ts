@@ -316,8 +316,10 @@ export type ShippingPaperBuild =
 
 // --- the pieces ---------------------------------------------------------------------------
 
+/** P1, and P4 who acts as P1 (Rule 11.7), or P6. */
 const HANDLER_OR_ADMIN: readonly RoleCode[] = [
   "compliance_handler",
+  "mobility_supplier_technician",
   "platform_admin",
 ];
 const MANAGER_OR_ADMIN: readonly RoleCode[] = [

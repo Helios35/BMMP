@@ -87,7 +87,8 @@ export const DEV_IDENTITIES: readonly DevIdentity[] = [
     role: "mobility_supplier_technician",
     name: "Omar Haddad",
     email: "omar.haddad@cascade-recyclers.example",
-    scenario: "Gains intake at B3 and holds none of it here.",
+    scenario:
+      "Acts as a Compliance Handler (Rule 11.7): logs a swapped wheelchair or scooter battery, issues its swap record, and makes air travel packets from the catalog.",
   },
   {
     key: "p5",

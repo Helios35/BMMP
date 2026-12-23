@@ -38,6 +38,7 @@ import {
   isNavCollapsed,
   NAV_COLLAPSE_COOKIE,
 } from "@/features/shell/nav-collapse";
+import { alertReachesRole } from "@/domain/access/alert-audience";
 import { NAV_ITEMS } from "@/features/shell/navigation/nav-items";
 import { reviewItemHref } from "@/features/review/review-hrefs";
 import { readReviewQueueCount } from "@/features/review/server/queue";
@@ -140,8 +141,9 @@ async function readAlertsForBell(
       isOpen: true,
       limit: OPEN_ALERT_SCAN,
     });
+    // Rule 11.7 — an alert routed to P1 reaches P4 too.
     const routed = page.items.filter((alert) =>
-      alert.audienceRoles.includes(ctx.role),
+      alertReachesRole(alert.audienceRoles, ctx.role),
     );
 
     const items = sortAlertsForBell(routed)

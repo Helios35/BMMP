@@ -145,7 +145,7 @@ export const PERSONAS: Readonly<Record<PersonaKey, FixturePersona>> = {
     fullName: "Omar Haddad",
     email: "omar.haddad@cascade-recyclers.example",
     organizationName: "Cascade Auto Recyclers",
-    note: "Gains write on /batteries/new at B3; holds none of it here.",
+    note: "Acts as P1 (Rule 11.7): logs a battery, issues its swap record, makes air travel packets. Still refused /audit, settings and /obligations.",
   },
   p5: {
     key: "p5",

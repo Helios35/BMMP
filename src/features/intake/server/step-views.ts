@@ -429,7 +429,7 @@ export function existingPhotos(
 /* ------------------------------------------------------------- step 3 */
 
 /** Who may create a container, for a role that cannot — composed from the role labels. */
-export const WHO_CAN_CREATE_CONTAINER = `A ${ROLE_LABELS.compliance_handler} or a ${ROLE_LABELS.facility_manager} can create one.`;
+export const WHO_CAN_CREATE_CONTAINER = `A ${ROLE_LABELS.compliance_handler}, a ${ROLE_LABELS.mobility_supplier_technician} or a ${ROLE_LABELS.facility_manager} can create one.`;
 
 export function containerRows(
   view: IntakeStepView,

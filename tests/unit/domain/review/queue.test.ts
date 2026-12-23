@@ -123,7 +123,8 @@ describe("the raise's frozen trigger", () => {
 });
 
 describe("reviewQueueFraming — from the capability map, never a role literal", () => {
-  it("P1 and P6 confirm; P2 reads the unidentified view; P3, P4 and P5 see nothing", () => {
+  // b3-15 — P4 confirms as P1 does (Rule 11.7; UX §3.4).
+  it("P1, P4 and P6 confirm; P2 reads the unidentified view; P3 and P5 see nothing", () => {
     const framings = Object.fromEntries(
       ROLE_CODES.map((role) => [role, reviewQueueFraming(role)]),
     );
@@ -131,7 +132,7 @@ describe("reviewQueueFraming — from the capability map, never a role literal",
       compliance_handler: "confirming",
       facility_manager: "unidentified",
       producer_compliance_officer: null,
-      mobility_supplier_technician: null,
+      mobility_supplier_technician: "confirming",
       auditor: null,
       platform_admin: "confirming",
     });

@@ -20,10 +20,14 @@ import { PermissionError } from "@/lib/errors";
 export const WRITER_SETS = {
   /** P1, P4 — intake, photos, extractions, decodes, battery records, damage assessments. */
   W_INTAKE: ["compliance_handler", "mobility_supplier_technician"],
-  /** P1, P2 — containers, lots, clocks, storage events, container labels. */
-  W_STORAGE: ["compliance_handler", "facility_manager"],
-  /** P1 — shipments, shipping papers, classification decisions. */
-  W_SHIP: ["compliance_handler"],
+  /** P1, P2, P4 — containers, lots, clocks, storage events, container labels (Rule 11.7). */
+  W_STORAGE: [
+    "compliance_handler",
+    "facility_manager",
+    "mobility_supplier_technician",
+  ],
+  /** P1, P4 — shipments, shipping papers, classification decisions (Rule 11.7). */
+  W_SHIP: ["compliance_handler", "mobility_supplier_technician"],
   /** P2 — organization, membership; site fire-code profiles and evidence packs (B1b, D-82). */
   W_ORG: ["facility_manager"],
   /** P3 — producer obligations, deadlines. */

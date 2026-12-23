@@ -212,4 +212,4 @@ export function unconfirmedStatement(
 }
 
 /** Who can confirm, for the summary panel — named, never linked (Rule 2.22). */
-export const WHO_CONFIRMS = `A ${ROLE_LABELS.compliance_handler} or a ${ROLE_LABELS.platform_admin} confirms these on the review queue.`;
+export const WHO_CONFIRMS = `A ${ROLE_LABELS.compliance_handler}, a ${ROLE_LABELS.mobility_supplier_technician} or a ${ROLE_LABELS.platform_admin} confirms these on the review queue.`;
