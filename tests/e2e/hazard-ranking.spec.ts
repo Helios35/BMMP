@@ -171,11 +171,15 @@ test.describe("P2 — Rank now and reading a ranking", () => {
     ]) {
       expect(headerLine).toContain(heading);
     }
-    expect(BATTERY_CSV_HEADERS.slice(-4)).toEqual([
+    // The tester's columns (Rule 11.26) follow them; no column moved.
+    expect(BATTERY_CSV_HEADERS.slice(-7)).toEqual([
       "Hazard ranking",
       "Ranking set",
       "Ranked as of",
       "Ranking factors",
+      "Measured condition",
+      "Measured by",
+      "Measured at",
     ]);
     const swollen = rows.find((row) => row.startsWith("BR-0003,"));
     expect(swollen).toMatch(/\d+ of \d+ · Band [1-4]/u);
