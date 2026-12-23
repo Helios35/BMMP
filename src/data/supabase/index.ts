@@ -106,6 +106,7 @@ export const supabaseAdapter: DataAdapter = {
     "readLookAlikeConfiguration",
     "readHazardRankingScheme",
     "readObligationAlertConfiguration",
+    "readFireCodeAlertConfiguration",
   ]),
 
   jurisdictions: unimplemented("jurisdictions", [...CRUD, "chainFrom"]),
@@ -218,6 +219,18 @@ export const supabaseAdapter: DataAdapter = {
   ]),
   producerSales: unimplemented("producerSales", ["list", "record"]),
   filingPackets: unimplemented("filingPackets", ["source", "issue"]),
+  siteFireProfiles: unimplemented("siteFireProfiles", ["list", "record"]),
+  fireCodeReadings: unimplemented("fireCodeReadings", [
+    "source",
+    "recordAlerts",
+  ]),
+  evidencePacks: unimplemented("evidencePacks", [
+    "list",
+    "get",
+    "forDocument",
+    "source",
+    "issue",
+  ]),
   // `write` is the `security definer` door (§10.5, `app.write_audit_event()`).
   // It refuses here like everything else — an adapter that answered it silently
   // would be an audit trail nobody could tell was empty.
@@ -235,5 +248,7 @@ export const supabaseAdapter: DataAdapter = {
     "recordProducerObligations",
     "deadlineAlertSubjects",
     "recordDeadlineAlerts",
+    "fireCodePlan",
+    "recordFireCodeAlerts",
   ]),
 };

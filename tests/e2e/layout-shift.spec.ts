@@ -162,6 +162,16 @@ async function measure(
   await page.waitForURL((url) => url.pathname !== destination);
   await expect(page.locator("#page-title")).toBeVisible();
 
+  // The reader sees the link before they press it. A link below the fold —
+  // `/containers`' rows sit under the Fire code panel since b1b-14 (UX
+  // §3.9) — is only prefetched once it scrolls into view, and a click that
+  // scrolls and navigates at once races that prefetch: losing it, the router
+  // shows the list's own loading boundary instead of the destination's, and
+  // this would measure the wrong skeleton. Bring it into view and let its
+  // prefetch land first; the navigation itself is still held below.
+  await journey.link(page).scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+
   // Measured. The navigation's own fetch is held; the prefetch is not.
   const gate = await holdNavigationRsc(page);
   await journey.link(page).click();

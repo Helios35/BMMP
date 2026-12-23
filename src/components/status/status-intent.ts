@@ -32,6 +32,9 @@ import {
 } from "@/domain/taxonomy/alert-severity";
 import { isTaxonomyValue } from "@/domain/taxonomy/lookup";
 import { DEADLINE_STANDING_LABELS } from "@/domain/producer/deadlines";
+import { LIMIT_STATE_LABELS } from "@/domain/fire-code/words";
+import { EVIDENCE_SECTION_STATUS_LABELS } from "@/domain/evidence/words";
+import { EVIDENCE_PACK_STATUS_LABELS } from "@/domain/taxonomy/evidence-pack-status";
 
 /**
  * The five status intents, and the single map from a stored status value to one
@@ -81,6 +84,9 @@ export const STATUS_SYSTEMS = {
   hazard_ranking_band: HAZARD_RANKING_BAND_LABELS,
   producer_obligation_status: PRODUCER_OBLIGATION_STATUS_LABELS,
   obligation_deadline_standing: DEADLINE_STANDING_LABELS,
+  fire_code_limit_state: LIMIT_STATE_LABELS,
+  evidence_pack_status: EVIDENCE_PACK_STATUS_LABELS,
+  evidence_section_status: EVIDENCE_SECTION_STATUS_LABELS,
   storage_clock_status: STORAGE_CLOCK_STATUS_LABELS,
   storage_clock_alert_band: STORAGE_CLOCK_ALERT_BAND_LABELS,
   shipment_status: SHIPMENT_STATUS_LABELS,
@@ -215,6 +221,27 @@ export const STATUS_INTENTS: Readonly<Record<StatusSystem, IntentMap>> = {
   // T-69 as read on a date (UX_SPEC.md §3.21): overdue is `critical`; inside
   // the first configured offset escalates to `attention` at the call site,
   // because that depends on today, not on the value; the rest are neutral.
+  // Rule 9.9 — a reading's state against a limit. Derived, not a T-
+  // system: a gap reads Can't tell, never Within (Rule 9.8).
+  fire_code_limit_state: {
+    within: "ok",
+    approaching: "attention",
+    over: "critical",
+    cant_tell: "attention",
+    permit_on_file: "ok",
+  },
+  // T-73
+  evidence_pack_status: {
+    issued: "ok",
+    superseded: "neutral",
+  },
+  // Rule 9.12 — what the dialog shows before issuing. Derived.
+  evidence_section_status: {
+    filled: "ok",
+    gap: "attention",
+    none: "neutral",
+    not_held: "neutral",
+  },
   obligation_deadline_standing: {
     open: "neutral",
     overdue: "critical",

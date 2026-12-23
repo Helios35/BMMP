@@ -54,7 +54,7 @@ Database naming is `snake_case`. Types in TypeScript are `PascalCase` singular.
 
 **Storage and containers**
 
-`container` · `lot` · `storage_clock` · `storage_event` · `alert`
+`container` · `lot` · `storage_clock` · `storage_event` · `alert` · `site_fire_profile` (B1b, Rule 9.6)
 
 **Classification and documents**
 
@@ -88,7 +88,7 @@ Every rule is numbered `<section>.<n>`. Other docs cite rules by number. **These
 | **6** | Damage, defect and the air-transport prohibition | B1a |
 | **7** | Data capture, consent and training rights | B1a |
 | **8** | Producer obligations and state registration | B1b — specified (D-78, D-81) |
-| **9** | Insurance evidence and fire-code volume | B1b — stub |
+| **9** | Insurance evidence and fire-code volume | B1b — specified (D-82); emergency plan and inspection log reserved |
 | **10** | Grading, damage triage and hazard ranking | B2 — recall matching and hazard ranking specified (D-73, D-77); grading reserved |
 | **11** | Mobility and small-battery coverage | B3 — stub |
 | **12** | Audit, retention and export | B1a |

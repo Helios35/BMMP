@@ -16,6 +16,7 @@ import type { Alert } from "@/types/storage";
 
 import {
   batteryRecordLink,
+  CONTAINERS,
   CONTAINERS_WITH_ALERTS,
   obligationDeadlinesLink,
   REVIEW_QUEUE,
@@ -88,6 +89,9 @@ export function routeAlert(alert: Alert, role: RoleCode): AlertRouting {
 }
 
 function alertTarget(alert: Alert): DashboardLink | null {
+  // A fire-code quantity alert is about a site, and its reading is on the
+  // containers page (UX §3.4; Rule 9.10) — even when it names one container.
+  if (alert.alertType === "storage_volume") return CONTAINERS;
   // The containers screen is where a container alert is resolved, and the
   // filtered list is the link `SITE_ARCHITECTURE.md` §2.6 names for it. The page
   // arrives with unit 04; the link is correct against the map today.

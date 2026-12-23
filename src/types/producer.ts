@@ -2,7 +2,6 @@ import type {
   IsoDate,
   IsoTimestamp,
   JsonObject,
-  Sha256,
   TenantScoped,
   Timestamped,
   Uuid,
@@ -16,12 +15,13 @@ import type { ProducerObligationStatus } from "@/domain/taxonomy/producer-obliga
  * Producer obligations and evidence — `ERD.md` §9 and §10.1 · B1b.
  *
  * `producer_product` · `producer_obligation` · `obligation_deadline` ·
- * `evidence_pack`.
+ * `producer_sales_record`. (`evidence_pack` moved to `./evidence.ts` in
+ * `b1b-14`, where §9 built it.)
  *
  * Typed from B1a so the schema and the type set were complete from the start
  * (D-24). `b1b-12-state-rules` gives the first three their adapter, their
  * mock and their fixtures (Rules 8.6–8.16; D-78), and their status fields
- * their systems: T-68, T-69 and T-70. `evidence_pack` stays unbuilt (§9).
+ * their systems: T-68, T-69 and T-70.
  */
 
 /**
@@ -133,40 +133,4 @@ export interface ProducerSalesRecord extends TenantScoped {
   readonly supersededById: Uuid | null;
   readonly supersededAt: IsoTimestamp | null;
   readonly createdAt: IsoTimestamp;
-}
-
-/**
- * The underwriter/auditor export · B1b.
- *
- * **It contains records that already exist; it never creates new assertions**,
- * and a gap appears in the pack as a gap (Rule 9.3). It never expresses a
- * probability of ignition (Rule 9.4).
- */
-export interface EvidencePack extends TenantScoped, Timestamped {
-  readonly id: Uuid;
-  /**
-   * Which kind of pack.
-   *
-   * `ERD.md` §10.1 gives no `TAXONOMY.md` citation for this field — reported in
-   * this unit's build-notes.
-   */
-  readonly packType: string;
-  readonly periodStartOn: IsoDate;
-  readonly periodEndOn: IsoDate;
-  /**
-   * Every included artifact with its `documentRenderId` and `contentHash` —
-   * **the pack proves what it contained.**
-   */
-  readonly manifest: JsonObject;
-  /** SHA-256 over the manifest. */
-  readonly contentHash: Sha256 | null;
-  /** The assembled export. */
-  readonly documentRenderId: Uuid | null;
-  /** **No `TAXONOMY.md` system governs this field** — specified at Gate 2 (Rule 9.1). */
-  readonly status: string;
-  readonly requestedBy: Uuid;
-  readonly requestedAt: IsoTimestamp;
-  readonly generatedAt: IsoTimestamp | null;
-  /** P5's access window. **Read-only regardless**, and a grant without an expiry cannot be created (Rule 1.15). */
-  readonly auditorAccessExpiresAt: IsoTimestamp | null;
 }

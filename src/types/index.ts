@@ -10,7 +10,8 @@
  * | Classification and documents | `ClassificationDecision`, `Shipment`, `ShippingPaper`, `ContainerLabel`, `DocumentRender` | B1a |
  * | Condition | `DamageAssessment` (B1a), `Grade`, `HazardRanking`, `RecallMatch` (B2) | B1a / B2 |
  * | Producer obligations | `ProducerObligation`, `ObligationDeadline` | B1b |
- * | Evidence and audit | `EvidencePack` (B1b), `AuditEvent` (B1a) | B1b / B1a |
+ * | Fire code and evidence | `SiteFireProfile`, `EvidencePack` (B1b, `b1b-14`) | B1b |
+ * | Audit | `AuditEvent` (B1a) | B1a |
  *
  * **All 32 are typed. The `DataAdapter` contract covers B1a's 26 only** — the
  * six B1b and B2 entities get no contract method, no mock implementation and no
@@ -35,4 +36,5 @@ export * from "./storage";
 export * from "./documents";
 export * from "./condition";
 export * from "./producer";
+export * from "./evidence";
 export * from "./audit";

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { recheckFireCodeAfterWrite } from "@/features/fire-code/server/check";
 import { data } from "@/data";
 import type {
   DdrPacketIssue,
@@ -276,12 +277,16 @@ export async function departShipment(
     shipmentContainers(ctx, shipment.id),
   ]);
   const rules = await resolveTransportRules(ctx, organization, containers, at);
-  return data.shipments.recordDeparture(ctx, {
+  const departed = await data.shipments.recordDeparture(ctx, {
     shipmentId,
     retentionRule: rules.retention,
     at,
     attribution,
   });
+  // Rule 9.10 — shipped containers stop being counted: the site's fire-code
+  // reading is re-checked, and never fails the departure.
+  await recheckFireCodeAfterWrite(ctx, at, attribution);
+  return departed;
 }
 
 export async function recordShipmentArrival(

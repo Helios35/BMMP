@@ -41,9 +41,11 @@ import type {
 import type { AppliedRuleVersion } from "@/domain/rules/outcome";
 import type { CatalogReferencePhoto, PhotoCheck } from "@/types/photo-check";
 import type { ProducerProduct, ProducerSalesRecord } from "@/types/producer";
+import type { SiteFireProfile } from "@/types/evidence";
 import * as B1A_08 from "./b1a-08";
 import * as B1B_12 from "./b1b-12";
 import * as B1B_13 from "./b1b-13";
+import * as B1B_14 from "./b1b-14";
 import * as B2_09 from "./b2-09";
 import * as B2_10 from "./b2-10";
 import * as B2_11 from "./b2-11";
@@ -1015,6 +1017,8 @@ export const jurisdictionRules: readonly JurisdictionRule[] = [
   ...B1B_12.jurisdictionRules,
   // b1b-13 — each Appendix B state's filings rule (Rule 8.18).
   ...B1B_13.jurisdictionRules,
+  // b1b-14 — Washington's fire code for stored lithium batteries (Rule 9.7).
+  ...B1B_14.jurisdictionRules,
 ];
 
 export const ruleVersions: readonly RuleVersion[] = [
@@ -1272,6 +1276,8 @@ export const ruleVersions: readonly RuleVersion[] = [
   ...B1B_12.ruleVersions,
   // b1b-13 — Appendix B, transcribed (Rule 8.18).
   ...B1B_13.ruleVersions,
+  // b1b-14 — Appendix C, transcribed: one published, one draft (Rule 9.7).
+  ...B1B_14.ruleVersions,
 ];
 
 /**
@@ -3363,3 +3369,15 @@ export const producerSalesRecords: readonly ProducerSalesRecord[] = [
 ];
 /** California's notice and its completion — computed in `../producer-seed.ts`. */
 export const SEEDED_PACKET = B1B_13.SEEDED_PACKET;
+
+// ---------------------------------------------------------------------------
+// Fire-code quantities and the evidence pack — b1b-14 (Rules 9.6–9.14; D-82)
+// ---------------------------------------------------------------------------
+
+/** Cascade's Tumwater site profile (Rule 9.6): an indoor storage area, permit on file. */
+export const siteFireProfiles: readonly SiteFireProfile[] = [
+  ...B1B_14.siteFireProfiles,
+];
+/** The seeded pack's specification — computed in `../evidence-seed.ts`. */
+export const SEEDED_EVIDENCE_PACK = B1B_14.SEEDED_EVIDENCE_PACK;
+export const CASCADE_TUMWATER_SITE_KEY = B1B_14.CASCADE_TUMWATER_SITE_KEY;

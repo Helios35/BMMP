@@ -820,6 +820,53 @@ const SCREENS = [
     note: "A packet is not the filing, and where to send it; each item filled or a gap (Rules 8.19, 8.20). The seeded packet has no stored file, and says so.",
   },
 
+  // --- fire code and evidence (b1b-14) ------------------------------------
+  {
+    id: "containers-fire-code",
+    group: "Fire code and evidence",
+    route: "/containers",
+    title: "Containers — the Fire code panel",
+    path: "/containers",
+    as: "p2",
+    note: "Tumwater against WAC 51-54A-0322: indoor storage area, so no quantity limit; the permit threshold reads Permit on file; Not checked by the platform collapsed; Check now (Rules 9.8–9.11).",
+  },
+  {
+    id: "containers-fire-code-handler",
+    group: "Fire code and evidence",
+    route: "/containers",
+    title: "Containers — the Fire code panel, as the handler",
+    path: "/containers",
+    as: "p1",
+    note: "P1 reads the reading; no live controls (Rule 9.14).",
+  },
+  {
+    id: "audit-evidence-packs",
+    group: "Fire code and evidence",
+    route: "/audit",
+    title: "Audit — Evidence packs",
+    path: "/audit?tab=packs",
+    as: "p2",
+    note: "Scope, period, prepared for, issued by and when, status; Make evidence pack (Rule 9.12).",
+  },
+  {
+    id: "audit-evidence-packs-auditor",
+    group: "Fire code and evidence",
+    route: "/audit",
+    title: "Audit — Evidence packs, as the auditor",
+    path: "/audit?tab=packs",
+    as: "p5",
+    note: "Only the pack prepared for this grant; Make evidence pack disabled with the reason (E-8a).",
+  },
+  {
+    id: "document-evidence-pack",
+    group: "Fire code and evidence",
+    route: "/documents/[id]",
+    title: "Document — the evidence pack prepared for Sam's grant",
+    path: "/documents/0a000013-0000-4000-8000-000000000005",
+    as: "p5",
+    note: "Rule 9.13's opening; every T-74 section in order, training, the plan and the inspection log Not held here. The seeded pack has no stored file, and says so.",
+  },
+
   // --- denial ------------------------------------------------------------
   {
     id: "route-denial",

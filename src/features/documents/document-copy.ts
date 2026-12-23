@@ -30,6 +30,13 @@ export const NO_STORED_FILE_FILING =
 /** Above a stored packet's pages: its content as text, from the same stored input. */
 export const FILING_CONTENT_HEADING = "What this packet says";
 
+/** An evidence pack with no stored file — the seeded fixture's case (b1b-14). */
+export const NO_STORED_FILE_PACK =
+  "No stored file exists for this pack. The page below is composed from its stored input — the content it was issued with; it is not the issued file, and it has no verification code to check.";
+
+/** Above a stored pack's pages: its content as text, from the same stored input (Rule 9.12). */
+export const PACK_CONTENT_HEADING = "What this pack says";
+
 export const INTEGRITY_FAILED_TITLE =
   "This document failed its integrity check";
 export const INTEGRITY_FAILED_BODY =

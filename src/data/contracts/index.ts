@@ -44,6 +44,11 @@ import type {
 } from "./producer";
 import type { RecallRepository } from "./recalls";
 import type {
+  EvidencePackRepository,
+  FireCodeReadingRepository,
+  SiteFireProfileRepository,
+} from "./fire-code";
+import type {
   CatalogReferencePhotoRepository,
   PhotoCheckRepository,
 } from "./photo-checks";
@@ -180,6 +185,10 @@ export interface DataAdapter {
   // Filings — the sales dataset and filing packets (B1b, D-81). Rules 8.17–8.23.
   readonly producerSales: ProducerSalesRepository;
   readonly filingPackets: FilingPacketRepository;
+  // Fire-code quantities and the evidence pack (B1b, D-82). Rules 9.6–9.14.
+  readonly siteFireProfiles: SiteFireProfileRepository;
+  readonly fireCodeReadings: FireCodeReadingRepository;
+  readonly evidencePacks: EvidencePackRepository;
 
   // Evidence and audit — ERD.md §10.2. evidence_pack is B1b (D-24).
   readonly auditEvents: AuditEventRepository;
@@ -225,3 +234,4 @@ export * from "./recalls";
 export * from "./photo-checks";
 export * from "./hazard-rankings";
 export * from "./producer";
+export * from "./fire-code";

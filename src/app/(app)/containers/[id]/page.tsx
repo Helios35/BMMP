@@ -14,9 +14,13 @@ import {
 import { decodeListQuery } from "@/components/record-table/list-url";
 import { StatusBadge } from "@/components/status/status-badge";
 import { ContainerFillMeter } from "@/components/storage/container-fill-meter";
+import { ContainerFireCodeMeter } from "@/features/fire-code/components/container-fire-code-meter";
+import { readFireCodeReadings } from "@/features/fire-code/server/check";
+import { siteKeyOfContainer } from "@/features/settings/sites";
 import { decimalText } from "@/components/storage/container-fill-meter";
 import { Button } from "@/components/ui/button";
 import { data } from "@/data";
+import { canReadRoute } from "@/domain/access/route-capability";
 import { mayTakeContainerAction } from "@/domain/access/container-actions";
 import { APP_ROUTE_NAMES } from "@/domain/access/routes";
 import { siteWallClock } from "@/domain/storage/clock-display";
@@ -175,12 +179,20 @@ export default async function ContainerPage({
   const basePath = `/containers/${container.id}`;
   const query = decodeListQuery(rawParams, CONTAINER_TAB_SPEC);
   const tab = activeContainerTab(query);
-  const [detail, ranking] = await Promise.all([
+  const [detail, ranking, fireCode, organization] = await Promise.all([
     readContainer(ctx, container),
     // §3.10 — the container's place among the held containers, from the
     // last run; never computed on render (Rules 10.22, 10.25).
     readRankingView(ctx, "container", container.id, asOf),
+    // §3.10 — the site's fire-code reading, for the Fill card's second
+    // meter (Rules 9.8, 9.9). A read only.
+    readFireCodeReadings(ctx, asOf),
+    data.organizations.get(ctx, ctx.organizationId),
   ]);
+  const siteKey =
+    organization === null ? null : siteKeyOfContainer(organization, container);
+  const siteReading =
+    fireCode.find((entry) => entry.site.key === siteKey) ?? null;
   const timeZone = detail.clock?.timeZone ?? container.siteTimeZone;
   const formatDate = civilDateIn(timeZone);
 
@@ -293,6 +305,16 @@ export default async function ContainerPage({
             }}
             limit={null}
             label={`Fill for container ${container.containerCode}`}
+          />
+          <ContainerFireCodeMeter
+            reading={siteReading}
+            containerId={container.id}
+            containerCode={container.containerCode}
+            settingsHref={
+              canReadRoute(ctx.role, "/settings/organization")
+                ? "/settings/organization"
+                : null
+            }
           />
         </SectionCard>
       </div>

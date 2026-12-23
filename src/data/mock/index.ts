@@ -198,6 +198,13 @@ import {
   recordDeadlineAlertsForJob,
   recordProducerObligationsForJob,
 } from "./producer-writes";
+import {
+  fireCodePlanForJob,
+  mockEvidencePacks,
+  mockFireCodeReadings,
+  mockSiteFireProfiles,
+  recordFireCodeAlertsForJob,
+} from "./fire-code-writes";
 import { mockFilingPackets, mockProducerSales } from "./filing-writes";
 import { prohibitsAir, withDamageFlags } from "@/domain/recalls/recalled-flag";
 
@@ -2715,6 +2722,9 @@ export const mockAdapter: DataAdapter = {
   obligationDeadlines: mockObligationDeadlines,
   producerSales: mockProducerSales,
   filingPackets: mockFilingPackets,
+  siteFireProfiles: mockSiteFireProfiles,
+  fireCodeReadings: mockFireCodeReadings,
+  evidencePacks: mockEvidencePacks,
   auditEvents,
 
   objects,
@@ -2729,6 +2739,8 @@ export const mockAdapter: DataAdapter = {
     recordProducerObligations: recordProducerObligationsForJob,
     deadlineAlertSubjects: deadlineAlertSubjectsForJob,
     recordDeadlineAlerts: recordDeadlineAlertsForJob,
+    fireCodePlan: fireCodePlanForJob,
+    recordFireCodeAlerts: recordFireCodeAlertsForJob,
   },
 };
 

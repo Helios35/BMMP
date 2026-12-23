@@ -156,3 +156,9 @@ export * from "./obligation-deadline-status";
 export * from "./deadline-due-basis";
 // T-71 · Filing item source
 export * from "./filing-item-source";
+// T-72 · Fire-code storage method
+export * from "./fire-code-storage-method";
+// T-73 · Evidence pack status
+export * from "./evidence-pack-status";
+// T-74 · Evidence pack section
+export * from "./evidence-pack-section";

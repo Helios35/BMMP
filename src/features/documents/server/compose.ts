@@ -18,6 +18,10 @@ import {
   type FilingPacketContent,
 } from "@/domain/documents/build-filing-packet-payload";
 import {
+  buildEvidencePackPayload,
+  type EvidencePackContent,
+} from "@/domain/evidence/build-evidence-pack-payload";
+import {
   buildShippingPaperDocumentPayload,
   buildShippingPaperDraftPayload,
   type DocumentPayloadBuild,
@@ -52,6 +56,10 @@ import {
   FILING_PACKET_TEMPLATE,
   FilingPacketTemplate,
 } from "../templates/filing-packet-template";
+import {
+  EVIDENCE_PACK_TEMPLATE,
+  EvidencePackTemplate,
+} from "../templates/evidence-pack-template";
 import {
   SHIPPING_PAPER_TEMPLATE,
   ShippingPaperTemplate,
@@ -317,6 +325,40 @@ export function composeFilingPacket(input: {
       payload,
       outcome,
       (verificationCode) => FilingPacketTemplate({ payload, verificationCode }),
+    );
+  };
+}
+
+/**
+ * The evidence pack, exactly as the builder's outcome says — Rule 9.12;
+ * `TECHNICAL_SPEC.md` §8.6. Every date it prints is in the snapshot,
+ * the reading's included, so the bytes are deterministic (§8.1).
+ */
+export function composeEvidencePack(input: {
+  readonly content: RuleOutcome<EvidencePackContent>;
+  /** The organization's zone — the issue instant prints in it. */
+  readonly timeZone: TimeZone;
+}): DocumentComposer {
+  return async (identity) => {
+    const outcome = accepted(
+      buildEvidencePackPayload({
+        content: input.content,
+        document: identityFor(
+          identity,
+          "evidence_pack",
+          EVIDENCE_PACK_TEMPLATE,
+          input.timeZone,
+          "",
+        ),
+      }),
+    );
+    const payload = outcome.result;
+    return compose(
+      "evidence_pack",
+      EVIDENCE_PACK_TEMPLATE,
+      payload,
+      outcome,
+      (verificationCode) => EvidencePackTemplate({ payload, verificationCode }),
     );
   };
 }

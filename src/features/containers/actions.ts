@@ -17,6 +17,7 @@ import { instantAtSiteTime } from "@/domain/storage/clock-display";
 import { ROLE_LABELS } from "@/domain/taxonomy/role";
 import { firstIssue } from "@/features/intake/schemas";
 import type { RequestAttribution } from "@/features/intake/server/audit";
+import { recheckFireCodeAfterWrite } from "@/features/fire-code/server/check";
 import { requestAttribution } from "@/features/intake/server/session-action";
 import {
   actionFailed,
@@ -108,7 +109,12 @@ async function containerAction<TInput, TData>(
   }
 
   try {
-    const result = await run(ctx, parsed.data, await requestAttribution());
+    const attribution = await requestAttribution();
+    const result = await run(ctx, parsed.data, attribution);
+    // Rule 9.10 — a write that changes a counted container (placement,
+    // removal, status, volume) re-checks the site's fire-code reading. It
+    // never fails the write it follows.
+    await recheckFireCodeAfterWrite(ctx, nowIso(), attribution);
     // Every container screen, the dashboard's alerts and the review
     // roll-up read what a container write changes.
     revalidatePath("/", "layout");

@@ -648,7 +648,7 @@ One per route in `_ANCHORS.md` §5. Access per `SITE_ARCHITECTURE.md` §5.2.
 | **On failure** | Per-region errors — a failed alerts fetch never blanks the whole page. |
 
 **What's on it.**
-- **Alerts region** (`AlertCard` §2.11), most urgent first: overdue containers → the configured alert-ladder tiers → over-limit quantity → open review items. Overdue cards pinned, non-dismissible for every role. Storage-clock alerts go to **P2 always, and to P1 for containers at their site** (Rule 4.14). P3's alerts region shows `obligation_deadline` alerts, each linking to its deadline.
+- **Alerts region** (`AlertCard` §2.11), most urgent first: overdue containers → the configured alert-ladder tiers → over-limit quantity → open review items. Overdue cards pinned, non-dismissible for every role. Storage-clock alerts go to **P2 always, and to P1 for containers at their site** (Rule 4.14). P3's alerts region shows `obligation_deadline` alerts, each linking to its deadline. `storage_volume` alerts render as `AlertCard`s for P2 and P6, linking to `/containers`.
 - **Review queue card** — routes to `/review`. **P1 and P6** see it as work: *"7 readings need confirming."* **P2** sees the same count framed as her problem: *"7 batteries in your containers aren't identified yet"* — and it lands her on §3.8b, not on P1's queue (`SITE_ARCHITECTURE.md` CL-1). P3, P4 and P5 do not see the card at all.
 - **Storage summary** — container count by clock tier, `StorageClockMeter` per attention-or-worse container.
 - **Recent activity** — last ten `audit_event`s the role may see, each linked.
@@ -845,6 +845,14 @@ That copy is doing real work: it explains why an intake backlog is a storage pro
 
 **Hazard ranking** (Rules 10.19–10.26). On the containers and on the Lots tab: the same **Ranking** column, sort and band filter as `/batteries` (§3.5), in the URL, and **Rank now** for P2 and P6.
 
+Above the table, a **Fire code** panel per site:
+
+- each limit: the reading, the limit and its unit, the state, the citation
+- the permit threshold and "Permit on file" or its state
+- "Not checked by the platform" items, collapsed
+- **Check now** (P2, P6), and when the reading was taken
+- P3, P4 and P5 see the panel with no live controls
+
 **For P3, P4 and P5 the rows are not links** — no hover, no pointer, no ring, and a tooltip / tap-to-reveal naming the roles who may open the detail (`SITE_ARCHITECTURE.md` §5.4). This is the single easiest thing on this route to build wrong.
 
 **shadcn:** Table, Progress, Badge, Button, Select, Tooltip, Pagination, Skeleton.
@@ -877,6 +885,8 @@ Tabs:
 **Segregation:** a container holds **one** segregation class; placing an item of a different class is blocked with a stated reason (Rule 4.28). Quarantine containers hold only the quarantine class (Rule 6.18).
 
 **Over the quantity limit** → the `ContainerFillMeter` over-limit state (§2.5), with the value, unit and source stated as supplied by rule data. Never a literal. **B1a warns; it does not block** (Rule 4.26).
+
+The Fill card gains a second `ContainerFillMeter` for the container's fire-code limit, in the limit's own measure and unit, when the site's method has a `container` limit.
 
 **shadcn:** Card, Tabs, Progress, Badge, Table, Dialog, AlertDialog, Alert, Button, Textarea, Separator.
 
@@ -952,6 +962,8 @@ Then: the generated basic description per line; emergency response information f
 
 **Filing packets and annual reports.** A `filing_packet` or `annual_report` is readable by those who can read `/obligations`. P1 and P4 are refused, citing Rule 8.22.
 
+**Evidence packs.** An `evidence_pack` is readable by P2, P6, and P5 per Rule 9.14. P1, P3 and P4 are refused, citing Rule 9.14.
+
 **Every render is immutable.** No render is edited after generation by any role, including P6 (Rule 5.12). A correction produces a **new** render that references the one it supersedes; both are retained, both readable, and the superseded one is **clearly marked as no longer valid** (Rule 5.15). A voided render renders with a full-page `critical` void treatment carrying the reason and the actor, and remains in audit and evidence exports (Rules 5.13, 5.14). **Void marking must survive printing** — it is part of the print stylesheet, not an on-screen overlay.
 
 **Label and mark artwork is versioned.** The version applied is the one in force **on the print date**, not the shipment creation date; a reprint after an artwork rule changes uses the new version and supersedes the old render (Rules 5.21, 5.22). No artwork requirement is drawn into a template as a fixed design.
@@ -1011,6 +1023,9 @@ Then: the generated basic description per line; emergency response information f
 - **Terms of Service state** — the accepted version, who accepted it, when, and any grace window with its re-acceptance deadline. A published new version notifies on publication, at the in-force date and before the deadline; records captured during a grace window bind permanently to the **prior** version's terms (Rules 7.12, 7.13, 7.15). A lapsed deadline blocks intake organization-wide (Rule 7.14, E-12).
 - **Jurisdiction profile — per site, not per organization.** Which `jurisdiction` each site sits in and the `rule_version` in force there. This is the input that supplies every threshold, deadline and citation the product displays. Rendered as data, read-only in B1a, with a **stated effective date and source for each rule**. **Not one value here is a literal in code** (Rule 1.23; `PROJECT_SETUP_BMMP.md` §8.1). An organization with sites in two states holds two profiles and classifies the same battery two ways, correctly (Rule 3.5) — **the UI must never present one org-wide jurisdiction**, even when there is only one site today.
 - Retention — displayed as read from jurisdiction data with its source, never as an editable number (Rules 5.18, 1.23; BR §12).
+- The **Sites and jurisdiction profile** card gains, per site:
+  - **Fire code:** the version in force, its edition and citation, read-only. "No fire-code rule on file for this site's jurisdiction" when there is none.
+  - **Storage method** (T-72) and **Permit** (number, issued by, issued on, expires on), editable by P2 and P6 with a required note. Saving re-checks the site (Rule 9.10).
 
 **shadcn:** Card, Form, Input, Select, Alert, Badge, Table, Button, Separator.
 
@@ -1073,6 +1088,12 @@ For P6, `?entry=` gets a **Reference label photo** panel to upload or replace on
 **No role, including P6, may edit or delete an audit event** (Rule 1.21). There is no delete control, no bulk-clear and no retention override on this screen for anyone.
 
 For P5 this is the primary destination and the `ReadOnlyBanner` (§2.9) is present. Export is **not** disabled for P5.
+
+A second tab, **Evidence packs**:
+
+- `RecordTable`: scope, period, prepared for, issued by and when, status
+- **Make evidence pack** (P2, P6): site or all sites, start and end date, optionally the P5 grant it is prepared for; then each T-74 section as filled or a gap; then **Issue pack**
+- P5 sees only packs prepared for their grant, with no live controls (E-8a)
 
 **shadcn:** Table, Input, Select, Badge, Button, Pagination, Sheet (mobile filters), Skeleton.
 
@@ -1257,11 +1278,10 @@ Entering by hand puts every field in the `Entered by you` source state; the thre
 
 **Where:** `/`, `/containers`, `/containers/[id]`.
 
-- `ContainerFillMeter` over-limit state (§2.5): *"18.2 cu ft — over the 15 cu ft limit for this site."*
-- **The number, the unit and the citation all come from jurisdiction and fire-code data via the site's profile.** The component renders what the rule supplies. **A literal limit or an assumed unit in this component is a review rejection** (Rule 1.23; `PROJECT_SETUP_BMMP.md` §8.1). Some jurisdictions measure by volume, others by energy — the UI must not assume which, and must render the unit the rule gives it.
-- Raises a **warning to P2**, with the limit's source stated (Rule 4.26).
-- **Blocks nothing in B1a, and B1a must not implement the monitoring, alerting or evidence behaviour ahead of its specification** (Rule 4.26). That work is `[B1b]` §9. A builder who adds pre-violation alerting here has built B1b early and wrong.
-- **No limit configured for the jurisdiction:** the meter shows fill against capacity only plus *"No quantity limit set for this jurisdiction."* **Never substitute a default number.** A wrong limit is worse than an absent one.
+- `ContainerFillMeter` and the Fire code panel render the rule's own number, unit and citation (Rule 1.23). Volume or energy, whichever the rule uses.
+- Approaching and Over raise `storage_volume` alerts to P2 (Rule 9.10). Nothing is blocked.
+- No rule on file, or no method recorded: the panel says which input is missing and who can supply it. **Never a default number.**
+- A gap in the inputs reads "Can't tell", never "Within".
 
 ---
 

@@ -14,6 +14,8 @@ import type {
   ProducerRunRecorded,
 } from "./producer";
 import type { ProducerRunPlan } from "@/domain/producer";
+import type { FireCodeAlertDraft } from "@/domain/fire-code/alerts";
+import type { FireCodeAlertsRecorded, FireCodeJobPlan } from "./fire-code";
 import type {
   RecallCheckRecorded,
   RecallCheckRecording,
@@ -41,7 +43,8 @@ export interface ScheduledJobContext {
     | "storage-clock-alerts"
     | "recall-sync"
     | "hazard-ranking"
-    | "producer-obligations";
+    | "producer-obligations"
+    | "fire-code-quantities";
   /** Threads one run through every row it writes. */
   readonly correlationId: string;
 }
@@ -55,6 +58,29 @@ export interface StorageClockAlertRun {
 }
 
 export interface ScheduledJobRepository {
+  /**
+   * The fire-code job's reading half — Rule 9.10. Every organization with a
+   * site fire-code profile, with what its check reads, and the share in
+   * force. An organization with no profile has no reading and is not in the
+   * plan (Rule 9.6).
+   */
+  fireCodePlan(job: ScheduledJobContext): Promise<FireCodeJobPlan>;
+
+  /**
+   * One organization's `storage_volume` alerts, raised and resolved as the
+   * job — the same write as a re-check (Rule 9.10). Idempotent on the dedupe
+   * key.
+   */
+  recordFireCodeAlerts(
+    job: ScheduledJobContext,
+    organizationId: Uuid,
+    input: {
+      readonly siteKeys: readonly string[];
+      readonly wanted: readonly FireCodeAlertDraft[];
+      readonly at: IsoTimestamp;
+    },
+  ): Promise<FireCodeAlertsRecorded>;
+
   /**
    * The producer-obligations job's reading half — Rules 8.11, 8.13; D-78 #10,
    * #11. Every organization with a declared product, with its run inputs, and

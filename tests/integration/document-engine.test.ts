@@ -4,6 +4,7 @@ import { mockAdapter, mockStore, resetMockStore } from "@/data/mock";
 import * as ID from "@/data/mock/fixtures/ids";
 import { buildContainerLabelContent } from "@/domain/documents/build-container-label-payload";
 import { canonicalJson, verificationCodeOf } from "@/domain/documents/snapshot";
+import { siteKeyOf } from "@/domain/storage/sites";
 import { generateContainerLabel } from "@/features/containers/server/label";
 import {
   composeContainerLabel,
@@ -343,6 +344,27 @@ describe("a new container is labelled, and then it ships (outcome 4)", () => {
       NO_ATTRIBUTION,
     );
     expect(paper.shipment.offeredAt).toBe(AT);
+    // Rule 9.10 — a departure re-checks the site. It is switched to a method
+    // its containers are over, with nothing alerting until the departure.
+    const cascade = await mockAdapter.organizations.get(
+      MANAGER,
+      ID.ORG.cascade,
+    );
+    if (cascade === null) throw new Error("no Cascade");
+    await mockAdapter.siteFireProfiles.record(MANAGER, {
+      siteKey: siteKeyOf(cascade.primaryAddress),
+      siteAddress: cascade.primaryAddress,
+      storageMethod: "limited_indoor_containers",
+      permit: null,
+      note: "Test switch.",
+      at: AT,
+      attribution: NO_ATTRIBUTION,
+    });
+    const storageVolumeAlerts = () =>
+      mockStore()
+        .alerts.all()
+        .filter((row) => row.alertType === "storage_volume");
+    expect(storageVolumeAlerts()).toHaveLength(0);
     const departed = await departShipment(
       HANDLER,
       shipment.id,
@@ -350,6 +372,7 @@ describe("a new container is labelled, and then it ships (outcome 4)", () => {
       NO_ATTRIBUTION,
     );
     expect(departed.shipment.status).toBe("dispatched");
+    expect(storageVolumeAlerts().length).toBeGreaterThan(0);
   });
 
   it("is a Facility Manager's act too (§5.5), and never the auditor's", async () => {

@@ -5,6 +5,7 @@ import type { RecallMatchConfiguration } from "@/domain/recalls/configuration";
 import type { LookAlikeConfiguration } from "@/domain/photo-checks/look-alike";
 import type { HazardRankingScheme } from "@/domain/hazard/scheme";
 import type { ObligationAlertConfiguration } from "@/domain/producer/alerts";
+import type { FireCodeAlertConfiguration } from "@/domain/fire-code/configuration";
 
 /**
  * Platform configuration — the values P6 owns that are neither jurisdiction
@@ -97,4 +98,15 @@ export interface PlatformConfigurationRepository {
   readObligationAlertConfiguration(
     ctx: RequestContext,
   ): Promise<ObligationAlertConfiguration>;
+
+  /**
+   * The share of a fire-code limit at which a reading starts to read
+   * Approaching — Rule 9.9; spec §6. **Platform configuration, not law**,
+   * versioned (the D-40 pattern) and stated where it is used. Validated with
+   * `validateFireCodeAlertConfiguration`; an invalid row throws
+   * `DataIntegrityError`, never a default.
+   */
+  readFireCodeAlertConfiguration(
+    ctx: RequestContext,
+  ): Promise<FireCodeAlertConfiguration>;
 }

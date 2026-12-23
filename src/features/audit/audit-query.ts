@@ -63,6 +63,16 @@ export type AuditFilterId = (typeof AUDIT_FILTER_IDS)[number];
  * table name are data, not a taxonomy, and inventing a list of either would be
  * inventing a vocabulary (`TAXONOMY.md` §1.1).
  */
+/** The audit page's two tabs, in the URL (`?tab=`). */
+export const AUDIT_TAB_IDS = ["log", "packs"] as const;
+export type AuditTabId = (typeof AUDIT_TAB_IDS)[number];
+
+export function activeAuditTab(query: {
+  readonly tab: string | null;
+}): AuditTabId {
+  return query.tab === "packs" ? "packs" : "log";
+}
+
 export const AUDIT_LIST_SPEC: ListQuerySpec = {
   sortableColumnIds: ["occurredAt"],
   defaultSort: "occurredAt",
@@ -72,6 +82,9 @@ export const AUDIT_LIST_SPEC: ListQuerySpec = {
     type: AUDIT_EVENT_TYPES,
     actorType: AUDIT_ACTOR_TYPES,
   },
+  // `UX_SPEC.md` §3.20 — the log, and a second tab, Evidence packs (Rule 9.12).
+  tabIds: AUDIT_TAB_IDS,
+  defaultTab: "log",
 };
 
 /** The decoded range, as instants, for the zone the timestamps render in. */
