@@ -98,6 +98,14 @@ export async function GET(request: Request): Promise<Response> {
           assessment.assessmentMethod,
         );
       }
+      // Rule 11.26 — each battery's newest tester reading, in its own columns.
+      const readings = await readEveryPage((page) =>
+        data.testerReadings.list(ctx, { isNewestForBattery: true, ...page }),
+      );
+      if (readings.kind === "too_large") return readings;
+      const newestReadingByRecordId = new Map(
+        readings.rows.map((reading) => [reading.batteryRecordId, reading]),
+      );
       // The four ranking columns — the screen's own lookup (Rules 10.24, 10.25).
       const rankings = await readRankingLookup(ctx, "battery_record", nowIso());
       return {
@@ -110,6 +118,7 @@ export async function GET(request: Request): Promise<Response> {
               recallsByRecordId,
               identifiedByModelRecordIds,
               assessmentMethodByRecordId,
+              newestReadingByRecordId,
               rankingFor: (id) => rankings.viewFor(id),
             }),
           ),

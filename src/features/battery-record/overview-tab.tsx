@@ -34,6 +34,8 @@ import {
   type FieldSourceInput,
 } from "./field-source";
 import { readRankingView } from "@/features/hazard-ranking/server/read-rankings";
+import { MeasuredConditionSection } from "@/features/health-tester/components/measured-condition-section";
+import { readMeasuredCondition } from "@/features/health-tester/server/read-section";
 import { RecallsSection } from "@/features/recalls/components/recalls-section";
 import { readRecallSection } from "@/features/recalls/server/read-recalls";
 
@@ -139,6 +141,13 @@ export async function OverviewTab({
     identifiedBy === null ? null : (names.get(identifiedBy) ?? null);
   // Rules 10.13–10.18 — the Recalls section, in the record's own zone.
   const recalls = await readRecallSection(
+    ctx,
+    record,
+    container?.siteTimeZone ?? UNPLACED_RECORD_TIME_ZONE,
+  );
+  // Rules 11.21–11.26 — what a health tester reported, or null when there is
+  // no reading and no tester.
+  const measured = await readMeasuredCondition(
     ctx,
     record,
     container?.siteTimeZone ?? UNPLACED_RECORD_TIME_ZONE,
@@ -330,6 +339,10 @@ export async function OverviewTab({
           </FieldRow>
         </FieldList>
       </DetailCard>
+
+      {/* Beside the rated numbers it compares with, and apart from Assessed
+          condition, which is a person's (Rule 2.27). */}
+      {measured === null ? null : <MeasuredConditionSection view={measured} />}
 
       <ClassificationOutcome decisions={decisions.items} />
 

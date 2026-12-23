@@ -27,6 +27,9 @@ import {
   type HazardRankingView,
 } from "@/domain/hazard/view";
 import { STORAGE_CLOCK_ALERT_BAND_LABELS } from "@/domain/taxonomy/storage-clock-alert-band";
+import type { TesterReading } from "@/data/contracts";
+import { measurementLine } from "@/domain/health-tester";
+import { testerName } from "@/features/health-tester/tester-name";
 import type { BatteryRecord } from "@/types/battery-record";
 import type { RecallMatch } from "@/types/condition";
 import type { TimeZone } from "@/types/common";
@@ -47,6 +50,10 @@ import { absoluteInstant, UNPLACED_RECORD_TIME_ZONE } from "./format-instant";
  * The four ranking columns (`UX_SPEC.md` §3.5; Rules 10.19, 10.25) carry the
  * position and band, **the set and the as-of time beside them** — a band is
  * never exported without both (T-33) — and every factor's level.
+ *
+ * The three measured columns come last (Rules 2.27, 11.26): the newest tester
+ * reading, the tester and the time, blank where there is none. **They never
+ * share a column with the assessed condition.**
  *
  * Pure: records and their decorations in, cells out.
  */
@@ -75,6 +82,9 @@ export const BATTERY_CSV_HEADERS = [
   "Ranking set",
   "Ranked as of",
   "Ranking factors",
+  "Measured condition",
+  "Measured by",
+  "Measured at",
 ] as const;
 
 /**
@@ -119,6 +129,8 @@ export interface BatteryCsvContext {
    * "could not be read" — never as "Not ranked", which is a fact.
    */
   readonly rankingFor?: (recordId: string) => HazardRankingView;
+  /** Each record's newest tester reading (Rule 11.25). Absent reads as none. */
+  readonly newestReadingByRecordId?: ReadonlyMap<string, TesterReading>;
 }
 
 /** `26-041 (Possible match — needs review)`; a withdrawal says so. Never a number about the match. */
@@ -154,6 +166,7 @@ export function batteryCsvRow(
   // Rule 4.29 — the record's instants read in its container's site zone.
   const timeZone: TimeZone =
     container?.siteTimeZone ?? UNPLACED_RECORD_TIME_ZONE;
+  const reading = context.newestReadingByRecordId?.get(record.id);
   return [
     record.recordNumber,
     record.manufacturerName ?? "",
@@ -186,5 +199,12 @@ export function batteryCsvRow(
     ...rankingCsvCells(
       context.rankingFor?.(record.id) ?? unavailableRankingView(),
     ),
+    ...(reading === undefined
+      ? ["", "", ""]
+      : [
+          measurementLine(reading.measurements),
+          testerName(reading),
+          absoluteInstant(reading.readAt, timeZone),
+        ]),
   ];
 }
