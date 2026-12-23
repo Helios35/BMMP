@@ -110,6 +110,27 @@ export function ruleOutcome<T>(input: {
 }
 
 /**
+ * `TECHNICAL_SPEC.md` §6.3's **one exception**: an evidence pack's list may
+ * be empty when no site in scope has a fire-code rule on file, and the pack
+ * prints that gap (D-84 #11). Named for the one caller it exists for, so no
+ * other evaluator can reach for it — a decision with no recorded version is
+ * still a defect everywhere else.
+ */
+export function evidencePackOutcome<T>(input: {
+  result: T;
+  reasoning: string;
+  ruleVersionsApplied: readonly AppliedRuleVersion[];
+  inputsSnapshot: Readonly<Record<string, JsonValue>>;
+}): RuleOutcome<T> {
+  return {
+    result: input.result,
+    reasoning: input.reasoning,
+    ruleVersionsApplied: input.ruleVersionsApplied,
+    inputsSnapshot: input.inputsSnapshot,
+  };
+}
+
+/**
  * The version a decision row records in `governing_rule_version_id`.
  *
  * Where several versions governed, the full set lives in `evaluation_trace` and
