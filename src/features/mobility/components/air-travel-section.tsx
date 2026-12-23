@@ -147,7 +147,7 @@ export function AirTravelSection({
                   <TableCell className="px-3 py-2 text-body">
                     <Link
                       href={`/documents/${packet.documentRenderId}`}
-                      className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                      className="inline-flex min-h-11 items-center rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                     >
                       {printedInstant(packet.madeAt, timeZone)}
                     </Link>

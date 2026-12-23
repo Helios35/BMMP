@@ -45,8 +45,10 @@ export function SwapRecordButton({
     }
   }
 
+  // Full width on a phone and its own width from `sm` up, as the record's
+  // other header actions are (`record-actions.tsx`).
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 sm:items-start">
       <ReviewButton
         variant={variant}
         pending={call.pending}
