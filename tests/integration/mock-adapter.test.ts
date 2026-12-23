@@ -293,13 +293,14 @@ describe("role enforcement, using the same sets Postgres uses", () => {
     // and its alert resolved (Rule 8.19); and b1b-14's two: Tumwater's
     // fire-code profile recorded, and the pack prepared for Sam's grant
     // issued (Rules 9.6, 9.12); and b3-15's two: Omar's swap record and air
-    // travel packet issued (Rules 11.10, 11.18).
+    // travel packet issued (Rules 11.10, 11.18); and b3-16's one: the health
+    // tester's reading on BR-0002 (Rule 11.21).
     await expect(
       mockAdapter.auditEvents.list(MANAGER, PAGE),
-    ).resolves.toHaveProperty("total", 16);
+    ).resolves.toHaveProperty("total", 17);
     await expect(
       mockAdapter.auditEvents.list(AUDITOR, PAGE),
-    ).resolves.toHaveProperty("total", 16);
+    ).resolves.toHaveProperty("total", 17);
   });
 
   it("refuses a rule-version publish from anyone but P6", async () => {

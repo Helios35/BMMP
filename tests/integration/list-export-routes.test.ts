@@ -206,6 +206,55 @@ describe("what the files hold", () => {
     expect(rows[1]).toContain("BR-0011");
   });
 
+  it("/batteries carries the newest tester reading in its own columns, and the assessed ones do not move (Rules 2.27, 11.25)", async () => {
+    const cells = async () => {
+      const body = await (await batteries.GET(request("batteries"))).text();
+      const [heading = "", ...rows] = body.split("\r\n");
+      const row = rows.find((line) => line.includes("BR-0002")) ?? "";
+      return { heading, row, body };
+    };
+    const { heading, row, body } = await cells();
+    expect(heading.endsWith("Measured condition,Measured by,Measured at")).toBe(
+      true,
+    );
+    expect(row).toContain("State of health (%): 71");
+    expect(row).toContain("Fixture Instruments FI-200");
+    expect(row).toContain("FI200-FIXTURE-0017");
+    // The tester sent both. Neither is in T-77 (Rule 10.3).
+    expect(body).not.toMatch(/fire.?risk/i);
+    // One reading in the file: a battery without one has three empty cells.
+    expect(body.match(/State of health/g)).toHaveLength(1);
+    expect(body).not.toContain("Instrument reading");
+
+    // Two more readings: one newer, one older. The file still has one.
+    for (const [readAt, stateOfHealth] of [
+      ["2026-12-20T10:00:00.000Z", 70],
+      ["2026-11-20T10:00:00.000Z", 74],
+    ] as const) {
+      const receipt = await data.testerReadings.receivePush(
+        { integration: "health-tester", correlationId: "test-export" },
+        {
+          vendorCode: "fixture_instruments",
+          instrumentModel: "FI-200",
+          instrumentSerial: "FI200-FIXTURE-0017",
+          deviceIdentifier: "BR-0002",
+          readAt,
+          measurements: { state_of_health_percent: stateOfHealth },
+          received: {},
+        },
+        "2026-12-23T18:00:00.000Z",
+      );
+      expect(receipt.kind).toBe("recorded");
+    }
+    const later = await cells();
+    expect(later.body.match(/State of health/g)).toHaveLength(1);
+    expect(later.row).toContain("State of health (%): 70");
+    // Every column before the measured ones is as it was.
+    const assessed = (line: string) =>
+      line.slice(0, line.indexOf("State of health"));
+    expect(assessed(later.row)).toBe(assessed(row));
+  });
+
   it("/batteries honours the filters the screen was showing", async () => {
     const all = await (await batteries.GET(request("batteries"))).text();
     const narrowed = await (
