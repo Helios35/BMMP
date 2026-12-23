@@ -1,3 +1,4 @@
+import { withoutTesterReadings } from "@/domain/health-tester/reading";
 import type { RecallStanding } from "@/domain/recalls/standing";
 import { CHEMISTRIES, CHEMISTRY_LABELS } from "@/domain/taxonomy/chemistry";
 import {
@@ -63,6 +64,8 @@ export interface RankingBatteryInput {
 export interface RankingAssessmentInput {
   readonly id: Uuid;
   readonly batteryRecordId: Uuid;
+  /** T-59. A tester reading is never the current assessment (Rule 11.22). */
+  readonly assessmentMethod: string;
   readonly status: string;
   readonly findingTypes: readonly string[];
   readonly assessedAt: IsoTimestamp;
@@ -148,10 +151,15 @@ function nameOf(ctx: ReadingContext, id: Uuid | null): string | null {
 
 // --- damage indicators -------------------------------------------------------------------------
 
-/** The record's current assessment: the newest that no later one superseded. */
+/**
+ * The record's current assessment: the newest that no later one superseded.
+ * **A tester reading is left out** — it is measured, and nothing ranks on it
+ * (Rule 11.22).
+ */
 export function currentAssessment(
-  assessments: readonly RankingAssessmentInput[],
+  rows: readonly RankingAssessmentInput[],
 ): RankingAssessmentInput | null {
+  const assessments = withoutTesterReadings(rows);
   const superseded = new Set(
     assessments
       .map((row) => row.supersedesDamageAssessmentId)

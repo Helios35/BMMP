@@ -291,6 +291,7 @@ describe('evidence and "Not recorded" (Rule 10.20)', () => {
     const assessment = (findingTypes: readonly string[]) => ({
       id: "a",
       batteryRecordId: "r",
+      assessmentMethod: "visual_inspection",
       status: "assessed_sound",
       findingTypes,
       assessedAt: "2026-11-01T00:00:00.000Z",

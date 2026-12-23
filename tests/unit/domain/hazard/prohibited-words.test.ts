@@ -92,7 +92,8 @@ describe("the prohibited words (Rules 1.25, 10.3)", () => {
     expectClean("T-33", Object.values(HAZARD_RANKING_BAND_LABELS));
     expectClean("T-34", Object.values(HAZARD_FACTOR_CODE_LABELS));
     expectClean("T-67", Object.values(HAZARD_RANKING_SCOPE_LABELS));
-    expectClean("CSV headings", BATTERY_CSV_HEADERS.slice(-4));
+    // The four ranking columns, then b3-16's three measured ones.
+    expectClean("CSV headings", BATTERY_CSV_HEADERS.slice(-7));
   });
 
   it("is absent from every stored row, basis, why and CSV cell of the seeded run", () => {

@@ -102,8 +102,11 @@ export interface DamageAssessment extends TenantScoped, Created {
   readonly instrumentSerial: string | null;
   readonly instrumentReadAt: IsoTimestamp | null;
   /**
-   * Vendor payload, verbatim. **BMMP records what the instrument reported; it
-   * does not present it as its own measurement.**
+   * What a health tester reported: the identifier it sent, its T-77
+   * measurements and the payload as received (`src/domain/health-tester/stored.ts`
+   * writes and reads the shape). **BMMP records what the instrument reported; it
+   * does not present it as its own measurement**, and never shows the payload
+   * (Rule 11.25).
    */
   readonly instrumentReading: JsonObject | null;
   readonly assessedAt: IsoTimestamp;
