@@ -1,5 +1,5 @@
 # Taxonomy — BMMP
-**Version:** 1.16 · **Date:** 2026-12-23 · **Owner:** Nathan Ivy / Next Sketch LLC
+**Version:** 1.15 · **Date:** 2026-12-23 · **Owner:** Nathan Ivy / Next Sketch LLC
 **Answers:** How is everything in this product classified?
 **Reads from:** `_ANCHORS.md` · `PRD.md` · `BUSINESS_RULES.md` · `PROJECT_SETUP_BMMP.md`  ·  **Feeds:** `TECHNICAL_SPEC.md` · `ERD.md` · `UX_SPEC.md` · `SITE_ARCHITECTURE.md` · every builder brief
 
@@ -10,16 +10,13 @@
 
 ## Changelog
 
-**v1.16 · 2026-12-23 — unit 15's wording fixes (`Decision Log.md` D-86 #2)**
-
-- **T-75 `undetermined`** also covers a battery the rule doesn't cover. No value was added or renamed.
-
 **v1.15 · 2026-12-23 — the health tester interface (`BRIEF_b3-16-tester-socket.md`, accepted by the owner 2026-12-23)**
 
 - **One system added: T-77 Health measurement**, the keys of the measurements inside `damage_assessment.instrument_reading`. It is not a column, so §5.6 doesn't change.
 - **T-43 gains `damage_assessment.reading_recorded` and `damage_assessment.reading_refused`.**
 - **T-59 `instrument_reading`** is a tester's reading and never a person's assessment (Rule 11.21). It is written from `b3-16`.
 - **T-29, T-46 and T-49** say what a reading's row holds: no finding, `not_assessed`, and never the battery's current assessment.
+- **T-75 `undetermined`** also means the rule doesn't cover the battery (`Decision Log.md` D-86 #2). No value was added or renamed.
 
 **v1.14 · 2026-12-23 — mobility and small-battery coverage (`Decision Log.md` D-85)**
 
