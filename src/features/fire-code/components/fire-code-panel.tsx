@@ -188,8 +188,8 @@ function SiteReadingCard({
         <span className="break-words">{`${FIRE_CODE} — ${entry.label}`}</span>
       }
       description={PANEL_DESCRIPTION}
-      // Check now sits in the card's header, so the panel stays short enough
-      // that the containers table starts in view (UX §3.9).
+      // Check now sits in the card's header, not in a row of its own: the
+      // table starts below this panel, so every row here pushes it down.
       {...(control === null ? {} : { action: <div>{control}</div> })}
       dataAttributes={{
         "data-fire-code-panel": entry.site.key,

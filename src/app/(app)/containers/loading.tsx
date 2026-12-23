@@ -17,7 +17,7 @@ export default function ContainersLoading() {
     <PageShell>
       <PageHeaderSkeleton />
       <Skeleton className="h-11 w-full max-w-md rounded-md" />
-      <Skeleton className="h-96 w-full rounded-lg" />
+      <Skeleton className="h-128 w-full rounded-lg" />
       <RecordTableSkeleton columns={8} />
     </PageShell>
   );
