@@ -23,13 +23,14 @@ import { personaFor, storageStateFor, type PersonaRef } from "./support/roles";
  * touches `src/data` — the same suite has to pass against Supabase (D-15,
  * D-16).
  *
- * **Two of the five variants are reachable end-to-end and three are not.**
- * Olympic has exactly three memberships — Tom (P1), Rosa (P2) and Marta's
- * second P2 membership — so no P3, P4 or P5 session can be in an organization
- * with zero records. The three unreachable variants are declared at the bottom
- * of this file as skipped tests naming the fixture gap rather than quietly
- * omitted, and their copy is asserted *absent* from every screen that does
- * render, which is the half of that coverage this file can still give.
+ * **Three roles are reachable end-to-end and two are not.** Olympic has
+ * Tom (P1), Rosa (P2), Marta's second P2 membership and — from b3-15 — Lena
+ * (P4), who reads P1's variant (Rule 11.7). No P3 or P5 session can be in an
+ * organization with zero records. The two unreachable variants are declared
+ * at the bottom of this file as skipped tests naming the fixture gap rather
+ * than quietly omitted, and their copy is asserted *absent* from every screen
+ * that does render, which is the half of that coverage this file can still
+ * give.
  */
 
 /** The `(app)` content region, so a nav item never satisfies a content assertion. */
@@ -98,6 +99,16 @@ const VARIANTS: readonly ZeroBatteriesVariant[] = [
     // These two were `null` and `{ /batteries/new }` respectively until the two
     // screens were made to agree — `/batteries` was still offering the button
     // the dashboard had already withdrawn.
+    listAction: null,
+    dashboardAction: null,
+  },
+  {
+    // b3-15 — Lena, P4 at Olympic. UX E-1 puts P4 on the P1 and P6 row (Rule
+    // 11.7), and E-12 withdraws the create action exactly as it does for Tom.
+    ref: "p4Olympic",
+    emptyRole: "mobility_supplier_technician",
+    dashboardVariant: "handler",
+    sentence: SENTENCES.handler,
     listAction: null,
     dashboardAction: null,
   },
@@ -233,23 +244,27 @@ test("the reachable variants say different things and offer different actions", 
   // The property this file exists to protect, asserted over the table the tests
   // above are generated from. A build that shipped one sentence for every role
   // could be made to satisfy each test above by editing this table; it cannot
-  // satisfy this one.
-  expect(new Set(VARIANTS.map((variant) => variant.sentence)).size).toBe(
-    VARIANTS.length,
+  // satisfy this one. b3-15: P4 shares P1's variant (Rule 11.7), so the
+  // variants — not the roles — are what must differ.
+  const byVariant = new Map(
+    VARIANTS.map((variant) => [variant.dashboardVariant, variant]),
   );
   expect(
-    new Set(VARIANTS.map((variant) => variant.listAction?.route)).size,
-  ).toBe(VARIANTS.length);
+    new Set([...byVariant.values()].map((variant) => variant.sentence)).size,
+  ).toBe(byVariant.size);
+  expect(
+    new Set([...byVariant.values()].map((variant) => variant.listAction?.route))
+      .size,
+  ).toBe(byVariant.size);
 });
 
 /**
- * The three variants no fixture session can reach.
+ * The two variants no fixture session can reach.
  *
  * **This is a fixture gap, not a coverage decision.** `ORG.olympic` is the only
- * organization with zero battery records and it has three memberships, all of
- * them P1 or P2 (`src/data/mock/fixtures/index.ts` — `MEMBERSHIP.rosaOlympic`,
- * `tomOlympic`, `martaOlympic`). Until Olympic gains a P3, a P4 and a P5 whose
- * grant is in force, no signed-in session can be a producer, a technician or an
+ * organization with zero battery records, and its members are P1, P2 and —
+ * from b3-15 — P4 (`MEMBERSHIP.lenaOlympic`). Until Olympic gains a P3 and a P5
+ * whose grant is in force, no signed-in session can be a producer or an
  * auditor looking at an empty list — and driving it any other way would mean
  * mutating the store out of band, which is exactly what stops a Playwright
  * suite running unchanged against Supabase (D-15, D-16).
@@ -258,5 +273,4 @@ test("the reachable variants say different things and offer different actions", 
  * rendering is covered in vitest against the components themselves.
  */
 test.skip("E-1 producer_compliance_officer variant — no P3 membership exists in the zero-record organization (fixture gap; see the build-notes)", () => {});
-test.skip("E-1 mobility_supplier_technician variant — no P4 membership exists in the zero-record organization (fixture gap; see the build-notes)", () => {});
 test.skip("E-1 auditor variant — no P5 grant exists in the zero-record organization (fixture gap; see the build-notes)", () => {});

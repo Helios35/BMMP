@@ -127,6 +127,15 @@ export const DEV_IDENTITIES: readonly DevIdentity[] = [
       "E-12's named remedy — the person the intake block tells Tom to ask.",
   },
   {
+    key: "p4-olympic",
+    personaId: "P4",
+    role: "mobility_supplier_technician",
+    name: "Lena Ortiz",
+    email: "lena.ortiz@olympic-mobility.example",
+    scenario:
+      "A technician in an organization with no terms accepted: Log a battery leads to the E-12 block.",
+  },
+  {
     key: "p1-rainier",
     personaId: "P1",
     role: "compliance_handler",

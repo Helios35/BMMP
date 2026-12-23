@@ -46,6 +46,7 @@ import * as B1A_08 from "./b1a-08";
 import * as B1B_12 from "./b1b-12";
 import * as B1B_13 from "./b1b-13";
 import * as B1B_14 from "./b1b-14";
+import * as B3_15 from "./b3-15";
 import * as B2_09 from "./b2-09";
 import * as B2_10 from "./b2-10";
 import * as B2_11 from "./b2-11";
@@ -435,6 +436,8 @@ export const users: readonly User[] = [
     createdAt: T.olympicCreated,
     updatedAt: T.olympicCreated,
   },
+  // b3-15 — Lena, P4 at Olympic (spec §6).
+  ...B3_15.users,
 ];
 
 export const memberships: readonly Membership[] = [
@@ -786,6 +789,8 @@ export const memberships: readonly Membership[] = [
     createdAt: "2026-08-05T13:00:00.000Z",
     updatedAt: "2026-08-08T16:20:00.000Z",
   },
+  // b3-15 — Lena's P4 membership at Olympic (spec §6).
+  ...B3_15.memberships,
 ];
 
 export const tosAcceptances: readonly TosAcceptance[] = [
@@ -1019,6 +1024,8 @@ export const jurisdictionRules: readonly JurisdictionRule[] = [
   ...B1B_13.jurisdictionRules,
   // b1b-14 — Washington's fire code for stored lithium batteries (Rule 9.7).
   ...B1B_14.jurisdictionRules,
+  // b3-15 — three federal transport rules: identifiers, air travel, work vehicle.
+  ...B3_15.jurisdictionRules,
 ];
 
 export const ruleVersions: readonly RuleVersion[] = [
@@ -1278,6 +1285,8 @@ export const ruleVersions: readonly RuleVersion[] = [
   ...B1B_13.ruleVersions,
   // b1b-14 — Appendix C, transcribed: one published, one draft (Rule 9.7).
   ...B1B_14.ruleVersions,
+  // b3-15 — Appendix D.1–D.4: three published, two draft (Rules 11.4, 11.11).
+  ...B3_15.ruleVersions,
 ];
 
 /**
@@ -1449,6 +1458,8 @@ export const catalogEntries: readonly CatalogEntry[] = [
   },
   // b1b-12 — four entries Priya declares (spec §6).
   ...B1B_12.catalogEntries,
+  // b3-15 — Appendix D.5's nine mobility entries (Rule 11.12).
+  ...B3_15.catalogEntries,
 ];
 
 // ---------------------------------------------------------------------------
@@ -3382,4 +3393,6 @@ export const siteFireProfiles: readonly SiteFireProfile[] = [
 ];
 /** The seeded pack's specification — computed in `../evidence-seed.ts`. */
 export const SEEDED_EVIDENCE_PACK = B1B_14.SEEDED_EVIDENCE_PACK;
+export const SEEDED_SWAP_RECORD = B3_15.SEEDED_SWAP_RECORD;
+export const SEEDED_AIR_TRAVEL_PACKET = B3_15.SEEDED_AIR_TRAVEL_PACKET;
 export const CASCADE_TUMWATER_SITE_KEY = B1B_14.CASCADE_TUMWATER_SITE_KEY;
