@@ -12,6 +12,12 @@ import {
   type StoredEvidencePack,
 } from "@/domain/evidence/stored-evidence-pack";
 import { isFilingDocumentType } from "@/domain/producer/filings";
+import type { AirTravelPacketContent } from "@/domain/mobility/build-air-travel-packet-payload";
+import type { SwapRecordContent } from "@/domain/mobility/build-swap-record-payload";
+import {
+  readStoredAirTravelPacket,
+  readStoredSwapRecord,
+} from "@/domain/mobility/stored";
 import {
   DOCUMENT_RENDER_STATUSES,
   DOCUMENT_RENDER_STATUS_LABELS,
@@ -80,6 +86,13 @@ export type DocumentPage =
    * today's records or rule data (Rule 9.12).
    */
   | { readonly kind: "evidence_pack"; readonly content: StoredEvidencePack }
+  /** A swap record — its content from the render's stored input (Rule 11.10). */
+  | { readonly kind: "swap_record"; readonly content: SwapRecordContent }
+  /** An air travel packet — its content from the render's stored input (Rule 11.18). */
+  | {
+      readonly kind: "air_travel_packet";
+      readonly content: AirTravelPacketContent;
+    }
   /** A type whose page arrives with its own unit — shown as the render's own record. */
   | { readonly kind: "render_record" };
 
@@ -231,60 +244,98 @@ export async function readDocument(
       ? readStoredEvidencePack(render.inputSnapshot)
       : null;
 
+  const swap =
+    render.documentType === "swap_record"
+      ? readStoredSwapRecord(render.inputSnapshot)
+      : null;
+  const packet =
+    render.documentType === "air_travel_packet"
+      ? readStoredAirTravelPacket(render.inputSnapshot)
+      : null;
+
   const source: DocumentSource =
-    container !== null
+    render.batteryRecordId !== null
       ? {
-          label: `Container ${container.containerCode}`,
-          href: canReadRoute(ctx.role, "/containers/[id]")
-            ? `/containers/${container.id}`
+          // Rule 11.10 — a swap record belongs to one logged pack.
+          label:
+            swap === null
+              ? "Battery record"
+              : `Battery record ${swap.record.recordNumber}`,
+          href: canReadRoute(ctx.role, "/batteries/[id]")
+            ? `/batteries/${render.batteryRecordId}`
             : null,
         }
-      : shipment !== null
+      : render.catalogEntryId !== null
         ? {
-            label: `Shipment ${shipment.shipmentNumber}`,
-            href: canReadRoute(ctx.role, "/shipments/[id]")
-              ? `/shipments/${shipment.id}`
+            // Rule 11.13 — a packet is made from a catalog entry.
+            label:
+              packet === null
+                ? "Catalog entry"
+                : packet.title.replace(
+                    "Air travel packet — ",
+                    "Catalog entry ",
+                  ),
+            href: canReadRoute(ctx.role, "/catalog/[id]")
+              ? `/catalog/${render.catalogEntryId}`
               : null,
           }
-        : filing !== null
+        : container !== null
           ? {
-              // A packet belongs to one deadline (TECH §8.2); its state's
-              // Deadlines list is where that deadline is marked done.
-              label: `Deadline ${filing.deadline.dueOnText} — ${filing.obligation.duty} (${filing.state.name})`,
-              href: canReadRoute(ctx.role, "/obligations")
-                ? `/obligations?state=${encodeURIComponent(filing.state.code)}`
+              label: `Container ${container.containerCode}`,
+              href: canReadRoute(ctx.role, "/containers/[id]")
+                ? `/containers/${container.id}`
                 : null,
             }
-          : pack !== null
+          : shipment !== null
             ? {
-                label: `${pack.scopeWords} · ${pack.periodWords}`,
-                href: canReadRoute(ctx.role, "/audit")
-                  ? "/audit?tab=packs"
+                label: `Shipment ${shipment.shipmentNumber}`,
+                href: canReadRoute(ctx.role, "/shipments/[id]")
+                  ? `/shipments/${shipment.id}`
                   : null,
               }
-            : { label: "Not recorded", href: null };
+            : filing !== null
+              ? {
+                  // A packet belongs to one deadline (TECH §8.2); its state's
+                  // Deadlines list is where that deadline is marked done.
+                  label: `Deadline ${filing.deadline.dueOnText} — ${filing.obligation.duty} (${filing.state.name})`,
+                  href: canReadRoute(ctx.role, "/obligations")
+                    ? `/obligations?state=${encodeURIComponent(filing.state.code)}`
+                    : null,
+                }
+              : pack !== null
+                ? {
+                    label: `${pack.scopeWords} · ${pack.periodWords}`,
+                    href: canReadRoute(ctx.role, "/audit")
+                      ? "/audit?tab=packs"
+                      : null,
+                  }
+                : { label: "Not recorded", href: null };
 
   const label = labels?.items[0] ?? null;
   const paper = papers?.items[0] ?? null;
   const page: DocumentPage =
-    filing !== null
-      ? { kind: "filing_packet", content: filing }
-      : pack !== null
-        ? { kind: "evidence_pack", content: pack }
-        : render.documentType === "container_label" && label !== null
-          ? { kind: "container_label", label, container }
-          : render.documentType === "shipping_paper" && paper !== null
-            ? {
-                kind: "shipping_paper",
-                paper,
-                header: readStoredPaperHeader(render.inputSnapshot),
-                shipment,
-                shipper:
-                  organization === null
-                    ? "Not recorded"
-                    : (organization.legalName ?? organization.name),
-              }
-            : { kind: "render_record" };
+    swap !== null
+      ? { kind: "swap_record", content: swap }
+      : packet !== null
+        ? { kind: "air_travel_packet", content: packet }
+        : filing !== null
+          ? { kind: "filing_packet", content: filing }
+          : pack !== null
+            ? { kind: "evidence_pack", content: pack }
+            : render.documentType === "container_label" && label !== null
+              ? { kind: "container_label", label, container }
+              : render.documentType === "shipping_paper" && paper !== null
+                ? {
+                    kind: "shipping_paper",
+                    paper,
+                    header: readStoredPaperHeader(render.inputSnapshot),
+                    shipment,
+                    shipper:
+                      organization === null
+                        ? "Not recorded"
+                        : (organization.legalName ?? organization.name),
+                  }
+                : { kind: "render_record" };
 
   const [storedFile, voidRecord] = await Promise.all([
     readStoredFile(ctx, render),

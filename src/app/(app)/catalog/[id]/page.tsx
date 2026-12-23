@@ -7,6 +7,7 @@ import type { RequestContext } from "@/data/contracts";
 import { showsReadOnlyBanner } from "@/domain/access/control-treatment";
 import { canReadRoute } from "@/domain/access/route-capability";
 import { APP_ROUTE_NAMES } from "@/domain/access/routes";
+import { shippingIdentifierLabel } from "@/domain/transport/identifiers";
 import { recordNotFound } from "@/lib/auth/record-denial";
 import { requireRoute } from "@/lib/auth/guard";
 import type { CatalogEntry } from "@/types/catalog";
@@ -18,6 +19,10 @@ import { EditEntryControl } from "@/features/catalog/components/edit-entry-contr
 import { MatchedRecords } from "@/features/catalog/components/matched-records";
 import { ReferencePhotoSection } from "@/features/catalog/components/reference-photo";
 import { readReferencePhotoView } from "@/features/catalog/server/reference-photo";
+import { AUDITOR_READ_ONLY_REASON } from "@/domain/access/control-treatment";
+import { mayTakeMobilityAction } from "@/domain/access/mobility-actions";
+import { AirTravelSection } from "@/features/mobility/components/air-travel-section";
+import { readEntryPackets } from "@/features/mobility/server/air-travel";
 
 /**
  * `/catalog/[id]` — `UX_SPEC.md` §3.16, `SITE_ARCHITECTURE.md` §2.5.
@@ -95,7 +100,36 @@ export default async function CatalogEntryPage({
       <CatalogEntrySections
         entry={entry}
         verifiedByName={await verifiedByName(ctx, entry)}
+        unIdentifierLabel={
+          entry.unIdentifier === null
+            ? null
+            : shippingIdentifierLabel(
+                entry.unIdentifier,
+                await data.catalogEntries.shippingIdentifiersInForce(
+                  ctx,
+                  new Date().toISOString(),
+                ),
+              )
+        }
       />
+
+      {/* UX §3.16 — published mobility entries only (Rule 11.13). */}
+      {entry.status === "published" &&
+      entry.applicationClass === "small_mobility" ? (
+        <AirTravelSection
+          entry={entry}
+          control={
+            mayTakeMobilityAction(ctx.role, "make_air_travel_packet")
+              ? "enabled"
+              : ctx.role === "auditor"
+                ? "disabled_with_reason"
+                : "absent"
+          }
+          disabledReason={AUDITOR_READ_ONLY_REASON}
+          packets={await readEntryPackets(ctx, entry.id)}
+          timeZone={await organizationTimeZone(ctx)}
+        />
+      ) : null}
 
       <ReferencePhotoSection
         photo={await readReferencePhotoView(ctx, entry.id)}
@@ -107,6 +141,12 @@ export default async function CatalogEntryPage({
       />
     </PageShell>
   );
+}
+
+/** The organization's zone — a packet's date prints in it. */
+async function organizationTimeZone(ctx: RequestContext): Promise<string> {
+  const organization = await data.organizations.get(ctx, ctx.organizationId);
+  return organization?.timeZone ?? "UTC";
 }
 
 /**

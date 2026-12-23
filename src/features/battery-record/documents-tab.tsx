@@ -5,6 +5,9 @@ import { StatusBadge } from "@/components/status/status-badge";
 import { data } from "@/data";
 import type { RequestContext } from "@/data/contracts";
 import { canReadRoute } from "@/domain/access/route-capability";
+import { mayTakeMobilityAction } from "@/domain/access/mobility-actions";
+import { SwapRecordButton } from "@/features/mobility/components/swap-record-button";
+import { readSwapRecordState } from "@/features/mobility/server/swap-records";
 import { DOCUMENT_TYPE_LABELS } from "@/domain/taxonomy/document-type";
 import { labelFor } from "@/domain/taxonomy/lookup";
 import type { RoleCode } from "@/domain/taxonomy/role";
@@ -65,11 +68,26 @@ export async function DocumentsTab({
     b.renderedAt.localeCompare(a.renderedAt),
   );
 
+  // Rule 11.10; UX §3.7 — **Swap record** for P1, P4 and P6 (Rule 11.20),
+  // saying which input is unfinished where one is. Absent for every other
+  // role: it is not their job.
+  const swapRecord = mayTakeMobilityAction(ctx.role, "issue_swap_record")
+    ? await readSwapRecordState(ctx, record.id)
+    : null;
+  const swapButton =
+    swapRecord === null ? null : (
+      <div data-swap-record-slot="documents">
+        <SwapRecordButton
+          batteryRecordId={record.id}
+          blockedReason={swapRecord.blockerWords}
+        />
+      </div>
+    );
+
   if (renders.length === 0) {
     return (
       <DetailCard title="Documents">
-        {/* No action: document generation is not in this unit, and an action
-            that cannot be taken is worse than none. */}
+        {swapButton}
         <p role="status" className="max-w-[72ch] text-body">
           {NO_DOCUMENTS}
         </p>
@@ -84,6 +102,7 @@ export async function DocumentsTab({
 
   return (
     <DetailCard title="Documents">
+      {swapButton}
       <ul className="grid gap-3">
         {renders.map((render) => (
           <DocumentRow

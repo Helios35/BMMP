@@ -9,6 +9,9 @@ import {
 } from "@/components/record-table/list-url";
 import { data } from "@/data";
 import { showsReadOnlyBanner } from "@/domain/access/control-treatment";
+import { mayTakeMobilityAction } from "@/domain/access/mobility-actions";
+import { SwapRecordButton } from "@/features/mobility/components/swap-record-button";
+import { readSwapRecordState } from "@/features/mobility/server/swap-records";
 import { canWriteRoute } from "@/domain/access/route-capability";
 import { APP_ROUTE_NAMES } from "@/domain/access/routes";
 import { resolveIntakeStep } from "@/domain/intake/steps";
@@ -200,6 +203,13 @@ export default async function BatteryRecordPage({
 
   const resumeIntakeHref = await resumeIntakeHrefFor(ctx, record);
 
+  // Rule 11.10; UX §3.7 — the swap record, for P1, P4 and P6, in the header
+  // a person lands on right after logging (beside the toast's Log another)
+  // and on the Documents tab. It says which input is unfinished, if one is.
+  const swapRecord = mayTakeMobilityAction(ctx.role, "issue_swap_record")
+    ? await readSwapRecordState(ctx, record.id)
+    : null;
+
   return (
     <PageShell>
       {/* "Battery logged" with **Log another**, fired once from `?logged=1`
@@ -254,6 +264,15 @@ export default async function BatteryRecordPage({
               </div>
             ) : (
               recordActions
+            )}
+            {swapRecord === null ? null : (
+              <div data-swap-record-slot="header">
+                <SwapRecordButton
+                  batteryRecordId={record.id}
+                  blockedReason={swapRecord.blockerWords}
+                  variant="outline"
+                />
+              </div>
             )}
           </>
         }
