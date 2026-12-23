@@ -72,6 +72,10 @@ const PERSONAS = {
     email: "priya.narang@cascade-recyclers.example",
     label: "P3 · Producer Compliance Officer, Cascade",
   },
+  p4: {
+    email: "omar.haddad@cascade-recyclers.example",
+    label: "P4 · Mobility Supplier Technician, Cascade",
+  },
   p5: {
     email: "s.reyes@northbeam-underwriting.example",
     label: "P5 · Auditor, Cascade",
@@ -87,6 +91,29 @@ const PERSONAS = {
 };
 
 const FIXTURE_PASSWORD = "bmmp-dev-password";
+
+/** b3-15's fixed rows the mobility screens open — `src/data/mock/fixtures/ids.ts`. */
+const BR_0002 = "0a000009-0000-4000-8000-000000000002";
+const LM_26V50_LFP = "0a000008-0000-4000-8000-000000000010";
+const RM_12V12_AGM = "0a000008-0000-4000-8000-000000000008";
+const SEEDED_PACKET = "0a000013-0000-4000-8000-000000000007";
+
+/** The packet sheet answered as a swollen battery, up to its stopped outcome. */
+const SWOLLEN_PACKET_STEPS = [
+  { click: "[data-make-air-travel-packet]" },
+  { click: '[data-packet-next="true"]', after: '[data-packet-step="facts"]' },
+  { click: '[data-packet-finding="swelling"]' },
+  { click: '[data-packet-next="true"]' },
+  { click: '[data-packet-answer="recalled:no"]' },
+  { click: '[data-packet-next="true"]' },
+  { click: '[data-packet-answer="protects:yes"]' },
+  { click: '[data-packet-next="true"]' },
+  { fill: '[data-packet-installed="true"]', value: "1" },
+  { fill: '[data-packet-spares="true"]', value: "0" },
+  { click: '[data-packet-next="true"]' },
+  { click: '[data-packet-next="true"]', after: '[data-packet-step="device"]' },
+  { click: '[data-packet-see-outcome="true"]' },
+];
 
 /**
  * A live invitation token — `INVITE_TOKENS.pendingHandler` in
@@ -256,6 +283,49 @@ const RESOLVE = {
     },
     as: "p1",
     label: "a draft of the August shipment's paper, stored by printing it",
+  },
+  // b3-15 — the two mobility documents, issued the way Omar issues them, so
+  // the sheet photographs the stored PDF and not a composed summary.
+  issuedSwapRecord: {
+    act: {
+      from: `/batteries/${BR_0002}`,
+      clicks: ['[data-swap-record-slot="header"] [data-swap-record-button]'],
+      landsOn: /\/documents\/[^/]+$/,
+    },
+    as: "p4",
+    label: "BR-0002's swap record, issued for the sheet",
+  },
+  issuedRemovedPacket: {
+    act: {
+      from: `/catalog/${RM_12V12_AGM}`,
+      clicks: [
+        "[data-make-air-travel-packet]",
+        {
+          click: '[data-packet-next="true"]',
+          after: '[data-packet-step="facts"]',
+        },
+        '[data-packet-finding="none_observed"]',
+        '[data-packet-next="true"]',
+        '[data-packet-answer="recalled:no"]',
+        '[data-packet-next="true"]',
+        '[data-packet-answer="protects:no"]',
+        '[data-packet-next="true"]',
+        { fill: '[data-packet-installed="true"]', value: "1" },
+        { fill: '[data-packet-spares="true"]', value: "0" },
+        '[data-packet-next="true"]',
+        '[data-packet-answer="non_spillable:yes"]',
+        '[data-packet-next="true"]',
+        {
+          click: '[data-packet-next="true"]',
+          after: '[data-packet-step="device"]',
+        },
+        '[data-packet-see-outcome="true"]',
+        '[data-packet-issue="true"]',
+      ],
+      landsOn: /\/documents\/[^/]+$/,
+    },
+    as: "p4",
+    label: "an RM-12V12-AGM packet, removed and packed, issued for the sheet",
   },
 };
 
@@ -867,6 +937,77 @@ const SCREENS = [
     note: "Rule 9.13's opening; every T-74 section in order, training, the plan and the inspection log Not held here. The seeded pack has no stored file, and says so.",
   },
 
+  // --- mobility (b3-15) ----------------------------------------------------
+  {
+    id: "mobility-swap-record-button",
+    group: "Mobility",
+    route: "/batteries/[id]",
+    title: "Battery record — Swap record, as the technician",
+    path: `/batteries/${BR_0002}`,
+    as: "p4",
+    note: "P4 acts as P1 (Rule 11.7): Swap record in the header, beside where Log another lands (UX §3.7).",
+  },
+  {
+    id: "mobility-swap-record",
+    group: "Mobility",
+    route: "/documents/[id]",
+    title: "Document — a swap record",
+    path: (resolved) => resolved.issuedSwapRecord,
+    as: "p4",
+    ready: '[data-pdf-pages="ready"]',
+    note: "This is not a shipping paper. The battery as confirmed, its waste class with its rule version, the container and clock start, and the work-vehicle answer with every condition marked You check (Rules 11.10, 11.11).",
+  },
+  {
+    id: "mobility-air-travel",
+    group: "Mobility",
+    route: "/catalog/[id]",
+    title: "Catalog entry — Air travel, with this organization's packets",
+    path: `/catalog/${LM_26V50_LFP}`,
+    as: "p4",
+    note: "Published small_mobility entries only; Make air travel packet; Omar's seeded packet listed (Rule 11.13; UX §3.16).",
+  },
+  {
+    id: "mobility-packet-sheet",
+    group: "Mobility",
+    route: "/catalog/[id]",
+    title: "The packet sheet — the entry's facts, read-only",
+    path: `/catalog/${LM_26V50_LFP}`,
+    as: "p4",
+    steps: [{ click: "[data-make-air-travel-packet]" }],
+    waitFor: '[data-packet-step="facts"]',
+    note: "Full screen on a phone; the questions of Rule 11.14 follow one group at a time, nothing preselected.",
+  },
+  {
+    id: "mobility-packet-sheet-stopped",
+    group: "Mobility",
+    route: "/catalog/[id]",
+    title: "The packet sheet — stopped: a swollen battery",
+    path: `/catalog/${LM_26V50_LFP}`,
+    as: "p4",
+    steps: SWOLLEN_PACKET_STEPS,
+    waitFor: '[data-packet-stopped="true"]',
+    note: "A HardBlockNotice replaces Issue packet: A damaged battery can't fly, even inside the device. There is no way past it (Rules 6.7, 6.8, 11.17).",
+  },
+  {
+    id: "mobility-air-travel-packet",
+    group: "Mobility",
+    route: "/documents/[id]",
+    title: "Document — an air travel packet, removed and packed",
+    path: (resolved) => resolved.issuedRemovedPacket,
+    as: "p4",
+    ready: '[data-pdf-pages="ready"]',
+    note: "Rule 11.18's order; the energy calculation; NONSPILLABLE BATTERY at full size; airline notes under their heading, never the outcome.",
+  },
+  {
+    id: "mobility-air-travel-packet-seeded",
+    group: "Mobility",
+    route: "/documents/[id]",
+    title: "Document — Omar's seeded packet, as the facility manager",
+    path: `/documents/${SEEDED_PACKET}`,
+    as: "p2",
+    note: "Any member reads one (Rule 11.20). The seeded packet has no stored file, and says so.",
+  },
+
   // --- denial ------------------------------------------------------------
   {
     id: "route-denial",
@@ -1052,7 +1193,35 @@ async function signIn(page, baseUrl, persona) {
  * the record number the link target and `/catalog` makes the manufacturer one,
  * so the value a person recognises is not always the one carrying the anchor.
  */
+/**
+ * Clicks and fills, in order — a selector string is a click, `{ fill, value }`
+ * types, `{ click, after }` waits for `after` first. Each waits for its
+ * target, so a sheet that opens on a server read is photographed opened.
+ */
+async function runSteps(page, steps) {
+  for (const step of steps) {
+    if (typeof step === "string") {
+      await page.locator(step).first().click();
+      continue;
+    }
+    if (step.after !== undefined) {
+      await page.locator(step.after).first().waitFor({ state: "visible" });
+    }
+    if (step.fill !== undefined) {
+      await page.locator(step.fill).first().fill(step.value);
+    } else {
+      await page.locator(step.click).first().click();
+    }
+  }
+}
+
 async function resolveHref(page, baseUrl, spec, resolved) {
+  if (spec.act !== undefined && spec.act.from !== undefined) {
+    await page.goto(`${baseUrl}${spec.act.from}`);
+    await runSteps(page, spec.act.clicks);
+    await page.waitForURL(spec.act.landsOn);
+    return new URL(page.url()).pathname;
+  }
   if (spec.act !== undefined) {
     const from = resolved[spec.act.fromResolved];
     if (from === undefined) {
@@ -1061,9 +1230,7 @@ async function resolveHref(page, baseUrl, spec, resolved) {
       );
     }
     await page.goto(`${baseUrl}${spec.act.path(from)}`);
-    for (const selector of spec.act.clicks) {
-      await page.locator(selector).first().click();
-    }
+    await runSteps(page, spec.act.clicks);
     await page.waitForURL(spec.act.landsOn);
     return new URL(page.url()).pathname;
   }
@@ -1154,6 +1321,10 @@ async function settle(page, screen) {
 async function capturePage(page, screen, url, file) {
   await page.goto(url);
   await settle(page, screen);
+  if (screen.steps !== undefined) {
+    await runSteps(page, screen.steps);
+    await page.locator(screen.waitFor).first().waitFor({ state: "visible" });
+  }
   await page.screenshot({
     path: file,
     fullPage: true,
