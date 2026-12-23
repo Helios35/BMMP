@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { RequestContext } from "@/data/contracts/context";
 import * as ID from "@/data/mock/fixtures/ids";
+import { siteKeyOf } from "@/domain/storage/sites";
 
 /**
  * The intake Server Actions and the upload route, assembled — `TECHNICAL_SPEC.md`
@@ -83,6 +84,32 @@ const { readIntakeStepView } =
 const { reviewCardView } = await import("@/features/intake/server/step-views");
 const { LABEL_FIELD_CODES } =
   await import("@/domain/taxonomy/label-field-code");
+
+function storageVolumeAlerts() {
+  return mockStore()
+    .alerts.all()
+    .filter(
+      (row) =>
+        row.organizationId === ID.ORG.cascade &&
+        row.alertType === "storage_volume",
+    );
+}
+
+/** Tumwater on a method its containers are over — any re-check then alerts (Rule 9.10). */
+async function switchToLimitedContainers() {
+  const address = (await data.organizations.get(MANAGER, ID.ORG.cascade))
+    ?.primaryAddress;
+  if (address === undefined) throw new Error("no Cascade");
+  await data.siteFireProfiles.record(MANAGER, {
+    siteKey: siteKeyOf(address),
+    siteAddress: address,
+    storageMethod: "limited_indoor_containers",
+    permit: null,
+    note: "Test switch.",
+    at: new Date().toISOString(),
+    attribution: { requestId: null, ipAddress: null, userAgent: null },
+  });
+}
 
 /** A well-formed id no session carries — absent reads as not found (Rule 1.2). */
 const MISSING_SESSION_ID = "00000000-0000-4000-8000-000000000000";
@@ -653,9 +680,13 @@ describe("a whole intake, start to redirect", () => {
         containerId: ID.CONTAINER.soundDrum,
       }),
     );
+    // Rule 9.10 — a placement re-checks the site it changes.
+    await switchToLimitedContainers();
+    expect(storageVolumeAlerts()).toHaveLength(0);
     await expect(actions.confirmIntake({ sessionId })).rejects.toThrow(
       RedirectSignal,
     );
+    expect(storageVolumeAlerts().length).toBeGreaterThan(0);
     const record = await data.batteryRecords.get(HANDLER, batteryRecordId);
     expect(record?.status).toBe("stored");
     expect(record?.chemistry).toBe("li_lfp");
@@ -730,6 +761,8 @@ describe("a whole intake, start to redirect", () => {
       ),
     ).toHaveLength(1);
 
+    await switchToLimitedContainers();
+    expect(storageVolumeAlerts()).toHaveLength(0);
     ok(
       await actions.voidIntakeSession({
         sessionId,
@@ -746,6 +779,9 @@ describe("a whole intake, start to redirect", () => {
       (row) => row.eventType === "battery_record.status_changed",
     );
     expect(voided?.reason).toBe("Duplicate of an earlier intake");
+    // Rule 9.10 — a void changes a count, so it re-checks the site. Cascade's
+    // site was switched to a method it is over, with nothing alerting yet.
+    expect(storageVolumeAlerts().length).toBeGreaterThan(0);
 
     // Closed is closed: nothing further is accepted.
     const afterwards = await actions.confirmField({

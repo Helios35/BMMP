@@ -60,7 +60,7 @@ function rowsOf(source: EvidencePackSource): EvidencePackRows {
   return {
     organization: source.fireCode.organization,
     containers: source.fireCode.containers,
-    records: source.fireCode.records,
+    records: source.records,
     profiles: source.fireCode.profiles,
     candidates: source.fireCode.candidates,
     jurisdictionChain: source.fireCode.jurisdictionChain,

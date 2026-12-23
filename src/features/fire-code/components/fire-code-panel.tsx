@@ -16,8 +16,10 @@ import {
   NOT_CHECKED_BY_THE_PLATFORM,
   PERMIT_ON_FILE,
   SITE_SUBJECT,
+  noPermitWords,
   quantityText,
   shareStatement,
+  statedText,
   type FireCodeLimitLine,
   type FireCodePermitLine,
   type SiteFireCodeReading,
@@ -124,7 +126,7 @@ function LimitRow({
         />
       </div>
       <span className="tabular text-body">
-        {`${readingText(line)} against the ${quantityText(line.limit)} ${line.unit} limit`}
+        {`${readingText(line)} against the ${statedText(line.limit)} ${line.unit} limit`}
       </span>
       <span className="text-caption text-muted-foreground">
         {line.citation}
@@ -155,9 +157,14 @@ function PermitRow({
         />
       </div>
       <span className="tabular text-body">
-        {`${readingText({ ...permit, state: permit.measuredState })} against ${quantityText(permit.threshold)} ${permit.unit}`}
+        {`${readingText({ ...permit, state: permit.measuredState })} against ${statedText(permit.threshold)} ${permit.unit}`}
         <span className="text-caption text-muted-foreground">{` · ${permit.citation}`}</span>
       </span>
+      {permit.permitNotInForce === null ? null : (
+        <span className="text-body" data-fire-code-permit-not-in-force="true">
+          {`Recorded: ${noPermitWords(permit.permitNotInForce)}`}
+        </span>
+      )}
       {permit.permit === null ? null : (
         <span className="text-body" data-fire-code-permit-number="true">
           {`${PERMIT_ON_FILE}: ${permit.permit.number}, issued by ${permit.permit.issuedBy} on ${basisCivilDate(permit.permit.issuedOn)}`}

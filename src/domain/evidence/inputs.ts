@@ -11,6 +11,10 @@ import {
   siteKeyOfContainer,
   type SiteOrganization,
 } from "@/domain/storage/sites";
+import {
+  HELD_BATTERY_STATUSES,
+  HELD_CONTAINER_STATUSES,
+} from "@/domain/hazard/run";
 import { basisDay } from "@/domain/hazard/words";
 import {
   ALERT_SEVERITY_LABELS,
@@ -76,6 +80,8 @@ export interface EvidenceContainerRow extends FireCodeContainerRow {
 
 export interface EvidenceRecordRow extends FireCodeRecordRow {
   readonly recordNumber: string;
+  /** T-22. */
+  readonly status: string;
   readonly ddrFlags: readonly string[];
 }
 
@@ -125,7 +131,7 @@ export interface EvidencePackRows extends FireCodeRows {
     readonly shippedAt: IsoTimestamp | null;
     readonly destinationFacilityName: string;
   }[];
-  /** The shipments' shipping papers and DDR packets. */
+  /** The shipments' shipping papers, and every DDR packet — never a draft (Rule 5.28). */
   readonly documents: readonly {
     readonly id: Uuid;
     readonly documentType: string;
@@ -293,10 +299,27 @@ export function evidencePackInputs(
     return container === undefined ? null : siteOf(container);
   };
 
-  const clocksByContainer = new Map(
-    rows.clocks
-      .filter((clock) => clock.containerId !== null)
-      .map((clock) => [clock.containerId as Uuid, clock]),
+  // A container's clock is its running one; a container emptied and refilled
+  // has an ended clock beside it, which must not be printed in its place.
+  const clocksByContainer = new Map<Uuid, EvidencePackRows["clocks"][number]>();
+  for (const clock of rows.clocks) {
+    if (clock.containerId === null) continue;
+    const seen = clocksByContainer.get(clock.containerId);
+    const isLater =
+      seen === undefined ||
+      (seen.stoppedAt !== null &&
+        (clock.stoppedAt === null || clock.stoppedAt > seen.stoppedAt));
+    if (isLater) clocksByContainer.set(clock.containerId, clock);
+  }
+  // What a ranking run compares: a held container holding a held battery
+  // (Rule 10.19). Only those can be missing a ranking.
+  const holdingContainers = new Set(
+    rows.records.flatMap((record) =>
+      record.containerId !== null &&
+      (HELD_BATTERY_STATUSES as readonly string[]).includes(record.status)
+        ? [record.containerId]
+        : [],
+    ),
   );
 
   const containers = rows.containers.map((container) => {
@@ -322,6 +345,10 @@ export function evidencePackInputs(
               STORAGE_CLOCK_STATUS_LABELS,
               clock.status,
             ),
+      isRankable:
+        (HELD_CONTAINER_STATUSES as readonly string[]).includes(
+          container.status,
+        ) && holdingContainers.has(container.id),
     };
   });
 
@@ -332,10 +359,12 @@ export function evidencePackInputs(
         ? undefined
         : containersById.get(clock.containerId);
     if (site === null || container === undefined) return [];
-    // A clock "was overdue" once its limit passed before it stopped.
+    // A running clock is overdue when its status says so; an ended one was
+    // overdue if it ended after `dueAt`, the last instant inside its period.
     const passed =
       clock.status === "overdue" ||
-      (clock.stoppedAt !== null && clock.dueAt <= clock.stoppedAt);
+      (clock.stoppedAt !== null &&
+        Date.parse(clock.stoppedAt) > Date.parse(clock.dueAt));
     if (!passed) return [];
     return [
       {
@@ -378,13 +407,14 @@ export function evidencePackInputs(
     const site = containerSite(record.containerId);
     const recall = confirmedRecalls.get(record.id);
     if (record.ddrFlags.length === 0 && recall === undefined) return [];
-    // A record not held at a site in scope belongs to no site's pack — unless
-    // it left on a shipment, whose papers the pack lists for the organization.
+    // A record at another site is that site's. A record in no container has no
+    // site on file, so every pack lists it and says so — never left out.
     if (site !== null && !siteKeys.has(site)) return [];
     return [
       {
         id: record.id,
         recordNumber: record.recordNumber,
+        isInContainer: site !== null,
         ddrFlagLabels: record.ddrFlags.map((flag) =>
           label<DdrFlag>(DDR_FLAG_LABELS, flag),
         ),

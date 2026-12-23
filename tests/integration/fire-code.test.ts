@@ -15,6 +15,7 @@ import {
 import {
   checkFireCodeFor,
   readFireCodeReadings,
+  recheckFireCodeAfterWrite,
   runFireCodeJob,
 } from "@/features/fire-code/server/check";
 import { sha256HexOfText } from "@/lib/hash/sha256";
@@ -213,6 +214,37 @@ describe("checks and alerts (Rules 9.8–9.10)", () => {
     expect(back.resolved).toBe(raised);
     expect(storageVolumeAlerts()).toHaveLength(0);
     expect(auditOf("alert.resolved").length).toBeGreaterThanOrEqual(raised);
+  });
+
+  it("never counts a voided or draft record, though it keeps its container", async () => {
+    await switchTumwater("limited_indoor_containers", true);
+    const counted = async () => {
+      const [site] = await readFireCodeReadings(MANAGER, NOW);
+      if (site?.build.ok !== true) throw new Error("no reading");
+      return site.build.outcome.result.counted.containerIds;
+    };
+    const before = await counted();
+    const [containerId] = before;
+    if (containerId === undefined) throw new Error("nothing counted");
+    const held = mockStore()
+      .batteryRecords.all()
+      .filter((row) => row.containerId === containerId);
+    expect(held.length).toBeGreaterThan(0);
+    for (const row of held) {
+      await mockAdapter.batteryRecords.update(HANDLER, row.id, {
+        status: "voided",
+      });
+    }
+    const after = await counted();
+    expect(after).not.toContain(containerId);
+    expect(after).toHaveLength(before.length - 1);
+  });
+
+  it("the re-check a write triggers raises what the write left over the limit", async () => {
+    await switchTumwater("limited_indoor_containers", true);
+    expect(storageVolumeAlerts()).toHaveLength(0);
+    await recheckFireCodeAfterWrite(HANDLER, NOW, NO_ATTRIBUTION);
+    expect(storageVolumeAlerts().length).toBeGreaterThan(0);
   });
 
   it("the job checks every organization with a profile, as the scheduled job, and never Olympic", async () => {

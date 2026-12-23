@@ -9,7 +9,7 @@ import type {
   JurisdictionRule,
   RuleVersion,
 } from "@/types/rules-as-data";
-import type { Alert, Container } from "@/types/storage";
+import type { Container } from "@/types/storage";
 import type { Organization } from "@/types/tenancy";
 
 import { ruleVersionCandidate } from "./rule-candidate";
@@ -32,7 +32,24 @@ export interface FireCodeTables {
   readonly jurisdictions: readonly Jurisdiction[];
   readonly jurisdictionRules: readonly JurisdictionRule[];
   readonly ruleVersions: readonly RuleVersion[];
-  readonly alerts: readonly Alert[];
+}
+
+/**
+ * Voided and draft records sit outside every operational count (Rule 12.12;
+ * T-22) — the same line `contentsOf` draws. A voided record keeps its
+ * `container_id`, so without this it would still count a container.
+ */
+const OUTSIDE_EVERY_COUNT: readonly string[] = ["draft", "voided"];
+
+export function operationalRecords(
+  records: readonly BatteryRecord[],
+  organizationId: Uuid,
+): readonly BatteryRecord[] {
+  return records.filter(
+    (row) =>
+      row.organizationId === organizationId &&
+      !OUTSIDE_EVERY_COUNT.includes(row.status),
+  );
 }
 
 /** Most specific first, as `jurisdictions.chainFrom` walks it — bounded, so a cycle is not a hang. */
@@ -91,11 +108,8 @@ export function gatherFireCodeSource(
   return {
     organization,
     containers,
-    records: tables.batteryRecords.filter(
-      (row) =>
-        row.organizationId === organizationId &&
-        row.containerId !== null &&
-        held.has(row.containerId),
+    records: operationalRecords(tables.batteryRecords, organizationId).filter(
+      (row) => row.containerId !== null && held.has(row.containerId),
     ),
     profiles: tables.siteFireProfiles.filter(
       (row) =>
@@ -106,11 +120,5 @@ export function gatherFireCodeSource(
       return rule === undefined ? [] : [ruleVersionCandidate(rule, version)];
     }),
     jurisdictionChain: chain,
-    openAlerts: tables.alerts.filter(
-      (row) =>
-        row.organizationId === organizationId &&
-        row.alertType === "storage_volume" &&
-        row.resolvedAt === null,
-    ),
   };
 }

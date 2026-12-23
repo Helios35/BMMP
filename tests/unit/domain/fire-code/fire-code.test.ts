@@ -11,9 +11,11 @@ import {
   limitStateOf,
   parseFireCodePayload,
   permitInForce,
+  quantityText,
   readFireCodeSite,
   shareWords,
   stateWithGaps,
+  statedText,
   validateFireCodeAlertConfiguration,
   validateFireCodeProfileEntry,
   wantedFireCodeAlerts,
@@ -560,6 +562,10 @@ describe("the permit threshold (Rule 9.9)", () => {
     );
     expect(result.permit?.state).toBe("over");
     expect(result.permit?.permitNotInForce?.number).toBe("P-1");
+    // It says the permit exists and isn't in force — never that none is on file.
+    const [alert] = wantedFireCodeAlerts(result);
+    expect(alert?.title).toContain("permit P-1 on file but not in force");
+    expect(alert?.title).not.toContain("no permit on file");
     expect(permitInForce({ ...permit, expiresOn: TODAY }, TODAY)).toBe(true);
     expect(permitInForce({ ...permit, issuedOn: "2027-01-01" }, TODAY)).toBe(
       false,
@@ -582,6 +588,15 @@ describe("the permit threshold (Rule 9.9)", () => {
     );
     expect(result.permit?.state).toBe("permit_on_file");
     expect(wantedFireCodeAlerts(result)).toHaveLength(0);
+  });
+});
+
+describe("a stated figure (Rule 1.23)", () => {
+  it("prints a limit exactly as it was recorded, and rounds only a reading", () => {
+    expect(statedText("0.21237634")).toBe("0.21237634");
+    expect(statedText("1234.50")).toBe("1,234.5");
+    expect(statedText("900.00")).toBe("900");
+    expect(quantityText("0.21237634")).toBe("0.22");
   });
 });
 

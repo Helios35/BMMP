@@ -12,8 +12,10 @@ import {
   SITE_SUBJECT,
   missingEnergyWords,
   missingVolumeWords,
+  noPermitWords,
   quantityText,
   shareStatement,
+  statedText,
   unconfirmedChemistryWords,
 } from "./words";
 
@@ -110,7 +112,7 @@ function lineWords(
 ): string {
   const [first] = lines;
   if (first === undefined) return "";
-  const limit = `${quantityText(first.limit)} ${first.unit}`;
+  const limit = `${statedText(first.limit)} ${first.unit}`;
   const codes = lines.flatMap((line) =>
     line.subject.kind === "container" ? [line.subject.containerCode] : [],
   );
@@ -205,12 +207,12 @@ export function wantedFireCodeAlerts(
     permit.state !== "permit_on_file"
   ) {
     const state = permit.state;
-    const threshold = `${quantityText(permit.threshold)} ${permit.unit}`;
+    const threshold = `${statedText(permit.threshold)} ${permit.unit}`;
     const words =
       state === "over"
-        ? `${SITE_SUBJECT}: ${quantityText(permit.reading)} ${permit.unit}, over the ${threshold} permit threshold (${permit.citation}), and no permit is on file.`
+        ? `${SITE_SUBJECT}: ${quantityText(permit.reading)} ${permit.unit}, over the ${threshold} permit threshold (${permit.citation}), with ${noPermitWords(permit.permitNotInForce)}.`
         : state === "approaching"
-          ? `${SITE_SUBJECT}: ${quantityText(permit.reading)} ${permit.unit}, approaching the ${threshold} permit threshold (${permit.citation}), and no permit is on file. ${shareStatement(reading.share.words)}`
+          ? `${SITE_SUBJECT}: ${quantityText(permit.reading)} ${permit.unit}, approaching the ${threshold} permit threshold (${permit.citation}), with ${noPermitWords(permit.permitNotInForce)}. ${shareStatement(reading.share.words)}`
           : `${SITE_SUBJECT}: can't tell against the ${threshold} permit threshold (${permit.citation}) — ${gapWords(reading, permit.measure)}.`;
     drafts.push({
       siteKey: reading.siteKey,
@@ -219,7 +221,7 @@ export function wantedFireCodeAlerts(
       severity: severityOf(state),
       title: `${reading.siteLabel}: ${
         state === "over"
-          ? "over the fire-code permit threshold with no permit on file"
+          ? `over the fire-code permit threshold with ${noPermitWords(permit.permitNotInForce)}`
           : state === "approaching"
             ? "approaching the fire-code permit threshold"
             : "can't tell against the fire-code permit threshold"

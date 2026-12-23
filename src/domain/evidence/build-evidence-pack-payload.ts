@@ -15,8 +15,10 @@ import {
   NOT_CHECKED_BY_THE_PLATFORM,
   PERMIT_ON_FILE,
   SITE_SUBJECT,
+  noPermitWords,
   quantityText,
   shareStatement,
+  statedText,
 } from "@/domain/fire-code/words";
 import { basisCivilDate } from "@/domain/hazard/words";
 import {
@@ -43,6 +45,7 @@ import {
   NO_SITE_IN_SCOPE,
   NONE_IN_THIS_PERIOD,
   NOT_HELD_HERE,
+  NOT_IN_A_CONTAINER,
   NOT_ON_FILE,
   PAPER_FIXER,
   RANKING_FIXER,
@@ -124,6 +127,8 @@ export interface EvidenceContainerInput {
   readonly capacityVolumeM3: string | null;
   /** T-26's label, or `null` where the container has no clock. */
   readonly clockStatusLabel: string | null;
+  /** A held container holding a held battery — what a ranking run compares (Rule 10.19). */
+  readonly isRankable: boolean;
 }
 
 export interface EvidenceClockInput {
@@ -138,6 +143,8 @@ export interface EvidenceClockInput {
 export interface EvidenceRecordInput {
   readonly id: string;
   readonly recordNumber: string;
+  /** `false` where the record is in no container, so no site is on file for it. */
+  readonly isInContainer: boolean;
   /** T-30's labels. */
   readonly ddrFlagLabels: readonly string[];
   /** When the flag was recorded — the record's latest damage assessment, where it has one. */
@@ -206,7 +213,7 @@ export interface EvidencePackInputs {
   readonly containers: readonly EvidenceContainerInput[];
   /** Every container clock that has passed its limit, at the sites in scope. */
   readonly overdueClocks: readonly EvidenceClockInput[];
-  /** Records at the sites in scope with a DDR flag or a confirmed recall. */
+  /** Records at the sites in scope, or in no container, with a DDR flag or a confirmed recall. */
   readonly damagedAndRecalled: readonly EvidenceRecordInput[];
   /** Each container's current ranking row, at the sites in scope. */
   readonly rankings: readonly EvidenceRankingInput[];
@@ -529,7 +536,7 @@ function readingLines(inputs: EvidencePackInputs): readonly EvidenceLine[] {
           : `${figure}${missing}`;
       lines.push({
         kind: "reading",
-        text: `${subject}: ${read} against the ${quantityText(line.limit)} ${line.unit} limit`,
+        text: `${subject}: ${read} against the ${statedText(line.limit)} ${line.unit} limit`,
         state: line.state,
         stateLabel: LIMIT_STATE_LABELS[line.state],
         citation: line.citation,
@@ -546,11 +553,11 @@ function readingLines(inputs: EvidencePackInputs): readonly EvidenceLine[] {
         permit.state === "permit_on_file" && permit.permit !== null
           ? `${PERMIT_ON_FILE} (${permit.permit.number})`
           : permit.state === "over"
-            ? `${LIMIT_STATE_LABELS.over} — no permit on file`
+            ? `${LIMIT_STATE_LABELS.over} — ${noPermitWords(permit.permitNotInForce)}`
             : LIMIT_STATE_LABELS[permit.state];
       lines.push({
         kind: "reading",
-        text: `Permit threshold: ${read} against ${quantityText(permit.threshold)} ${permit.unit}`,
+        text: `Permit threshold: ${read} against ${statedText(permit.threshold)} ${permit.unit}`,
         state: permit.state,
         stateLabel: label,
         citation: permit.citation,
@@ -613,7 +620,7 @@ function containerLines(
     const volume =
       container.capacityVolumeM3 === null
         ? "volume not on file"
-        : `${quantityText(container.capacityVolumeM3)} m³`;
+        : `${statedText(container.capacityVolumeM3)} m³`;
     lines.push(
       value(
         `${container.code} · ${container.typeLabel} · ${container.statusLabel} · ${volume} · clock: ${
@@ -664,20 +671,36 @@ function clockLines(
     );
 }
 
-function damagedLines(inputs: EvidencePackInputs): readonly EvidenceLine[] {
+/** A render still standing — a voided one was withdrawn before departure and meets nothing. */
+function stands(document: EvidenceDocumentRef): boolean {
+  return document.status !== "voided";
+}
+
+/** What of a record's condition was on file by the end of the period. */
+function conditionInPeriod(
+  record: EvidenceRecordInput,
+  inputs: EvidencePackInputs,
+): { readonly flagged: boolean; readonly recalled: boolean } {
   const zone = inputs.organization.timeZone;
   const end = inputs.period.endOn;
+  return {
+    flagged:
+      record.ddrFlagLabels.length > 0 &&
+      (record.flaggedAt === null ||
+        civilDateInZone(record.flaggedAt, zone) <= end),
+    recalled:
+      record.recall !== null &&
+      civilDateInZone(record.recall.confirmedAt, zone) <= end,
+  };
+}
+
+function damagedLines(inputs: EvidencePackInputs): readonly EvidenceLine[] {
+  const zone = inputs.organization.timeZone;
   const lines: EvidenceLine[] = [];
   for (const record of [...inputs.damagedAndRecalled].sort((a, b) =>
     a.recordNumber.localeCompare(b.recordNumber),
   )) {
-    const flagged =
-      record.ddrFlagLabels.length > 0 &&
-      (record.flaggedAt === null ||
-        civilDateInZone(record.flaggedAt, zone) <= end);
-    const recalled =
-      record.recall !== null &&
-      civilDateInZone(record.recall.confirmedAt, zone) <= end;
+    const { flagged, recalled } = conditionInPeriod(record, inputs);
     if (!flagged && !recalled) continue;
     const parts: string[] = [];
     if (flagged) parts.push(record.ddrFlagLabels.join(", "));
@@ -689,10 +712,11 @@ function damagedLines(inputs: EvidencePackInputs): readonly EvidenceLine[] {
         `recall confirmed ${dayOf(record.recall.confirmedAt, zone)}${name === "" ? "" : ` (${name})`}`,
       );
     }
-    const packets =
-      record.ddrPackets.length === 0
-        ? "no DDR packet issued for it yet"
-        : `DDR packet: ${record.ddrPackets.map(documentWords).join("; ")}`;
+    if (!record.isInContainer) parts.push(NOT_IN_A_CONTAINER);
+    const listed = record.ddrPackets.map(documentWords).join("; ");
+    const packets = record.ddrPackets.some(stands)
+      ? `DDR packet: ${listed}`
+      : `no DDR packet issued for it yet${listed === "" ? "" : ` (${listed})`}`;
     lines.push(
       value(`${record.recordNumber}: ${parts.join("; ")} — ${packets}`),
     );
@@ -709,19 +733,34 @@ function rankingLines(
     (row) =>
       siteKeys.has(row.siteKey) && !OFF_SITE_STATUSES.includes(row.status),
   );
-  const rankings = inputs.rankings.filter((row) => siteKeys.has(row.siteKey));
-  if (containers.length > 0 && rankings.length === 0) {
+  const onSite = new Set(containers.map((row) => row.code));
+  const rankings = inputs.rankings.filter((row) =>
+    onSite.has(row.containerCode),
+  );
+  const ranked = new Set(rankings.map((row) => row.containerCode));
+  const unranked = containers.filter(
+    (row) => row.isRankable && !ranked.has(row.code),
+  );
+  if (rankings.length === 0 && unranked.length > 0) {
     return [
       gap("Container hazard ranking", "No ranking has been run", RANKING_FIXER),
     ];
   }
-  return [...rankings]
-    .sort((a, b) => a.containerCode.localeCompare(b.containerCode))
-    .map((row) =>
-      value(
+  // A container a run hasn't reached yet is named, never left out (Rule 9.3).
+  return [
+    ...rankings.map((row) => ({
+      code: row.containerCode,
+      line: value(
         `${row.containerCode}: ${row.bandLabel}, ranked ${dayOf(row.computedAt, zone)} — ${row.basisStatement}`,
       ),
-    );
+    })),
+    ...unranked.map((row) => ({
+      code: row.code,
+      line: gap(`${row.code}: hazard ranking`, "Not ranked yet", RANKING_FIXER),
+    })),
+  ]
+    .sort((a, b) => a.code.localeCompare(b.code))
+    .map((entry) => entry.line);
 }
 
 function shipmentLines(inputs: EvidencePackInputs): readonly EvidenceLine[] {
@@ -742,7 +781,7 @@ function shipmentLines(inputs: EvidencePackInputs): readonly EvidenceLine[] {
         }`,
       ),
     );
-    if (papers.length === 0) {
+    if (!papers.some(stands)) {
       lines.push(
         gap(
           `${shipment.shipmentNumber}: shipping paper`,
@@ -755,16 +794,24 @@ function shipmentLines(inputs: EvidencePackInputs): readonly EvidenceLine[] {
   return lines;
 }
 
-/** Every document the pack names, once, by id — the manifest (Rule 9.12). */
+/**
+ * Every document the pack names, once, by id — the manifest (Rule 9.12). It
+ * reads the same shipments, papers and records the sections print, so it
+ * never lists a document no section names.
+ */
 function manifestOf(inputs: EvidencePackInputs): EvidenceManifest {
   const zone = inputs.organization.timeZone;
   const documents = new Map<string, EvidenceDocumentRef>();
   for (const shipment of inputs.shipments) {
     if (!inPeriod(shipment.shippedAt, zone, inputs.period)) continue;
-    for (const paper of shipment.papers)
+    for (const paper of shipment.papers) {
+      if (paper.documentType !== "shipping_paper") continue;
       documents.set(paper.documentRenderId, paper);
+    }
   }
   for (const record of inputs.damagedAndRecalled) {
+    const { flagged, recalled } = conditionInPeriod(record, inputs);
+    if (!flagged && !recalled) continue;
     for (const packet of record.ddrPackets) {
       documents.set(packet.documentRenderId, packet);
     }

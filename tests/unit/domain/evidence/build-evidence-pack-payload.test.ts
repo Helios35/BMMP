@@ -152,6 +152,7 @@ function inputs(
         statusLabel: "Open",
         capacityVolumeM3: "0.5",
         clockStatusLabel: "Running",
+        isRankable: true,
       },
     ],
     overdueClocks: [],
@@ -234,6 +235,7 @@ describe("a gap is a gap (Rule 9.3)", () => {
           statusLabel: "Open",
           capacityVolumeM3: null,
           clockStatusLabel: null,
+          isRankable: true,
         },
       ],
       emergencyContact: {
@@ -375,6 +377,7 @@ describe("a gap is a gap (Rule 9.3)", () => {
         {
           id: "r1",
           recordNumber: "BR-1",
+          isInContainer: true,
           ddrFlagLabels: ["Damaged"],
           flaggedAt: "2026-04-01T17:00:00.000Z",
           recall: null,
@@ -395,6 +398,91 @@ describe("a gap is a gap (Rule 9.3)", () => {
     expect(
       pack.manifest.documents.map((document) => document.documentRenderId),
     ).toEqual(["doc-1"]);
+  });
+
+  it("names a held container a ranking run hasn't reached, and not an empty one", () => {
+    const base = inputs().containers[0];
+    if (base === undefined) throw new Error("no container");
+    const pack = content({
+      containers: [
+        base,
+        { ...base, id: "c2", code: "C-2", isRankable: true },
+        { ...base, id: "c3", code: "C-3", isRankable: false },
+      ],
+    });
+    const lines =
+      pack.sections.find((section) => section.section === "hazard_ranking")
+        ?.lines ?? [];
+    expect(lines.map((line) => line.kind)).toEqual(["value", "gap"]);
+    expect(JSON.stringify(lines[1])).toContain("C-2");
+    expect(JSON.stringify(lines)).not.toContain("C-3");
+  });
+
+  it("counts a voided paper or packet as none, and still lists it as voided", () => {
+    const voided = {
+      documentRenderId: "doc-void",
+      documentType: "shipping_paper",
+      contentHash: "b".repeat(64),
+      status: "voided",
+    };
+    const pack = content({
+      shipments: [
+        {
+          shipmentNumber: "SH-1",
+          shippedAt: "2026-07-30T17:00:00.000Z",
+          destinationFacilityName: "Recovery",
+          papers: [voided],
+        },
+      ],
+      damagedAndRecalled: [
+        {
+          id: "r1",
+          recordNumber: "BR-1",
+          isInContainer: false,
+          ddrFlagLabels: ["Damaged"],
+          flaggedAt: "2026-04-01T17:00:00.000Z",
+          recall: null,
+          ddrPackets: [{ ...voided, documentType: "ddr_packet" }],
+        },
+      ],
+    });
+    const shipped = pack.sections.find(
+      (section) => section.section === "shipments_out",
+    );
+    expect(shipped?.status).toBe("gap");
+    const damaged = JSON.stringify(
+      pack.sections.find(
+        (section) => section.section === "damaged_and_recalled",
+      )?.lines,
+    );
+    expect(damaged).toContain("no DDR packet issued for it yet");
+    expect(damaged).toContain("voided");
+    expect(damaged).toContain("not in a container");
+  });
+
+  it("lists in the manifest only what a section names", () => {
+    const packet = {
+      documentRenderId: "doc-late",
+      documentType: "ddr_packet",
+      contentHash: "c".repeat(64),
+      status: "issued",
+    };
+    const pack = content({
+      damagedAndRecalled: [
+        {
+          id: "r1",
+          recordNumber: "BR-1",
+          isInContainer: true,
+          ddrFlagLabels: ["Damaged"],
+          // Flagged after the period ended: no section lists it.
+          flaggedAt: "2026-10-02T17:00:00.000Z",
+          recall: null,
+          ddrPackets: [packet],
+        },
+      ],
+    });
+    expect(pack.manifest.documents).toEqual([]);
+    expect(evidencePackText(pack)).not.toContain("BR-1");
   });
 
   it("fails only when the scope holds no site", () => {

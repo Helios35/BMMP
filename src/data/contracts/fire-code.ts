@@ -102,7 +102,7 @@ export interface FireCodeSource {
   readonly organization: Organization;
   /** Every container of the organization. */
   readonly containers: readonly Container[];
-  /** Every battery record placed in one of them. */
+  /** Every battery record placed in one of them — draft and voided records are outside every count (Rule 12.12). */
   readonly records: readonly BatteryRecord[];
   /** The current profile entries. */
   readonly profiles: readonly SiteFireProfile[];
@@ -110,8 +110,6 @@ export interface FireCodeSource {
   readonly candidates: readonly RuleVersionCandidate[];
   /** The organization's jurisdiction chain, most specific first. Empty where it has none. */
   readonly jurisdictionChain: readonly JurisdictionRef[];
-  /** The open `storage_volume` alerts. */
-  readonly openAlerts: readonly Alert[];
 }
 
 export interface RecordFireCodeAlerts {
@@ -168,6 +166,8 @@ export interface EvidencePackSource {
   readonly fireCode: FireCodeSource;
   readonly configuration: FireCodeAlertConfiguration;
   readonly emergencyConfiguration: EmergencyContactConfiguration;
+  /** Every record of the organization, **in a container or not** — a damaged one outside every container is still in the pack. */
+  readonly records: readonly BatteryRecord[];
   readonly clocks: readonly StorageClock[];
   /** Every `storage_volume` alert, open or resolved. */
   readonly alerts: readonly Alert[];
@@ -177,7 +177,11 @@ export interface EvidencePackSource {
   readonly rankings: readonly HazardRanking[];
   /** Shipments that have departed. */
   readonly shipments: readonly Shipment[];
-  /** Their shipping papers and DDR packets. */
+  /**
+   * Their shipping papers, and **every DDR packet of the organization** —
+   * a packet is issued before its shipment departs. Drafts are not
+   * documents and are not here (Rule 5.28).
+   */
   readonly documents: readonly DocumentRender[];
   readonly users: readonly {
     readonly id: Uuid;

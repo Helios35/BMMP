@@ -70,6 +70,27 @@ export function quantityText(value: string): string {
   return `${negative ? "-" : ""}${grouped}${kept === "" ? "" : `.${kept}`}`;
 }
 
+/**
+ * A figure **exactly as it was recorded** — a rule's limit, a container's
+ * volume — grouped, trailing zeros dropped, **never rounded**. A limit
+ * printed as a neighbouring number would be a wrong limit (Rule 1.23).
+ */
+export function statedText(value: string): string {
+  const [whole = "0", fraction = ""] = value.split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/gu, ",");
+  const kept = fraction.replace(/0+$/u, "");
+  return kept === "" ? grouped : `${grouped}.${kept}`;
+}
+
+/** Over the threshold without a permit in force — says which: none on file, or one that isn't in force. */
+export function noPermitWords(
+  permitNotInForce: { readonly number: string } | null,
+): string {
+  return permitNotInForce === null
+    ? "no permit on file"
+    : `permit ${permitNotInForce.number} on file but not in force`;
+}
+
 /** "2 counted containers have no volume on file". */
 export function missingVolumeWords(count: number): string {
   return count === 1

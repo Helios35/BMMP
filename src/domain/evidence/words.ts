@@ -21,6 +21,9 @@ export const NOT_HELD_HERE = "Not held here";
 /** A record the platform should hold and doesn't — a gap, printed as one (Rule 9.3). */
 export const NOT_ON_FILE = "Can't tell — not on file";
 
+/** A damaged or recalled record in no container — no site is on file for it. */
+export const NOT_IN_A_CONTAINER = "not in a container";
+
 /** Rule 9.12 — the reading in a pack is the one taken when it was issued, and says so. */
 export const READING_TAKEN_AT_ISSUE =
   "This is the reading taken when this pack was issued.";

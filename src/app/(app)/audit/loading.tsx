@@ -1,6 +1,7 @@
 import { PageHeaderSkeleton, PageShell } from "@/components/page";
 import { AUDIT_PAGE_DESCRIPTION } from "@/features/audit/audit-copy";
 import { RecordTableSkeleton } from "@/components/record-table/record-table";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * `/audit`'s first paint — `UX_SPEC.md` §6.3.
@@ -22,6 +23,8 @@ export default function AuditLoading() {
   return (
     <PageShell>
       <PageHeaderSkeleton description={AUDIT_PAGE_DESCRIPTION} />
+      {/* The tab row: the audit log, Evidence packs (b1b-14). */}
+      <Skeleton className="h-11 w-full max-w-md rounded-md" />
       <RecordTableSkeleton columns={6} />
     </PageShell>
   );

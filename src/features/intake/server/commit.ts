@@ -236,6 +236,8 @@ export async function voidIntake(
       attribution,
     }),
   );
+  // Rule 9.10 — a voided record leaves its container's count.
+  await recheckFireCodeAfterWrite(ctx, at, attribution);
   revalidatePath("/review");
   return {
     sessionId: session.id,

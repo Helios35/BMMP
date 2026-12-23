@@ -43,7 +43,7 @@ import {
 } from "./audit-row";
 import { renderingAtomically, writeRender } from "./document-writes";
 import { now } from "./factory";
-import { gatherFireCodeSource } from "./fire-code-inputs";
+import { gatherFireCodeSource, operationalRecords } from "./fire-code-inputs";
 import { nextId } from "./ids";
 import { mockPlatformConfiguration } from "./platform-configuration";
 import { mockStore } from "./store";
@@ -133,7 +133,6 @@ function tables() {
     jurisdictions: s.jurisdictions.all(),
     jurisdictionRules: s.jurisdictionRules.all(),
     ruleVersions: s.ruleVersions.all(),
-    alerts: s.alerts.all(),
   };
 }
 
@@ -487,6 +486,7 @@ async function readPackSource(
       await mockPlatformConfiguration.readFireCodeAlertConfiguration(ctx),
     emergencyConfiguration:
       await mockPlatformConfiguration.readEmergencyContactConfiguration(ctx),
+    records: operationalRecords(s.batteryRecords.all(), ctx.organizationId),
     clocks: mine(s.storageClocks.all()),
     alerts: mine(s.alerts.all()).filter(
       (row) => row.alertType === "storage_volume",
@@ -499,10 +499,12 @@ async function readPackSource(
     shipments,
     documents: mine(s.documentRenders.all()).filter(
       (row) =>
-        row.shipmentId !== null &&
-        shipped.has(row.shipmentId) &&
-        (row.documentType === "shipping_paper" ||
-          row.documentType === "ddr_packet"),
+        // A draft is never a document (Rule 5.28).
+        row.status !== "draft" &&
+        (row.documentType === "ddr_packet" ||
+          (row.documentType === "shipping_paper" &&
+            row.shipmentId !== null &&
+            shipped.has(row.shipmentId))),
     ),
     users: s.users.all().map((user) => ({
       id: user.id,

@@ -23,7 +23,7 @@ import {
   PLATFORM_EMERGENCY_CONTACT_CONFIGURATION,
   PLATFORM_FIRE_CODE_ALERT_CONFIGURATION,
 } from "./fixtures/platform-configuration";
-import { gatherFireCodeSource } from "./fire-code-inputs";
+import { gatherFireCodeSource, operationalRecords } from "./fire-code-inputs";
 import { HAZARD_RANKING_SEED } from "./hazard-ranking-seed";
 import { PRODUCER_SEED } from "./producer-seed";
 
@@ -84,7 +84,6 @@ function buildSeed(): EvidenceSeed {
       jurisdictions: FIXTURES.jurisdictions,
       jurisdictionRules: FIXTURES.jurisdictionRules,
       ruleVersions: FIXTURES.ruleVersions,
-      alerts: [],
     },
     ORG.cascade,
   );
@@ -121,7 +120,9 @@ function buildSeed(): EvidenceSeed {
       ...fireCode,
       organization: fireCode.organization,
       containers: fireCode.containers,
-      records: fireCode.records,
+      records: operationalRecords(FIXTURES.batteryRecords, ORG.cascade).filter(
+        (row) => by(row.createdAt),
+      ),
       clocks: FIXTURES.storageClocks.filter(
         (row) => cascade(row) && by(row.createdAt),
       ),
@@ -143,9 +144,12 @@ function buildSeed(): EvidenceSeed {
       documents: FIXTURES.documentRenders.filter(
         (row) =>
           cascade(row) &&
-          row.shipmentId !== null &&
-          shipped.has(row.shipmentId) &&
-          by(row.renderedAt),
+          row.status !== "draft" &&
+          by(row.renderedAt) &&
+          (row.documentType === "ddr_packet" ||
+            (row.documentType === "shipping_paper" &&
+              row.shipmentId !== null &&
+              shipped.has(row.shipmentId))),
       ),
       users,
       grants,
