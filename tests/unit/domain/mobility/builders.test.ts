@@ -307,9 +307,7 @@ describe("the air travel packet (Rules 11.13–11.19)", () => {
     expect(leadNotes.heading).toBe(
       "Your airline may have stricter rules. Call before you fly.",
     );
-    expect(leadNotes.caption).toBe(
-      "No airline note is on file for this kind of battery.",
-    );
+    expect(leadNotes.caption).toBeNull();
     expect(airTravelPacketText(lead.outcome.result).join("\n")).not.toContain(
       "300 Wh",
     );

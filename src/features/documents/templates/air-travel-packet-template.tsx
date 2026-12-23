@@ -254,7 +254,11 @@ export function AirTravelPacketTemplate({
           <Text style={styles.notesHeading}>
             {payload.airlineNotes.heading}
           </Text>
-          <Text style={styles.noteCaption}>{payload.airlineNotes.caption}</Text>
+          {payload.airlineNotes.caption === null ? null : (
+            <Text style={styles.noteCaption}>
+              {payload.airlineNotes.caption}
+            </Text>
+          )}
           {payload.airlineNotes.notes.map((note) => (
             <Cited
               key={`${note.text}|${note.source}`}

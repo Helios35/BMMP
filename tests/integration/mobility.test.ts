@@ -244,10 +244,10 @@ describe("the air travel packet (Rules 11.13–11.20)", () => {
     );
     expect(text).toContain("Remove and pack");
     expect(text).toContain("NONSPILLABLE BATTERY");
-    // D-86 #17 — the airline's lithium notes stay off a lead-acid packet.
-    expect(text).toContain(
-      "No airline note is on file for this kind of battery.",
-    );
+    // D-86 #17 — the airline's lithium notes stay off a lead-acid packet; the
+    // words to call the airline stay on it.
+    expect(text).toContain("Your airline may have stricter rules.");
+    expect(text).not.toContain("own guidance, not law");
     expect(text).not.toContain("300 Wh");
     expect(text).not.toContain("IATA");
     expect(issued.documentRender.pageCount).toBe(2);

@@ -38,7 +38,6 @@ import {
   AIRLINE_NOTE_CAPTION,
   AIRLINE_NOTES_HEADING,
   ENERGY_BASIS_WORDS,
-  NO_AIRLINE_NOTES,
   NO_ENERGY_LIMIT,
   NOT_ANSWERED,
   PACKET_SCOPE,
@@ -155,7 +154,8 @@ export type AirTravelPacketContent = {
   /** 8. Airline notes, under their heading — never the outcome. */
   readonly airlineNotes: {
     readonly heading: string;
-    readonly caption: string;
+    /** `null` where no note is for this kind of battery; the heading still prints. */
+    readonly caption: string | null;
     readonly notes: readonly {
       readonly text: string;
       readonly source: string;
@@ -495,7 +495,7 @@ export function buildAirTravelPacketContent(
     },
     airlineNotes: {
       heading: AIRLINE_NOTES_HEADING,
-      caption: notes.length === 0 ? NO_AIRLINE_NOTES : AIRLINE_NOTE_CAPTION,
+      caption: notes.length === 0 ? null : AIRLINE_NOTE_CAPTION,
       notes: notes.map((note) => ({
         text: note.text,
         source: note.source,
@@ -623,9 +623,11 @@ export function airTravelPacketText(
     packet.testOrMark.citation,
     ...Object.values(packet.deviceCard).filter((value) => value !== null),
     packet.airlineNotes.heading,
-    packet.airlineNotes.caption,
     packet.rule.citation,
   ];
+  if (packet.airlineNotes.caption !== null) {
+    texts.push(packet.airlineNotes.caption);
+  }
   for (const line of [...packet.traveller, ...packet.airline]) {
     texts.push(line.text, line.citation);
   }

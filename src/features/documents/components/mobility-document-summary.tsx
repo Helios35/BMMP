@@ -147,15 +147,19 @@ export function AirTravelPacketSummary({
       </div>
       <div className="flex flex-col gap-2">
         <p className="text-body-strong">{content.airlineNotes.heading}</p>
-        <p className="text-body text-muted-foreground">
-          {content.airlineNotes.caption}
-        </p>
-        <Cited
-          lines={content.airlineNotes.notes.map((note) => ({
-            text: note.text,
-            citation: `${note.source} · From ${note.from}`,
-          }))}
-        />
+        {content.airlineNotes.caption === null ? null : (
+          <>
+            <p className="text-body text-muted-foreground">
+              {content.airlineNotes.caption}
+            </p>
+            <Cited
+              lines={content.airlineNotes.notes.map((note) => ({
+                text: note.text,
+                citation: `${note.source} · From ${note.from}`,
+              }))}
+            />
+          </>
+        )}
       </div>
     </div>
   );

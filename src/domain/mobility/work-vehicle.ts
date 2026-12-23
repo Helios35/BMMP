@@ -36,8 +36,9 @@ import {
  * **A damaged, defective or recalled pack of a family whose rule doesn't
  * address one never reads "Fits"** — today every lithium family. It reads
  * "Can't tell", or "Doesn't fit" where the rule excludes it anyway, and the
- * record prints the packaging the damaged-battery rule requires (Rule 6.15). That is the payload's `whenDamaged: null`, never a branch on a
- * chemistry here. Pure.
+ * record prints the packaging the damaged-battery rule requires (Rule 6.15).
+ * That is the payload's `whenDamaged: null`, never a branch on a chemistry
+ * here. Pure.
  */
 
 export interface WorkVehicleInput {

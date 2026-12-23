@@ -20,17 +20,13 @@ export const PACKET_SCOPE =
 export const AIRLINE_NOTES_HEADING =
   "Your airline may have stricter rules. Call before you fly.";
 
-/** Each airline note's caption — never law, never the outcome (Rule 11.19). */
+/** Printed over airline notes, and only where there is one — never law, never the outcome (Rule 11.19). */
 export const AIRLINE_NOTE_CAPTION =
   "An airline's own guidance, not law. It does not change the outcome above.";
 
 /** UX §3.16 — the damage stop, word for word. */
 export const DAMAGED_CANNOT_FLY =
   "A damaged battery can't fly, even inside the device.";
-
-/** Rule 11.19 — where no airline note is for this kind of battery. */
-export const NO_AIRLINE_NOTES =
-  "No airline note is on file for this kind of battery.";
 
 /** A question with no answer. An issued packet has none (Rule 11.14). */
 export const NOT_ANSWERED = "Not answered";
