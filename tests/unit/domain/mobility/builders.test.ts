@@ -72,6 +72,7 @@ const SWAP: SwapRecordInputs = {
       },
     ],
   },
+  ruleNames: { "jr-1": "Waste stream by chemistry and condition" },
   container: {
     containerCode: "C-0099",
     accumulationStartedAt: "2026-12-23T17:00:00.000Z",
@@ -135,6 +136,49 @@ describe("the swap record (Rules 11.10, 11.11)", () => {
       "classification.waste_stream",
       WORK_VEHICLE_RULE_KEY,
     ]);
+  });
+
+  it("prints the classification rule's plain name, never its key (D-86 #19)", () => {
+    const named = buildSwapRecordContent(SWAP);
+    const unnamed = buildSwapRecordContent({ ...SWAP, ruleNames: {} });
+    if (!named.ok || !unnamed.ok) throw new Error("swap record did not build");
+    expect(named.outcome.result.classification.versions).toEqual([
+      {
+        text: "Waste stream by chemistry and condition, version 2026",
+        citation: "A test citation",
+      },
+    ]);
+    expect(unnamed.outcome.result.classification.versions[0]?.text).toBe(
+      "Rule name not on file, version 2026",
+    );
+    for (const build of [named, unnamed]) {
+      expect(swapRecordText(build.outcome.result).join("\n")).not.toContain(
+        "classification.waste_stream",
+      );
+    }
+  });
+
+  it("a damaged lithium pack that is also full hazardous needs a shipment (D-86 #20)", () => {
+    const build = buildSwapRecordContent({
+      ...SWAP,
+      record: { ...SWAP.record, ddrFlags: ["damaged"] },
+      decision:
+        SWAP.decision === null
+          ? null
+          : { ...SWAP.decision, wasteClassification: "fully_regulated" },
+    });
+    if (!build.ok) throw new Error("swap record did not build");
+    const work = build.outcome.result.workVehicle;
+    expect(work.answerLabel).toBe("Doesn't fit");
+    expect(work.needsShipment).toContain("needs a shipment");
+    expect(work.doNotRely).not.toBeNull();
+    expect(work.damagedPackaging?.kind).toBe("on_file");
+    expect(
+      buildSwapRecordPayload({
+        content: build.outcome,
+        document: swapIdentity(),
+      }).ok,
+    ).toBe(true);
   });
 
   it("refuses, naming each, while identification or classification is unfinished", () => {
@@ -235,8 +279,39 @@ describe("the air travel packet (Rules 11.13–11.19)", () => {
     expect(packet.airlineNotes.heading).toBe(
       "Your airline may have stricter rules. Call before you fly.",
     );
-    expect(packet.device.find((fact) => fact.fact === "Size")?.value).toBe(
-      "Not given — fill in by hand",
+  });
+
+  it("leaves a device fact nobody gave as a blank line, on the card too (D-86 #18)", () => {
+    const build = buildAirTravelPacketContent(packetInputs(CATALOG.lm26v50Lfp));
+    if (!build.ok) throw new Error("packet did not build");
+    const packet = build.outcome.result;
+    expect(
+      packet.device.find((fact) => fact.fact === "Size")?.value,
+    ).toBeNull();
+    expect(packet.deviceCard.freewheel).toBeNull();
+    expect(packet.deviceCard.disconnectPower).toBe("Key switch off");
+    expect(airTravelPacketText(packet).join("\n")).not.toContain("Not given");
+  });
+
+  it("prints an airline note only for its kind of battery (D-86 #17)", () => {
+    const lithium = buildAirTravelPacketContent(
+      packetInputs(CATALOG.lm26v50Lfp),
+    );
+    const lead = buildAirTravelPacketContent(
+      packetInputs(CATALOG.rm12v12Agm, { markedNonSpillable: "yes" }),
+    );
+    if (!lithium.ok || !lead.ok) throw new Error("packet did not build");
+    expect(lithium.outcome.result.airlineNotes.notes).toHaveLength(3);
+    const leadNotes = lead.outcome.result.airlineNotes;
+    expect(leadNotes.notes).toEqual([]);
+    expect(leadNotes.heading).toBe(
+      "Your airline may have stricter rules. Call before you fly.",
+    );
+    expect(leadNotes.caption).toBe(
+      "No airline note is on file for this kind of battery.",
+    );
+    expect(airTravelPacketText(lead.outcome.result).join("\n")).not.toContain(
+      "300 Wh",
     );
   });
 
@@ -343,6 +418,10 @@ describe("the seeded documents (spec §6)", () => {
     }
     expect(swap?.templateKey).toBe(SWAP_RECORD_TEMPLATE.templateKey);
     expect(packet?.templateKey).toBe(AIR_TRAVEL_PACKET_TEMPLATE.templateKey);
+    expect(swap?.templateVersion).toBe(SWAP_RECORD_TEMPLATE.templateVersion);
+    expect(packet?.templateVersion).toBe(
+      AIR_TRAVEL_PACKET_TEMPLATE.templateVersion,
+    );
     const storedSwap =
       swap === undefined ? null : readStoredSwapRecord(swap.inputSnapshot);
     expect(storedSwap?.workVehicle.answer).toBe("fits_with_conditions");

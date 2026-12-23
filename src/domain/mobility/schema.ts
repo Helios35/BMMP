@@ -132,20 +132,39 @@ const airFamily = z.strictObject({
   citation: TEXT,
 });
 
-const airPayload = z.strictObject({
-  families: z
-    .array(airFamily)
-    .min(1)
-    .refine(noChemistryInTwoFamilies, TWO_FAMILIES),
-  /** What the airline may ask, for every family — law, each with its citation. */
-  airlineExpectations: z.array(airCondition),
-  /** **Never law, and never decide the outcome** (Rule 11.19; D-85 #6). */
-  airlineNotes: z.array(
-    z.strictObject({ text: TEXT, source: TEXT, from: ISO_DATE }),
-  ),
-  citation: TEXT,
-  citationUrl: z.url().nullable(),
-});
+const airPayload = z
+  .strictObject({
+    families: z
+      .array(airFamily)
+      .min(1)
+      .refine(noChemistryInTwoFamilies, TWO_FAMILIES),
+    /** What the airline may ask, for every family — law, each with its citation. */
+    airlineExpectations: z.array(airCondition),
+    /** **Never law, and never decide the outcome** (Rule 11.19; D-85 #6). */
+    airlineNotes: z.array(
+      z.strictObject({
+        text: TEXT,
+        source: TEXT,
+        from: ISO_DATE,
+        /** The families it is for, by key — it prints on no other's packet (D-86 #17). */
+        families: z.array(KEY).min(1),
+      }),
+    ),
+    citation: TEXT,
+    citationUrl: z.url().nullable(),
+  })
+  .refine(
+    (payload) => {
+      const keys = new Set(payload.families.map((family) => family.key));
+      return payload.airlineNotes.every((note) =>
+        note.families.every((key) => keys.has(key)),
+      );
+    },
+    {
+      path: ["airlineNotes"],
+      message: "an airline note names a family this payload doesn't have",
+    },
+  );
 
 export interface RuleCondition {
   readonly text: string;
@@ -194,6 +213,8 @@ export interface AirlineNote {
   readonly text: string;
   readonly source: string;
   readonly from: IsoDate;
+  /** The families it is for, by key (Rule 11.19). */
+  readonly families: readonly string[];
 }
 
 export interface AirTravelPayload {

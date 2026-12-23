@@ -51,7 +51,7 @@ export interface MobilitySeed {
 const SWAP_TEMPLATE = { templateKey: "swap_record", templateVersion: "1" };
 const PACKET_TEMPLATE = {
   templateKey: "air_travel_packet",
-  templateVersion: "1",
+  templateVersion: "2",
 };
 const RENDERER = { name: "react-pdf", version: "4.x" };
 const PRODUCER = `BMMP document engine (${RENDERER.name} ${RENDERER.version})`;
@@ -125,6 +125,9 @@ function buildSeed(): MobilitySeed {
     record: swapRecordRecord(record),
     testSummaryRef: entry?.un383SummaryUrl ?? null,
     decision: swapRecordDecision(decision ?? null),
+    ruleNames: Object.fromEntries(
+      FIXTURES.jurisdictionRules.map((rule) => [rule.id, rule.title]),
+    ),
     container: {
       containerCode: container.containerCode,
       accumulationStartedAt: container.accumulationStartedAt,

@@ -199,9 +199,25 @@ describe("Rule 11.17 — every stop, each on its own", () => {
     expect(result.outcome).toBe("undetermined");
   });
 
-  it("no UN 38.3 test summary on file for a lithium model stops it", () => {
+  it("an entry with no model or part number stops it: no check ran (D-86 #21)", () => {
+    const result = evaluate(
+      LITHIUM_1280,
+      {},
+      { recallCheck: { kind: "nothing_to_match" } },
+    );
+    expect(stopCodes(result)).toEqual(["recall_not_searchable"]);
+    expect(result.stops[0]?.words).toContain("can't be checked for recalls");
+    // Asking again can't help: the entry has nothing to search on.
+    expect(result.stops[0]?.canTryAgain).toBe(false);
+    expect(result.outcome).toBe("undetermined");
+    expect(packetMayIssue(result)).toBe(false);
+  });
+
+  it("no UN 38.3 test summary on file for a lithium model stops it: Can't tell (D-86 #2)", () => {
     const result = evaluate(LITHIUM_NO_SUMMARY);
     expect(stopCodes(result)).toEqual(["no_test_summary"]);
+    expect(result.outcome).toBe("undetermined");
+    expect(packetMayIssue(result)).toBe(false);
     expect(result.stops[0]?.citation).toContain("175.10(a)(17)(i)");
   });
 
@@ -211,11 +227,29 @@ describe("Rule 11.17 — every stop, each on its own", () => {
     expect(result.outcome).toBe("not_allowed");
   });
 
-  it("a chemistry the rule version doesn't cover stops it", () => {
+  it("a chemistry the rule version doesn't cover stops it: Can't tell (D-86 #2)", () => {
     for (const chemistry of ["lithium_metal", "lead_acid_flooded", "nimh"]) {
       const result = evaluate({ ...LITHIUM_1280, chemistry });
       expect(stopCodes(result)).toEqual(["chemistry_not_covered"]);
-      expect(result.outcome).toBe("not_allowed");
+      expect(result.outcome).toBe("undetermined");
+      expect(packetMayIssue(result)).toBe(false);
+    }
+  });
+
+  it("damage or a recall still reads Not allowed where something else can't be told", () => {
+    for (const answers of [
+      { damageFindings: ["swelling"] },
+      { recalledOrReturning: "yes" as const },
+    ]) {
+      expect(evaluate(LITHIUM_NO_SUMMARY, answers).outcome).toBe("not_allowed");
+      expect(
+        evaluate({ ...LITHIUM_1280, chemistry: "nimh" }, answers).outcome,
+      ).toBe("not_allowed");
+      expect(
+        evaluate(LITHIUM_1280, answers, {
+          recallCheck: { kind: "nothing_to_match" },
+        }).outcome,
+      ).toBe("not_allowed");
     }
   });
 
