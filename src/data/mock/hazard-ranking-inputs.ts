@@ -1,3 +1,4 @@
+import { withoutTesterReadings } from "@/domain/health-tester/reading";
 import type { HazardRankingInputs } from "@/domain/hazard/run";
 import type { Uuid } from "@/types/common";
 import type { BatteryRecord } from "@/types/battery-record";
@@ -53,7 +54,10 @@ export function gatherHazardRankingInputs(
       .map((row) => row.catalogEntryId)
       .filter((id): id is Uuid => id !== null),
   );
-  const damageAssessments = source.damageAssessments.filter(
+  // Rule 11.22 — no ranking reads a tester's reading.
+  const damageAssessments = withoutTesterReadings(
+    source.damageAssessments,
+  ).filter(
     (row) =>
       row.organizationId === organizationId && ids.has(row.batteryRecordId),
   );

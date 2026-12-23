@@ -502,6 +502,8 @@ export const DAMAGE = {
   rankingAlkaline: uid("0a000016", 14),
   rankingLevelFirst: uid("0a000016", 15),
   rankingLevelSecond: uid("0a000016", 16),
+  /** b3-16 — a tester's reading on BR-0002. Not an assessment (Rule 11.21). */
+  scooterTesterReading: uid("0a000016", 17),
 } as const;
 
 /** b2-10 — photo check runs (Rules 2.36, 2.37, 6.25). */
@@ -584,6 +586,8 @@ export const AUDIT = {
   cascadeSwapRecordIssued: uid("0a000018", 15),
   /** b3-15 — Omar makes an air travel packet (Rule 11.18). */
   cascadeAirTravelPacketIssued: uid("0a000018", 16),
+  /** b3-16 — the tester's reading on BR-0002 lands (Rule 11.21). */
+  scooterReadingRecorded: uid("0a000018", 17),
 } as const;
 
 /** b2-11 — Cascade's seeded ranking run, so the screens show a ranking before Rank now. */
@@ -650,4 +654,10 @@ export const SITE_FIRE_PROFILE = {
 export const EVIDENCE_PACK = {
   /** Cascade, all sites, 2026-01-01 to 2026-09-30, issued 2026-10-05 by Marta, for Sam's grant. */
   cascadeSeeded: uid("0a000029", 1),
+} as const;
+
+/** b3-16 — registered battery-health testers, one per organization (Rule 11.23). */
+export const HEALTH_TESTER = {
+  cascade: uid("0a00002a", 1),
+  rainier: uid("0a00002a", 2),
 } as const;

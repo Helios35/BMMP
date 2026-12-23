@@ -65,6 +65,7 @@ export type PolicyTable =
   | "container_label"
   | "document_render"
   | "damage_assessment"
+  | "health_tester"
   | "recall_match"
   | "recall_check"
   | "photo_check"
@@ -189,6 +190,9 @@ export const POLICY_MATRIX: Readonly<Record<PolicyTable, PolicyRow>> = {
     insert: [...WRITER_SETS.W_INTAKE, ...WRITER_SETS.W_STORAGE],
     update: [],
   },
+  // B3 — a registration is P6's to write (Rule 11.23). §9.5 has no row for
+  // it; argued for unit 17 in BUILD_NOTES_b3-16-tester-socket.md §3.
+  health_tester: { select: R, insert: [], update: [] },
   // `TECHNICAL_SPEC.md` §9.5 as D-73 #4 reads it: a check's rows are the
   // system's (the definer door); a person records one by hand and confirms one
   // as W_STORAGE; dismissing and withdrawing are P1's alone, which no writer

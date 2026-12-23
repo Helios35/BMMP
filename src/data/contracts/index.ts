@@ -43,6 +43,7 @@ import type {
   ProducerSalesRepository,
 } from "./producer";
 import type { RecallRepository } from "./recalls";
+import type { TesterReadingRepository } from "./health-tester";
 import type {
   EvidencePackRepository,
   FireCodeReadingRepository,
@@ -169,6 +170,11 @@ export interface DataAdapter {
   // Condition — ERD.md §8.1, §8.4. grade and hazard_ranking are B2 (D-24);
   // recall_match and its check runs are b2-09's (D-73).
   readonly damageAssessments: DamageAssessmentRepository;
+  /**
+   * Tester readings: rows on `damage_assessment` that no assessment read
+   * returns (B3, Rules 11.21–11.26). No new entity (D-20).
+   */
+  readonly testerReadings: TesterReadingRepository;
   readonly recalls: RecallRepository;
   /**
    * The photo checks — `photo_check` runs and the catalog's reference label
@@ -243,3 +249,4 @@ export * from "./hazard-rankings";
 export * from "./producer";
 export * from "./fire-code";
 export * from "./mobility";
+export * from "./health-tester";

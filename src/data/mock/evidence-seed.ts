@@ -1,3 +1,4 @@
+import { withoutTesterReadings } from "@/domain/health-tester/reading";
 import { documentIdentity } from "@/domain/documents/document-identity";
 import { verificationCodeOf } from "@/domain/documents/snapshot";
 import {
@@ -127,9 +128,9 @@ function buildSeed(): EvidenceSeed {
         (row) => cascade(row) && by(row.createdAt),
       ),
       alerts: [],
-      damageAssessments: FIXTURES.damageAssessments.filter(
-        (row) => cascade(row) && by(row.assessedAt),
-      ),
+      damageAssessments: withoutTesterReadings(
+        FIXTURES.damageAssessments,
+      ).filter((row) => cascade(row) && by(row.assessedAt)),
       recallMatches: FIXTURES.recallMatches.filter(
         (row) => cascade(row) && by(row.confirmedAt),
       ),
