@@ -43,9 +43,10 @@ import {
   PACKING_GROUP_LABELS,
 } from "@/domain/taxonomy/packing-group";
 import {
-  UN_TRANSPORT_IDENTIFIERS,
-  UN_TRANSPORT_IDENTIFIER_LABELS,
-} from "@/domain/taxonomy/un-transport-identifier";
+  shippingIdentifierLabel,
+  shippingIdentifierOptions,
+  type RuleShippingIdentifier,
+} from "@/domain/transport/identifiers";
 import { CatalogSourceType } from "@/features/catalog/components/catalog-source-type";
 import {
   readCatalogEntries,
@@ -125,9 +126,14 @@ export default async function CatalogAdministrationPage({
     );
   }
 
-  const [proposals, entries] = await Promise.all([
+  const [proposals, entries, identifiers] = await Promise.all([
     readCatalogProposals(ctx, organization.timeZone),
     readCatalogEntries(ctx),
+    // D-85 #4 — UN2800 and any other identifier outside T-17, from rule data.
+    data.catalogEntries.shippingIdentifiersInForce(
+      ctx,
+      new Date().toISOString(),
+    ),
   ]);
   const canOpenEntry = canReadRoute(ctx.role, "/catalog/[id]");
 
@@ -237,7 +243,7 @@ export default async function CatalogAdministrationPage({
                           data-entry-identity={entry.id}
                           className="text-caption text-muted-foreground"
                         >
-                          {`${IDENTITY_COLUMN}: ${identityText(entry.identity)}`}
+                          {`${IDENTITY_COLUMN}: ${identityText(entry.identity, identifiers)}`}
                         </span>
                         {/* Rule 2.36 — the entry's reference label photo, on
                             this page's own `?entry=` (D-75 #2). */}
@@ -252,10 +258,7 @@ export default async function CatalogAdministrationPage({
                           catalogEntryId={entry.id}
                           entryTitle={entry.title}
                           current={entry.identity}
-                          unOptions={optionsFor(
-                            UN_TRANSPORT_IDENTIFIERS,
-                            UN_TRANSPORT_IDENTIFIER_LABELS,
-                          )}
+                          unOptions={shippingIdentifierOptions(identifiers)}
                           packingGroupOptions={optionsFor(
                             PACKING_GROUPS,
                             PACKING_GROUP_LABELS,
@@ -289,12 +292,15 @@ export default async function CatalogAdministrationPage({
 }
 
 /** The identity as stored, in the taxonomy's labels — or the gap, stated. */
-function identityText(identity: {
-  readonly unIdentifier: string | null;
-  readonly properShippingName: string | null;
-  readonly hazardClass: string | null;
-  readonly packingGroup: string;
-}): string {
+function identityText(
+  identity: {
+    readonly unIdentifier: string | null;
+    readonly properShippingName: string | null;
+    readonly hazardClass: string | null;
+    readonly packingGroup: string;
+  },
+  identifiers: readonly RuleShippingIdentifier[],
+): string {
   if (
     identity.unIdentifier === null &&
     identity.properShippingName === null &&
@@ -305,18 +311,15 @@ function identityText(identity: {
   const un =
     identity.unIdentifier === null
       ? null
-      : readTaxonomyValue(
-          UN_TRANSPORT_IDENTIFIERS,
-          UN_TRANSPORT_IDENTIFIER_LABELS,
-          identity.unIdentifier,
-        );
+      : (shippingIdentifierLabel(identity.unIdentifier, identifiers) ??
+        identity.unIdentifier);
   const pg = readTaxonomyValue(
     PACKING_GROUPS,
     PACKING_GROUP_LABELS,
     identity.packingGroup,
   );
   return [
-    un === null ? null : un.recognised ? un.label : un.storedValue,
+    un,
     identity.properShippingName,
     identity.hazardClass,
     pg.recognised

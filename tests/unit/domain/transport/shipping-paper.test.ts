@@ -469,6 +469,7 @@ describe("the basic description", () => {
       buildBasicDescription(
         {
           unIdentifier: "un3480",
+          unIdentifierLabel: "UN3480",
           properShippingName: "Lithium ion batteries",
           hazardClass: "9",
           packingGroup: "not_applicable",

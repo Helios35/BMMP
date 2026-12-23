@@ -15,10 +15,6 @@ import {
 import { ROLE_LABELS, type RoleCode } from "@/domain/taxonomy/role";
 import type { TransportMode } from "@/domain/taxonomy/transport-mode";
 import {
-  UN_TRANSPORT_IDENTIFIERS,
-  type UnTransportIdentifier,
-} from "@/domain/taxonomy/un-transport-identifier";
-import {
   WASTE_CLASSIFICATIONS,
   type WasteClassification,
 } from "@/domain/taxonomy/waste-classification";
@@ -30,6 +26,11 @@ import {
   type AirTransportAssessment,
 } from "./air-transport";
 import { buildBasicDescription, type LineIdentity } from "./basic-description";
+import {
+  readShippingIdentifier,
+  transportIdentifiersOf,
+  type RuleShippingIdentifier,
+} from "./identifiers";
 import {
   emergencyVerification,
   type EmergencyVerificationInput,
@@ -74,7 +75,7 @@ import {
 export interface ShippingIdentityInput {
   /** "Northvale NV-TP400" — names the entry in a finding. */
   readonly catalogEntryTitle: string;
-  /** T-17 as stored. */
+  /** T-17, or a `transport.identifiers` value, as stored (D-85 #4). */
   readonly unIdentifier: string | null;
   readonly properShippingName: string | null;
   readonly hazardClass: string | null;
@@ -132,6 +133,12 @@ export interface ShippingPaperRuleInput {
   readonly basicDescription: ResolvedRule | null;
   readonly shipperCertification: ResolvedRule | null;
   readonly packagingException: ResolvedRule | null;
+  /**
+   * `transport.identifiers` in force (D-85 #4) — the identifiers outside
+   * T-17, sealed lead-acid's UN2800 the first. Absent or null reads as none
+   * on file: an entry holding one then has no identifier (Rule 5.9).
+   */
+  readonly identifiers?: ResolvedRule | null;
 }
 
 export interface ShippingPaperBuildInput {
@@ -169,7 +176,10 @@ export type ShippingPaperLineRecord = {
 
 /** One line of the paper: one identity, every record that carries it. */
 export type ShippingPaperLine = {
-  readonly unIdentifier: Exclude<UnTransportIdentifier, "not_assigned">;
+  /** A T-17 value, or one the `transport.identifiers` version in force lists. */
+  readonly unIdentifier: string;
+  /** Its printed form — T-17's label, or the rule version's. */
+  readonly unIdentifierLabel: string;
   readonly properShippingName: string;
   readonly hazardClass: string;
   readonly packingGroup: PackingGroup;
@@ -262,6 +272,26 @@ export type ShippingPaperDraft = {
   };
   readonly ddrRecordNumbers: readonly string[];
 };
+
+/** The identifiers version, where a line printed one of its identifiers. */
+function ruleIdentifierVersions(
+  resolved: ResolvedRule | null | undefined,
+  lines: readonly ShippingPaperLine[],
+  ruleIdentifiers: readonly RuleShippingIdentifier[],
+): ReturnType<typeof appliedVersion>[] {
+  if (resolved === null || resolved === undefined) return [];
+  const used = lines
+    .map((line) => line.unIdentifier)
+    .filter((value) => ruleIdentifiers.some((entry) => entry.value === value));
+  if (used.length === 0) return [];
+  return [
+    appliedVersion(
+      resolved,
+      { unIdentifiers: [...new Set(used)].sort() },
+      "shipping_identifier",
+    ),
+  ];
+}
 
 // --- the checklist -----------------------------------------------------------------------
 
@@ -435,7 +465,10 @@ const IDENTIFIER_NAMES = {
   packingGroup: "recognised packing group",
 } as const;
 
-function readIdentity(record: ShippingPaperRecordInput): IdentityRead {
+function readIdentity(
+  record: ShippingPaperRecordInput,
+  ruleIdentifiers: readonly RuleShippingIdentifier[],
+): IdentityRead {
   const entry = record.shippingIdentity;
   if (entry === null) {
     return {
@@ -444,13 +477,10 @@ function readIdentity(record: ShippingPaperRecordInput): IdentityRead {
     };
   }
   const missing: string[] = [];
-  const un = entry.unIdentifier;
-  const unIdentifier =
-    un !== null &&
-    isTaxonomyValue(UN_TRANSPORT_IDENTIFIERS, un) &&
-    un !== "not_assigned"
-      ? un
-      : null;
+  const unIdentifier = readShippingIdentifier(
+    entry.unIdentifier,
+    ruleIdentifiers,
+  );
   if (unIdentifier === null) missing.push(IDENTIFIER_NAMES.unIdentifier);
   const psn = entry.properShippingName?.trim() ?? "";
   if (psn === "") missing.push(IDENTIFIER_NAMES.properShippingName);
@@ -472,7 +502,8 @@ function readIdentity(record: ShippingPaperRecordInput): IdentityRead {
   return {
     complete: true,
     identity: {
-      unIdentifier,
+      unIdentifier: unIdentifier.value,
+      unIdentifierLabel: unIdentifier.label,
       properShippingName: psn,
       hazardClass,
       packingGroup,
@@ -497,6 +528,7 @@ function packagesText(containerCodes: readonly string[]): string {
 function buildLines(
   records: readonly ShippingPaperRecordInput[],
   sequence: Parameters<typeof buildBasicDescription>[1] | null,
+  ruleIdentifiers: readonly RuleShippingIdentifier[],
 ): {
   readonly lines: ShippingPaperDraftLine[];
   readonly withoutLine: string[];
@@ -510,7 +542,7 @@ function buildLines(
   const identityFindings: string[] = [];
 
   for (const record of records) {
-    const read = readIdentity(record);
+    const read = readIdentity(record, ruleIdentifiers);
     if (!read.complete) {
       withoutLine.push(record.recordNumber);
       identityFindings.push(read.finding);
@@ -654,9 +686,11 @@ export function buildShippingPaperPayload(
     rules.packagingException,
   );
 
+  const ruleIdentifiers = transportIdentifiersOf(rules.identifiers);
   const { lines, withoutLine, identityFindings } = buildLines(
     records,
     basicDescriptionRule?.sequence ?? null,
+    ruleIdentifiers,
   );
 
   const verification = emergencyVerification(input.emergencyContact, input.at);
@@ -872,6 +906,9 @@ export function buildShippingPaperPayload(
             packagingException.basis,
           ),
         ]),
+    // Rule 12.15 — a line whose identifier came from `transport.identifiers`
+    // names the version that supplied it (D-85 #4).
+    ...ruleIdentifierVersions(rules.identifiers, issuedLines, ruleIdentifiers),
   ];
 
   return {

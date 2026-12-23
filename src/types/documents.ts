@@ -20,7 +20,6 @@ import type { PackagingException } from "@/domain/taxonomy/packaging-exception";
 import type { PackingGroup } from "@/domain/taxonomy/packing-group";
 import type { ShipmentStatus } from "@/domain/taxonomy/shipment-status";
 import type { TransportMode } from "@/domain/taxonomy/transport-mode";
-import type { UnTransportIdentifier } from "@/domain/taxonomy/un-transport-identifier";
 import type { WasteClassification } from "@/domain/taxonomy/waste-classification";
 import type { AppliedRuleVersion } from "@/domain/rules/outcome";
 import type { ShippingPaperLine } from "@/domain/transport/shipping-paper";
@@ -180,8 +179,12 @@ export interface ShippingPaper extends TenantScoped, Created {
   readonly shipmentId: Uuid;
   /** **Required** — a legal record cannot exist without the bytes that were issued. */
   readonly documentRenderId: Uuid;
-  /** T-17. Derived from the catalog entry plus the active decision, **never free-typed** (Rule 5.9). */
-  readonly unIdentifier: UnTransportIdentifier;
+  /**
+   * T-17, or an identifier the `transport.identifiers` version in force lists
+   * (D-85 #4). Derived from the catalog entry plus the active decision,
+   * **never free-typed** (Rule 5.9).
+   */
+  readonly unIdentifier: string;
   readonly properShippingName: string;
   readonly hazardClass: string;
   /** T-19. */

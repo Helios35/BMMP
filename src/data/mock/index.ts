@@ -164,7 +164,13 @@ import {
 import { addDecimal } from "@/domain/units";
 import { isTaxonomyValue } from "@/domain/taxonomy/lookup";
 import { PACKING_GROUPS } from "@/domain/taxonomy/packing-group";
-import { UN_TRANSPORT_IDENTIFIERS } from "@/domain/taxonomy/un-transport-identifier";
+import { civilDateInZone } from "@/domain/storage/clock-display";
+import {
+  isAcceptedShippingIdentifier,
+  TRANSPORT_IDENTIFIERS_RULE_KEY,
+  transportIdentifiersOf,
+  type RuleShippingIdentifier,
+} from "@/domain/transport/identifiers";
 import {
   ConflictError,
   DataIntegrityError,
@@ -1024,6 +1030,40 @@ function blankToNull(value: string | null): string | null {
 }
 
 /**
+ * The identifiers outside T-17 that the federal `transport.identifiers`
+ * version in force lists on `at`'s day (D-85 #4) — UN2800 the first. The
+ * catalog is platform-wide, so the version is the national one; none in
+ * force reads as none, never as a default.
+ */
+export async function shippingIdentifiersInForce(
+  ctx: RequestContext,
+  at: string,
+): Promise<readonly RuleShippingIdentifier[]> {
+  const organization = store()
+    .organizations.all()
+    .find((row) => row.id === ctx.organizationId);
+  const asOf = civilDateInZone(at, organization?.timeZone ?? "UTC");
+  const federal = store()
+    .jurisdictions.all()
+    .filter((row) => row.level === "federal");
+  for (const jurisdiction of federal) {
+    const resolution = await ruleVersions.resolve(ctx, {
+      ruleKeys: [TRANSPORT_IDENTIFIERS_RULE_KEY],
+      jurisdictionId: jurisdiction.id,
+      asOf,
+    });
+    const rules = resolution.ok
+      ? resolution.resolved.rules
+      : resolution.partial.rules;
+    const found = transportIdentifiersOf(
+      rules[TRANSPORT_IDENTIFIERS_RULE_KEY] ?? null,
+    );
+    if (found.length > 0) return found;
+  }
+  return [];
+}
+
+/**
  * D-50 — P6 edits an entry's transport identity, with a reason, as one
  * operation with its `catalog_entry.updated` row. **Every other role is
  * refused**: a shipping identifier is derived from the catalog and never typed
@@ -1060,7 +1100,10 @@ async function editTransportIdentity(
   }
   if (
     input.unIdentifier !== null &&
-    !isTaxonomyValue(UN_TRANSPORT_IDENTIFIERS, input.unIdentifier)
+    !isAcceptedShippingIdentifier(
+      input.unIdentifier,
+      await shippingIdentifiersInForce(ctx, input.at),
+    )
   ) {
     throw new ValidationError({
       userMessage: "Choose an identification number from the list.",
@@ -1155,6 +1198,7 @@ const catalogEntries: CatalogRepository = {
     return catalogBase.create(ctx, input);
   },
   editTransportIdentity,
+  shippingIdentifiersInForce,
   async get(ctx, id) {
     const entry = await catalogBase.get(ctx, id);
     if (entry === null || !catalogVisible(ctx, entry)) return null;

@@ -17,6 +17,7 @@ import {
   SHIPPER_CERTIFICATION_RULE_KEY,
   SHIPPING_PAPER_RULE_KEYS,
 } from "@/domain/transport/rule-data";
+import { TRANSPORT_IDENTIFIERS_RULE_KEY } from "@/domain/transport/identifiers";
 import {
   buildShippingPaperPayload,
   type ShippingPaperBuild,
@@ -106,6 +107,7 @@ export async function resolveTransportRules(
         basicDescription: null,
         shipperCertification: null,
         packagingException: null,
+        identifiers: null,
       },
       retention: null,
       ddrPackaging: null,
@@ -117,6 +119,7 @@ export async function resolveTransportRules(
       ...SHIPPING_PAPER_RULE_KEYS,
       SHIPMENT_RETENTION_RULE_KEY,
       DDR_PACKAGING_RULE_KEY,
+      TRANSPORT_IDENTIFIERS_RULE_KEY,
     ],
     jurisdictionId,
     asOf: civilDateInZone(at, timeZone),
@@ -129,6 +132,8 @@ export async function resolveTransportRules(
       basicDescription: rules[BASIC_DESCRIPTION_RULE_KEY] ?? null,
       shipperCertification: rules[SHIPPER_CERTIFICATION_RULE_KEY] ?? null,
       packagingException: rules[PACKAGING_EXCEPTION_RULE_KEY] ?? null,
+      // D-85 #4 — UN2800 and any other identifier outside T-17.
+      identifiers: rules[TRANSPORT_IDENTIFIERS_RULE_KEY] ?? null,
     },
     retention: rules[SHIPMENT_RETENTION_RULE_KEY] ?? null,
     ddrPackaging: rules[DDR_PACKAGING_RULE_KEY] ?? null,

@@ -7,7 +7,6 @@ import { CHEMISTRY_LABELS } from "@/domain/taxonomy/chemistry";
 import { labelFor } from "@/domain/taxonomy/lookup";
 import { PACKING_GROUP_LABELS } from "@/domain/taxonomy/packing-group";
 import { REMOVABILITY_LABELS } from "@/domain/taxonomy/removability";
-import { UN_TRANSPORT_IDENTIFIER_LABELS } from "@/domain/taxonomy/un-transport-identifier";
 import type { CatalogEntry } from "@/types/catalog";
 import {
   catalogDateLabel,
@@ -41,11 +40,18 @@ export interface CatalogEntrySectionsProps {
    * verification (Rule 12.9's principle, applied to display).
    */
   readonly verifiedByName: string | null;
+  /**
+   * The stored identifier's printed form, read by the route: T-17's label, or
+   * the one the `transport.identifiers` version in force carries (D-85 #4).
+   * Absent where the route didn't read one; the stored value then shows.
+   */
+  readonly unIdentifierLabel?: string | null;
 }
 
 export function CatalogEntrySections({
   entry,
   verifiedByName,
+  unIdentifierLabel,
 }: CatalogEntrySectionsProps): ReactElement {
   return (
     <div className="flex flex-col gap-6">
@@ -118,7 +124,7 @@ export function CatalogEntrySections({
           value={
             entry.unIdentifier === null
               ? null
-              : labelFor(UN_TRANSPORT_IDENTIFIER_LABELS, entry.unIdentifier)
+              : (unIdentifierLabel ?? entry.unIdentifier)
           }
         />
         <DetailField

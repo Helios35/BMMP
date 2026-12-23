@@ -35,7 +35,7 @@ import type { DdrFlag } from "@/domain/taxonomy/ddr-flag";
 import type { IntakeSessionStatus } from "@/domain/taxonomy/intake-session-status";
 import type { LabelFieldCode } from "@/domain/taxonomy/label-field-code";
 import type { PackingGroup } from "@/domain/taxonomy/packing-group";
-import type { UnTransportIdentifier } from "@/domain/taxonomy/un-transport-identifier";
+import type { RuleShippingIdentifier } from "@/domain/transport/identifiers";
 import type { Decimal, IsoTimestamp, Sha256, Uuid } from "@/types/common";
 
 /** Battery, catalog and intake contracts — `ERD.md` §5. */
@@ -216,7 +216,8 @@ export type CatalogTransportIdentityField =
  * and the paper blocks forever (Rule 5.9, EC-46).
  */
 export interface CatalogTransportIdentityEdit {
-  readonly unIdentifier: UnTransportIdentifier | null;
+  /** A T-17 value, or one the `transport.identifiers` version in force lists (D-85 #4). */
+  readonly unIdentifier: string | null;
   readonly properShippingName: string | null;
   readonly hazardClass: string | null;
   readonly packingGroup: PackingGroup;
@@ -297,6 +298,18 @@ export interface CatalogRepository extends Repository<
     id: Uuid,
     input: CatalogTransportIdentityEdit,
   ): Promise<CatalogEntry>;
+
+  /**
+   * The shipping identifiers outside T-17 that the national
+   * `transport.identifiers` version in force lists on `at`'s day (D-85 #4;
+   * D-20 RN-6) — UN2800 the first. **An entry may hold a T-17 value or one of
+   * these, and nothing else** (`isAcceptedShippingIdentifier`). None in force
+   * reads as none: no identifier is ever defaulted.
+   */
+  shippingIdentifiersInForce(
+    ctx: RequestContext,
+    at: IsoTimestamp,
+  ): Promise<readonly RuleShippingIdentifier[]>;
 }
 
 // --- intake_session ---------------------------------------------------------

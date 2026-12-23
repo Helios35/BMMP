@@ -127,6 +127,7 @@ export const supabaseAdapter: DataAdapter = {
     ...CRUD,
     "findCandidates",
     "editTransportIdentity",
+    "shippingIdentifiersInForce",
   ]),
   intakeSessions: unimplemented("intakeSessions", [
     ...CRUD,
