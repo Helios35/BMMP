@@ -1,5 +1,5 @@
 # Taxonomy — BMMP
-**Version:** 1.14 · **Date:** 2026-12-23 · **Owner:** Nathan Ivy / Next Sketch LLC
+**Version:** 1.15 · **Date:** 2026-12-23 · **Owner:** Nathan Ivy / Next Sketch LLC
 **Answers:** How is everything in this product classified?
 **Reads from:** `_ANCHORS.md` · `PRD.md` · `BUSINESS_RULES.md` · `PROJECT_SETUP_BMMP.md`  ·  **Feeds:** `TECHNICAL_SPEC.md` · `ERD.md` · `UX_SPEC.md` · `SITE_ARCHITECTURE.md` · every builder brief
 
@@ -9,6 +9,13 @@
 ---
 
 ## Changelog
+
+**v1.15 · 2026-12-23 — the health tester interface (`BRIEF_b3-16-tester-socket.md`, accepted by the owner 2026-12-23)**
+
+- **One system added: T-77 Health measurement**, the keys of the measurements inside `damage_assessment.instrument_reading`. It is not a column, so §5.6 doesn't change.
+- **T-43 gains `damage_assessment.reading_recorded` and `damage_assessment.reading_refused`.**
+- **T-59 `instrument_reading`** is a tester's reading and never a person's assessment (Rule 11.21). It is written from `b3-16`.
+- **T-29, T-46 and T-49** say what a reading's row holds: no finding, `not_assessed`, and never the battery's current assessment.
 
 **v1.14 · 2026-12-23 — mobility and small-battery coverage (`Decision Log.md` D-85)**
 
@@ -296,6 +303,7 @@ Two citations in this document are deliberately **not** numbered, because what t
 | **P. Mobility — added at v1.14** ||||
 | T-75 | Air travel outcome | the air travel packet's snapshot (not a column) | single | B3 (from `b3-15`) |
 | T-76 | Work-vehicle answer | the swap record's snapshot (not a column) | single | B3 (from `b3-15`) |
+| T-77 | Health measurement | the measurements inside `damage_assessment.instrument_reading` (not a column) | multi | B3 (from `b3-16`) |
 
 ---
 
@@ -1067,6 +1075,7 @@ Two citations in this document are deliberately **not** numbered, because what t
 - **Both assessments stay permanently visible**, with author, timestamp, indicators and evidence, on the record and in every export (**Rule 6.12**). A reversed damage finding is exactly what an auditor will want to look at, and the system makes that easy rather than hard. **The system makes the reversal easy to do honestly and impossible to do quietly** (**EC-40**).
 - **Triggers behaviour:** the damaged-or-defective determination and the air-transport prohibition (**Rules 6.4, 6.7**), quarantine placement and container segregation (**Rules 6.17, 4.28**), packaging class and marking (**Rules 6.15, 6.16**), re-classification — because the damage assessment is a classification input (**Rules 3.4, 3.15, 6.20; EC-42**) — and hazard factors at B2 (**Rule 10.4**). Every change writes an `audit_event` carrying the before state, the after state, the stated reason, the actor and the evidence reference (**Rule 6.21**).
 - **Findings are append-only.** A later inspection writes a new `damage_assessment` row; it never edits the earlier one. The inspection history is the evidence.
+- **A tester reading's row holds no finding** (**Rule 11.21**). It is the one row where the list is empty, because nobody inspected the battery. It never holds `none_observed`.
 
 ---
 
@@ -1449,6 +1458,8 @@ Two citations in this document are deliberately **not** numbered, because what t
 | `battery_record.status_changed` | Record status changed | The record moved between values of T-22. |
 | `classification_decision.recorded` | Waste classification recorded | A classification decision and its basis codes were written. |
 | `damage_assessment.recorded` | Damage assessment recorded | An inspection wrote findings. The event also carries the proposals shown and the decision on each (Rule 6.25). |
+| `damage_assessment.reading_recorded` | Tester reading recorded | A health tester's reading was recorded on a battery, with the tester, the time and the T-77 measurements (Rule 11.21). Actor: `integration`, or the person who fetched it. **Not `damage_assessment.recorded`**, which is a person's inspection. |
+| `damage_assessment.reading_refused` | Tester reading refused | A registered tester's reading was refused, with the reason: no battery matches, more than one does, or it differs from the one on file (Rule 11.24). No reading was stored. |
 | `photo_check.completed` | Photo check completed | A photo check ran: kind, photo and outcome. |
 | `photo_check.failed` | Photo check failed | A photo check failed, with the reason code (Rule 6.26). |
 | `battery_record.ddr_flag_set` | DDR flag set | A DDR flag was set on a record. |
@@ -1575,6 +1586,7 @@ Two citations in this document are deliberately **not** numbered, because what t
 - **Neither assessed state is terminal, deliberately.** **Rule 6.11** provides exactly one clearing path: a superseding human assessment finding no indicator present, carrying a stated reason and at least one supporting photograph. The block clears because the assessed condition changed — never because someone chose to proceed. *This is why v1.1's declaration that damage findings were terminal was wrong and was corrected: it contradicted Rule 6.11.*
 - **Both assessments stay visible.** A superseded assessment is displayed beside the current one with its author, timestamp, indicators and evidence, permanently and in every export (**Rule 6.12**). A record whose damage finding was reversed is one an auditor will want to look at, and the system makes that easy rather than hard.
 - **Triggers behaviour:** quarantine routing and segregation (**Rules 6.17, 6.18, 4.28**; T-23), re-classification because damage is a classification input (**Rules 3.4, 3.15, 6.20**), on an air shipment that has not departed — Rule 6.14 voids the paper, returns the shipment to regenerate and refuses departure; the record leaves when it is moved to quarantine (**Rule 6.14; EC-39**) — and the DDR packet (**Rules 6.15, 6.16**). Damage never stops a storage clock (**Rule 6.19**). Every change writes an `audit_event` carrying before, after, reason, actor and evidence (**Rule 6.21**).
+- **A tester reading's row is always `not_assessed`** (**Rule 11.21**). It is never the battery's current assessment, never supersedes one and is never superseded.
 
 ---
 
@@ -1676,6 +1688,7 @@ Severity is set by the code that raises the alert, from the condition that raise
 - **"Assessed," never "measured."** BMMP integrates third-party health testers; it does not measure battery health. A measured instrument reading is stored on the `instrument_*` columns of `damage_assessment`, is labelled and exported separately, and **never merges into or silently replaces this value** (**Rules 2.27, 11.5**; `_ANCHORS.md` §7.5).
 - **This is not a grade.** T-31 is BMMP's published A/B/C/reject grading scheme and is B2. This system is what a handler observes; T-31 is what BMMP concludes. **Rule 6.22** binds them: a record with an unresolved damaged-or-defective determination can never be graded or marked reusable or resaleable.
 - **A recall association reaches the same handling class without changing this value.** An active recall sets `ddr_flags` and the air prohibition under **Rule 6.5** independently of the assessed condition, because a recalled battery may be physically sound. Never write `damaged_or_defective` because of a recall — the finding and the recall are separate facts and an auditor will look for both.
+- **A tester reading's row is always `not_assessed` here**, and never changes the record's own value (**Rules 11.21, 11.22**).
 - **Relationship to T-46.** T-46 is the *status of an assessment row*; T-49 is *what the assessment found*. `assessed_sound` (T-46) covers both `sound` and `cosmetic_wear_only` here.
 - **Changing this value re-opens the confidence gate** (`UX_SPEC.md` §3.7) and triggers a re-classification check (**Rules 3.15, 6.20**). Moving **out of** `damaged_or_defective` is held to **Rule 6.11**'s discipline: a new assessment by a person, a stated reason, and at least one supporting photograph. The superseded assessment stays visible permanently (**Rule 6.12**).
 - **Triggers behaviour:** the air-transport hard block (**Rules 6.7, 6.8**), quarantine routing (**Rule 6.17**), the DDR packet (**Rule 6.16**), and shipment eligibility (**Rule 6.1**).
@@ -1894,14 +1907,14 @@ Severity is set by the code that raises the alert, from the condition that raise
 |---|---|---|---|
 | `visual_inspection` | Visual inspection | A person inspected the battery and confirmed the findings. **B1a's only method.** | B1a |
 | `model_assisted_visual` | AI suggested, confirmed by a person | A model proposed indicators from a photograph and a person confirmed them. | from `b2-10` |
-| `instrument_reading` | Instrument reading | A third-party health tester supplied a reading, recorded alongside a human-confirmed assessment. Carries the `instrument_*` columns. | B3 |
+| `instrument_reading` | Instrument reading | A third-party health tester supplied a reading. **It is not a person's assessment and never counts as one** (Rule 11.21). Carries the `instrument_*` columns. | from `b3-16` |
 
 **Rules**
 
 - **Single-select.**
-- **No method produces an assessment without human confirmation, at any confidence** (**Rule 6.6**). **A model proposes indicators; a model never sets them** (**Rule 6.2**). `model_assisted_visual` describes how the proposal arrived, not who decided.
+- **`visual_inspection` and `model_assisted_visual` never produce an assessment without human confirmation, at any confidence** (**Rule 6.6**). `instrument_reading` produces no assessment, so nobody confirms it (**Rule 11.21**). **A model proposes indicators; a model never sets them** (**Rule 6.2**). `model_assisted_visual` describes how the proposal arrived, not who decided.
 - **An instrument reading is measured data.** It is stored, labelled and exported **separately** from assessed condition, and never merges into it or silently replaces it (**Rules 2.27, 11.5**; Roadmap Principle 7). The vendor is open until Gate 3.
-- **`model_assisted_visual` is written when at least one model proposal was shown to the person who confirmed (Rule 6.25). Otherwise `visual_inspection`. `instrument_reading` stays unbuilt until unit 16.**
+- **`model_assisted_visual` is written when at least one model proposal was shown to the person who confirmed (Rule 6.25). Otherwise `visual_inspection`.**
 
 ---
 
@@ -2228,6 +2241,28 @@ Severity is set by the code that raises the alert, from the condition that raise
 | `fits_with_conditions` | Fits, if the conditions are met | The pack fits the exception. A person checks each printed condition. |
 | `does_not_fit` | Doesn't fit | The rule excludes the pack. It needs a shipment and a shipping paper. |
 | `undetermined` | Can't tell | A fact is missing, or the rule doesn't address the case. Never shown as "Fits". |
+
+---
+
+### T-77 · Health measurement
+
+**Stored on:** the measurements inside `damage_assessment.instrument_reading` (not a column) · **Cardinality:** multi-select · **Phase:** B3 (from `b3-16`)
+
+**Purpose:** Names the only values a health tester reports that this product shows, because a tester can send anything and most of it must never reach a screen.
+
+| Stored value | Display label | Definition |
+|---|---|---|
+| `state_of_health_percent` | State of health (%) | Remaining capacity as a share of rated capacity, as the tester reported it. **It is a share of capacity, never a chance of anything** (Rule 10.3). |
+| `remaining_capacity_ah` | Remaining capacity (Ah) | The capacity the tester reported, in ampere-hours. |
+| `internal_resistance_mohm` | Internal resistance (mΩ) | In milliohms. |
+| `open_circuit_voltage_v` | Open-circuit voltage (V) | In volts, with no load. |
+| `cycle_count` | Charge cycles | How many charge cycles the tester reported. |
+
+**Rules**
+
+- **Numbers only.** A value that is not a finite number of zero or more is not shown.
+- **Nothing outside this list is shown, exported, printed or audited** (**Rule 11.25**). It stays in the payload as received.
+- **A measurement is never turned into a verdict.** No pass, fail, colour or band is drawn from one (**Rule 11.22**).
 
 ---
 

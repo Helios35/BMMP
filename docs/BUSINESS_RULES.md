@@ -1,5 +1,5 @@
 # Business Rules — BMMP
-**Version:** 1.9 · **Date:** 2026-12-23 · **Owner:** Nathan Ivy / Next Sketch LLC
+**Version:** 1.10 · **Date:** 2026-12-23 · **Owner:** Nathan Ivy / Next Sketch LLC
 **Answers:** What decisions does the system make, and on what basis?
 **Reads from:** `docs/_ANCHORS.md`, `docs/PRD.md`, `ROADMAP_BMMP_2026-07-28.md` (v3.0), `Decision Log.md` (D-1–D-11), `RESEARCH_battery-management-feature-sweep_2026-07-28.md`, `PROJECT_SETUP_BMMP.md`  ·  **Feeds:** `docs/TAXONOMY.md`, `docs/TECHNICAL_SPEC.md`, `docs/ERD.md`, `docs/UX_SPEC.md`, `docs/SITE_ARCHITECTURE.md`, `docs/RUNBOOK.md`, every builder brief
 
@@ -9,6 +9,11 @@
 ---
 
 ## Changelog
+
+**v1.10 · 2026-12-23 — the health tester interface (`BRIEF_b3-16-tester-socket.md`, accepted by the owner 2026-12-23)**
+
+- **New Rules 11.21–11.26** — a tester reading is measured condition, nothing decides from a reading, whose reading it is, which battery, what is shown, and who. They append to the end of section 11, after Rule 11.20.
+- Rules 2.27, 11.5 and 11.6 do not change. **No rule was renumbered.**
 
 **v1.9 · 2026-12-23 — mobility and small-battery coverage (`Decision Log.md` D-85)**
 
@@ -1408,6 +1413,25 @@ Spares are checked against the rule's own count and energy limits.
 - It never asks for or keeps the traveller's name, contact details, flight or health. Blank lines are there to fill in by hand.
 
 **11.20 — WHO.** P1, P4 and P6 issue swap records and make air travel packets. Any member may read, print and download one (Rule 5.27). A packet is not evidence about a site, so an evidence pack does not list it.
+
+**11.21 — A TESTER READING IS MEASURED CONDITION.** It is recorded with the tester's maker, model and serial number, and the time it was read. It is not a damage assessment (Rule 6.2):
+
+- It holds no finding and no assessed condition, and nobody confirms it.
+- A battery with a reading and no assessment still can't ship (Rule 6.1).
+
+**11.22 — NOTHING DECIDES FROM A READING.** A reading never sets or clears a DDR flag, the air prohibition or quarantine, and never changes assessed condition or charge at intake. No classification, ranking, grade or document reads it. A person who is concerned by a reading re-assesses the battery.
+
+**11.23 — WHOSE READING IT IS.** P6 registers each tester to one organization, by maker and serial number. A reading is accepted only from a registered tester, and only for that organization's batteries. A refusal never says anything about another organization (Rule 1.2).
+
+**11.24 — WHICH BATTERY.** The identifier sent must match the serial number or the record number of exactly one battery the organization still holds (the statuses in Rule 10.19). Case and surrounding spaces are ignored.
+
+- With no match, or more than one, no reading is recorded and the refusal is audited with its reason.
+- The identifier of the device a battery came from never matches, because one device can hold two batteries.
+- The same tester and read time again is the same reading, and is recorded once. If its content differs, the first one stays and the second is refused.
+
+**11.25 — WHAT IS SHOWN.** Only the measurements in T-77, each with the tester and the time. Anything else a tester sends is kept as received, and never shown, exported or printed (Rules 1.25, 10.3). A reading is never edited, replaced or deleted.
+
+**11.26 — WHO.** P1, P4 and P6 may fetch a reading. Any member who can open the battery can see its readings. Exports carry them in their own columns (Rule 2.27).
 
 ---
 

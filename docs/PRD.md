@@ -611,7 +611,7 @@ Every one of these has an owner and a date. An open question with neither is a r
 | # | Question | Needed by | Owner |
 |---|---|---|---|
 | **OQ-7** | **Marketplace — build, partner, or skip.** A competitor already ships it with a major automaker as anchor customer; a second company tried the pure-marketplace model and pivoted to brokerage; and a growing share of volume is worth less than nothing, which a bidding marketplace mis-models. | **Gate 3** (12 Mar 2027) | Nate + Jonathan |
-| **OQ-8** | **Which third-party battery-health tester gets integrated.** Principle 7 is integrate, don't invent: **the socket is built in B3, the tester is chosen separately.** The choice determines the integration contract and whether "assessed condition" ever becomes "measured condition" for a customer. | **Gate 3** — B3 starts 15 Mar 2027 | **Nate** |
+| **OQ-8** | **Which third-party battery-health tester gets integrated.** Principle 7 is integrate, don't invent: **the socket is built in B3, the tester is chosen separately.** The choice determines which adapter is written behind the existing socket. The words are settled: a tester's output is **measured condition**, and it never becomes assessed condition (`BUSINESS_RULES.md` Rules 2.27, 11.5, 11.21). | **Gate 3** — B3 starts 15 Mar 2027 | **Nate** |
 | **OQ-9** | **Which recall data source B2 matches against.** The research names a free government product-recall API; `PROJECT_SETUP_BMMP.md`'s `.env.example` names a vehicle-recall base URL. These are different sources and vehicle packs and consumer products may need both. Nothing is wired in B1a either way. | **Gate 2** (11 Dec 2026), when B2 is specified | Nate |
 
 ### 9.4 Build questions that need an answer inside B1a

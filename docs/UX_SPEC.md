@@ -676,7 +676,7 @@ One per route in `_ANCHORS.md` §5. Access per `SITE_ARCHITECTURE.md` §5.2.
 
 **A small mobility-device pack and a vehicle traction pack render in the same table with no special case** (`PROJECT_SETUP_BMMP.md` §8.2). The mock fixtures must contain both from day one, sitting next to each other.
 
-**Exports** (Rule 1.29). The `/batteries` CSV gains **Identified by** ("AI suggested, confirmed by a person" or "Entered by a person") and **Damage assessed by** (the T-59 label). It also gains four ranking columns (Rules 10.19, 10.25): **Hazard ranking** ("3 of 41 · Band 1 — highest relative ranking in set"), **Ranking set**, **Ranked as of** and **Ranking factors** ("Damage: cosmetic only; Recall: no match; …"). On the DDR packet, a model-assisted finding carries the T-59 label.
+**Exports** (Rule 1.29). The `/batteries` CSV gains **Identified by** ("AI suggested, confirmed by a person" or "Entered by a person") and **Damage assessed by** (the T-59 label). It also gains four ranking columns (Rules 10.19, 10.25): **Hazard ranking** ("3 of 41 · Band 1 — highest relative ranking in set"), **Ranking set**, **Ranked as of** and **Ranking factors** ("Damage: cosmetic only; Recall: no match; …"). On the DDR packet, a model-assisted finding carries the T-59 label. Last come three columns for the newest tester reading (Rules 2.27, 11.26): **Measured condition** ("State of health (%): 82; Charge cycles: 311"), **Measured by** and **Measured at**. They are blank for a battery with no reading, and never share a column with assessed condition.
 
 **shadcn:** Table, Input, Select, Badge, Button, Pagination, Sheet (mobile filters), Skeleton.
 
@@ -735,9 +735,13 @@ Tabs:
     - **Actions, by role:** **Confirm** (P1/P2/P4/P6) · **Dismiss** (P1/P4/P6, needs a reason) · **Record a recall** (P1/P2/P4/P6: source, reference, optional title) · **Check now** (P1/P2/P4/P6).
     - **Colors:** a possible match is `warning`. A confirmed recall is the existing `HardBlockNotice`, named as a recall (§2.6).
     - **No match-strength wording anywhere.**
+  - **Measured condition** (Rules 11.21–11.26), apart from **Assessed condition**. It isn't there when the battery has no reading and the organization has no registered tester.
+    - **One line under the title:** a battery health tester reported this, and it doesn't change the assessed condition.
+    - **Each reading, newest first:** its T-77 measurements, the tester's maker, model and serial number, and when it was read. No colour, badge or verdict.
+    - **Get reading** (P1/P4/P6), while the battery is still held and a tester is connected and registered. It says when the tester has nothing for this battery, when the newest reading is already on file, and why a reading was refused.
 - **Photos & extraction** — every `intake_photo`, the label crop, and the full `label_extraction` with per-field confidence and the extracted-vs-confirmed pair. Also shows the record's **training-eligible state** and the Terms of Service version in force at capture, so eligibility can be verified from outside the system rather than trusted (Rules 7.16, 7.22). Read-only after commit. The Photos tab links a look-alike to the other record (Rule 2.37).
 - **Documents** — every `document_render` touching this record, each linking to `/documents/[id]`. Voided renders appear here, marked void, with their reason and actor (Rules 5.14, 5.15).
-- **History** — the `audit_event` trail, newest first, each with actor, time and what changed. Any superseded `damage_assessment` is displayed **alongside** the current one with its author, timestamp, indicators and evidence (Rule 6.12). The assessment history shows proposals and decisions (Rules 6.25, 7.25).
+- **History** — the `audit_event` trail, newest first, each with actor, time and what changed. Any superseded `damage_assessment` is displayed **alongside** the current one with its author, timestamp, indicators and evidence (Rule 6.12). The assessment history shows proposals and decisions (Rules 6.25, 7.25). A tester reading is its own entry, **Tester reading recorded**, naming the tester. It is never listed as an assessment (Rule 11.21).
 
 **Edit assessed condition** shows the same **Suggestions** list as the condition step (§3.6 step 3) for whole-pack and damage photos attached for the re-assessment (Rule 6.25).
 
