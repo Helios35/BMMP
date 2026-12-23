@@ -13,7 +13,7 @@
  *
  * `shipping_paper`, `container_label`, `ddr_packet`, `shipment_record`,
  * `audit_export` and `training_record` are B1a; `evidence_pack`, `filing_packet`
- * and `annual_report` are B1b; `air_travel_packet` is B3.
+ * and `annual_report` are B1b; `air_travel_packet` and `swap_record` are B3.
  *
  * Definitions for every value are in `docs/TAXONOMY.md` T-38, which is the
  * single source of truth. This module owns the stored value, the value order —
@@ -36,6 +36,7 @@ export const DOCUMENT_TYPES = [
   "filing_packet",
   "annual_report",
   "air_travel_packet",
+  "swap_record",
 ] as const;
 
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
@@ -61,4 +62,5 @@ export const DOCUMENT_TYPE_LABELS: Readonly<Record<DocumentType, string>> = {
   filing_packet: "Filing packet",
   annual_report: "Annual report",
   air_travel_packet: "Air travel packet",
+  swap_record: "Swap record",
 };

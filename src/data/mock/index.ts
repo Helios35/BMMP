@@ -212,6 +212,7 @@ import {
   recordFireCodeAlertsForJob,
 } from "./fire-code-writes";
 import { mockFilingPackets, mockProducerSales } from "./filing-writes";
+import { mockAirTravelPackets, mockSwapRecords } from "./mobility-writes";
 import { prohibitsAir, withDamageFlags } from "@/domain/recalls/recalled-flag";
 import { alertReachesRole } from "@/domain/access/alert-audience";
 
@@ -2459,6 +2460,7 @@ const documentRenderBase = tenantAppendOnlyRepository<
       containerId?: Uuid;
       batteryRecordId?: Uuid;
       obligationDeadlineId?: Uuid;
+      catalogEntryId?: Uuid;
       verificationCode?: string;
       contentHash?: Sha256;
       search?: string;
@@ -2470,6 +2472,7 @@ const documentRenderBase = tenantAppendOnlyRepository<
     eq(query.containerId, row.containerId ?? undefined) &&
     eq(query.batteryRecordId, row.batteryRecordId ?? undefined) &&
     eq(query.obligationDeadlineId, row.obligationDeadlineId ?? undefined) &&
+    eq(query.catalogEntryId, row.catalogEntryId ?? undefined) &&
     eq(query.verificationCode, row.verificationCode) &&
     eq(query.contentHash, row.contentHash) &&
     matchesSearch(query.search, row.templateKey, row.verificationCode),
@@ -2770,6 +2773,8 @@ export const mockAdapter: DataAdapter = {
   siteFireProfiles: mockSiteFireProfiles,
   fireCodeReadings: mockFireCodeReadings,
   evidencePacks: mockEvidencePacks,
+  swapRecords: mockSwapRecords,
+  airTravelPackets: mockAirTravelPackets,
   auditEvents,
 
   objects,

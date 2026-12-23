@@ -24,7 +24,8 @@ import {
 /**
  * The document types the engine renders — the damaged/defective packet joined
  * in `b1a-08` (Rule 6.16), the filing packet and the annual report in
- * `b1b-13` (Rules 8.19, 8.22), the evidence pack in `b1b-14` (Rule 9.12).
+ * `b1b-13` (Rules 8.19, 8.22), the evidence pack in `b1b-14` (Rule 9.12),
+ * the swap record and the air travel packet in `b3-15` (Rules 11.10, 11.18).
  */
 export type RenderedDocumentType = Extract<
   DocumentType,
@@ -34,6 +35,8 @@ export type RenderedDocumentType = Extract<
   | "filing_packet"
   | "annual_report"
   | "evidence_pack"
+  | "swap_record"
+  | "air_travel_packet"
 >;
 
 /** A render is issued, or it is a draft (Rule 5.28). Supersession and voiding come later, by mark. */

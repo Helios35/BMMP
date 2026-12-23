@@ -288,6 +288,14 @@ export interface DocumentRender extends TenantScoped, Created {
    * migration in `BUILD_NOTES_b1b-13-filings.md` §3.
    */
   readonly obligationDeadlineId: Uuid | null;
+  /**
+   * An air travel packet is made from a catalog entry, never a battery
+   * record (Rule 11.13) — the arc's sixth column, and the first document
+   * whose source is shared by every organization, so it is always read
+   * within the render's own organization. Argued for the first migration in
+   * `BUILD_NOTES_b3-15-mobility.md` §3.
+   */
+  readonly catalogEntryId: Uuid | null;
   readonly templateKey: string;
   /** Bumped on change; **never silently alters an issued document**. */
   readonly templateVersion: string;

@@ -229,6 +229,7 @@ function buildSeed(): EvidenceSeed {
     batteryRecordId: null,
     evidencePackId: pack.id,
     obligationDeadlineId: null,
+    catalogEntryId: null,
     templateKey: SEEDED_TEMPLATE.templateKey,
     templateVersion: SEEDED_TEMPLATE.templateVersion,
     rendererName: SEEDED_RENDERER.name,

@@ -144,7 +144,11 @@ export async function writeRender(
       // A filing packet belongs to one deadline (TECH §8.2; Rule 8.19).
       | { readonly obligationDeadlineId: Uuid }
       // An evidence pack's document belongs to its pack (Rule 9.12).
-      | { readonly evidencePackId: Uuid };
+      | { readonly evidencePackId: Uuid }
+      // A swap record belongs to one logged pack (Rule 11.10).
+      | { readonly batteryRecordId: Uuid }
+      // An air travel packet is made from a catalog entry (Rule 11.13).
+      | { readonly catalogEntryId: Uuid };
     readonly supersedesDocumentRenderId: Uuid | null;
   },
 ): Promise<DocumentRender> {
@@ -201,13 +205,16 @@ export async function writeRender(
     shipmentId: "shipmentId" in input.subject ? input.subject.shipmentId : null,
     containerId:
       "containerId" in input.subject ? input.subject.containerId : null,
-    batteryRecordId: null,
+    batteryRecordId:
+      "batteryRecordId" in input.subject ? input.subject.batteryRecordId : null,
     evidencePackId:
       "evidencePackId" in input.subject ? input.subject.evidencePackId : null,
     obligationDeadlineId:
       "obligationDeadlineId" in input.subject
         ? input.subject.obligationDeadlineId
         : null,
+    catalogEntryId:
+      "catalogEntryId" in input.subject ? input.subject.catalogEntryId : null,
     templateKey: composed.templateKey,
     templateVersion: composed.templateVersion,
     rendererName: composed.rendererName,
@@ -250,7 +257,9 @@ export async function recordRenderFailure(
           readonly entityTable: "obligation_deadline";
           readonly entityId: Uuid;
         }
-      | { readonly entityTable: "evidence_pack"; readonly entityId: Uuid };
+      | { readonly entityTable: "evidence_pack"; readonly entityId: Uuid }
+      | { readonly entityTable: "battery_record"; readonly entityId: Uuid }
+      | { readonly entityTable: "catalog_entry"; readonly entityId: Uuid };
     readonly inputs: JsonObject;
   },
 ): Promise<void> {
