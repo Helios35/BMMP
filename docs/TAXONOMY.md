@@ -1,5 +1,5 @@
 # Taxonomy — BMMP
-**Version:** 1.15 · **Date:** 2026-12-23 · **Owner:** Nathan Ivy / Next Sketch LLC
+**Version:** 1.16 · **Date:** 2026-12-23 · **Owner:** Nathan Ivy / Next Sketch LLC
 **Answers:** How is everything in this product classified?
 **Reads from:** `_ANCHORS.md` · `PRD.md` · `BUSINESS_RULES.md` · `PROJECT_SETUP_BMMP.md`  ·  **Feeds:** `TECHNICAL_SPEC.md` · `ERD.md` · `UX_SPEC.md` · `SITE_ARCHITECTURE.md` · every builder brief
 
@@ -9,6 +9,10 @@
 ---
 
 ## Changelog
+
+**v1.16 · 2026-12-23 — unit 15's wording fixes (`Decision Log.md` D-86 #2)**
+
+- **T-75 `undetermined`** also covers a battery the rule doesn't cover. No value was added or renamed.
 
 **v1.15 · 2026-12-23 — the health tester interface (`BRIEF_b3-16-tester-socket.md`, accepted by the owner 2026-12-23)**
 
@@ -2224,7 +2228,7 @@ Severity is set by the code that raises the alert, from the condition that raise
 | `remove_carry_on` | Remove and carry on | The battery comes out and travels in the cabin. |
 | `remove_pack` | Remove and pack | The battery comes out and goes as checked baggage in rigid, marked packaging. |
 | `not_allowed` | Not allowed under this rule | The battery is outside what the rule permits. No packet is issued. |
-| `undetermined` | Can't tell | A needed fact is missing. No packet is issued. |
+| `undetermined` | Can't tell | A needed fact is missing, or the rule doesn't cover the battery. No packet is issued. |
 
 **Rules**
 

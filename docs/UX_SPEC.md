@@ -747,7 +747,7 @@ Tabs:
 
 **Swap record** (Rules 11.10, 11.11):
 
-- **Swap record** button (P1, P4, P6), beside **Log another** right after logging and on the Documents tab. It issues the record and opens it at `/documents/[id]`.
+- **Swap record** button (P1, P4, P6), in the record's header and on the Documents tab. It isn't beside **Log another**, which is only a brief message after logging. It issues the record and opens it at `/documents/[id]`.
 - While identification or classification is unfinished, the button is disabled and says which one is missing.
 
 **Editing a confirmed field creates a superseding version — it never overwrites.** Prior values, their confirmer and their timestamps stay readable. **A correction to chemistry, model or condition re-opens the confidence gate for that field** and requires confirmation again (Rule 2.32); a condition change also triggers a re-classification check (Rules 3.15, 6.20). The edit `Dialog` says so *before* the change is saved, not after.

@@ -1,5 +1,5 @@
 # Business Rules — BMMP
-**Version:** 1.10 · **Date:** 2026-12-23 · **Owner:** Nathan Ivy / Next Sketch LLC
+**Version:** 1.11 · **Date:** 2026-12-23 · **Owner:** Nathan Ivy / Next Sketch LLC
 **Answers:** What decisions does the system make, and on what basis?
 **Reads from:** `docs/_ANCHORS.md`, `docs/PRD.md`, `ROADMAP_BMMP_2026-07-28.md` (v3.0), `Decision Log.md` (D-1–D-11), `RESEARCH_battery-management-feature-sweep_2026-07-28.md`, `PROJECT_SETUP_BMMP.md`  ·  **Feeds:** `docs/TAXONOMY.md`, `docs/TECHNICAL_SPEC.md`, `docs/ERD.md`, `docs/UX_SPEC.md`, `docs/SITE_ARCHITECTURE.md`, `docs/RUNBOOK.md`, every builder brief
 
@@ -9,6 +9,14 @@
 ---
 
 ## Changelog
+
+**v1.11 · 2026-12-23 — unit 15's wording fixes (`Decision Log.md` D-86)**
+
+- **Rule 11.11** — a definite no beats "Can't tell" (D-86 #20). A damaged lithium pack still never reads "Fits".
+- **Rules 11.16 and 11.17** — a missing test summary, a chemistry the rule doesn't cover, and an entry that can't be checked for recalls all read "Can't tell" (D-86 #2, #21).
+- **Rule 11.18** — a packet never replaces another (D-86 #1).
+- **Rules 11.18 and 11.19** — an airline note names the kind of battery it is for (D-86 #17).
+- Carried by `b3-16-tester-socket`. **No rule was renumbered.**
 
 **v1.10 · 2026-12-23 — the health tester interface (`BRIEF_b3-16-tester-socket.md`, accepted by the owner 2026-12-23)**
 
@@ -1343,10 +1351,10 @@ It needs a confirmed identification and an active classification decision (Rule 
 **11.11 — CARRYING A PACK BACK.** A technician's trip from a customer to their own site is not a shipment, so Rule 5.4 does not apply to it. The swap record says whether the pack fits the federal exception for materials carried in a work vehicle, from the rule version in force:
 
 - **Fits, if the conditions are met:** every condition is printed with its citation. The platform can't see the vehicle, so each one is marked "You check".
-- **Doesn't fit:** the pack is classified full hazardous, or weighs more than the rule allows. The record names the reason and says the pack needs a shipment and a shipping paper.
+- **Doesn't fit:** the pack is classified full hazardous, or weighs more than the rule allows. The record names each reason and says the pack needs a shipment and a shipping paper. **This beats "Can't tell"**, whatever else is missing.
 - **Can't tell:** a needed fact is missing, or the rule on file doesn't address the case. The record names what is missing. **It never reads as "Fits".**
 
-A damaged, defective or recalled lithium pack is always "Can't tell", because the exception doesn't mention one. The record prints the packaging the damaged-battery rule requires (Rule 6.15) and says not to rely on this exception for the pack.
+A damaged, defective or recalled lithium pack never reads "Fits". It reads "Can't tell", because the exception doesn't mention one, unless it is also full hazardous or over the weight limit. Then it reads "Doesn't fit". Either way, the record prints the packaging the damaged-battery rule requires (Rule 6.15) and says not to rely on this exception for the pack.
 
 **11.12 — THE MOBILITY CATALOG.**
 
@@ -1380,21 +1388,25 @@ A damaged, defective or recalled lithium pack is always "Can't tell", because th
 | Sealed lead-acid, marked non-spillable | Yes | **Travels installed** |
 | Sealed lead-acid, marked non-spillable | No | **Remove and pack**, in strong, rigid packaging with the required mark |
 | Any | Not sure, or a fact is missing | **Can't tell** |
+| Lithium ion, no test summary on file | Any answer | **Can't tell** |
+| A chemistry the rule doesn't cover | Any answer | **Can't tell** |
+
+Damage, a recall, a missing non-spillable mark or too many spares reads **Not allowed under this rule**, even where something else can't be told.
 
 Spares are checked against the rule's own count and energy limits.
 
 **11.17 — WHAT STOPS A PACKET.** No packet is issued when any of these is true. The screen names each one, its citation and what to do next:
 
 - **Damage or recall.** Any damaged-or-defective finding (T-29), or a recall. No role can override it (Rules 6.7, 6.8, 11.3).
-- **A possible recall.** Making a packet checks the entry's maker and model for recalls (Rules 10.11, 10.12). If one may match, the person must answer that this battery isn't part of it. "Not sure" stops the packet. So does a check that fails; it offers **Try again**.
-- No UN 38.3 test summary on file for a lithium model.
+- **A possible recall.** Making a packet checks the entry's maker and model for recalls (Rules 10.11, 10.12). If one may match, the person must answer that this battery isn't part of it. "Not sure" stops the packet. So does a check that fails; it offers **Try again**. So does an entry with no model or part number, because nothing can be searched.
+- No UN 38.3 test summary on file for a lithium model. A missing file is not a prohibition, so this reads "Can't tell".
 - A sealed lead-acid battery not marked non-spillable.
-- A chemistry the rule version doesn't cover.
+- A chemistry the rule version doesn't cover. This also reads "Can't tell".
 - An outcome of "Not allowed under this rule" or "Can't tell".
 - More spares than the rule allows.
 - No rule version in force.
 
-**11.18 — WHAT A PACKET HOLDS.** It has no draft. In order:
+**11.18 — WHAT A PACKET HOLDS.** It has no draft. A packet never replaces another, because each is for one traveller. In order:
 
 1. The outcome, in one sentence, with its citation
 2. What the traveller does, and what the airline does
@@ -1403,13 +1415,13 @@ Spares are checked against the rule's own count and energy limits.
 5. The UN 38.3 test summary reference, or the non-spillable mark
 6. The package mark, printed at full size, where a removed battery needs one
 7. A device card: battery type, energy, how to disconnect the power, freewheel
-8. Airline notes, each with its source and start date, under the words "Your airline may have stricter rules. Call before you fly."
+8. The airline notes for this kind of battery, each with its source and start date, under the words "Your airline may have stricter rules. Call before you fly."
 9. The rule version, its citation and the date the packet was made
 
 **11.19 — WHAT A PACKET NEVER SAYS OR KEEPS.**
 
 - It never says "approved", "cleared to fly", "safe" or "guaranteed", and never says an airline must accept the device.
-- An airline note never changes the outcome.
+- An airline note never changes the outcome. Each one names the kind of battery it is for, and prints only on that kind's packet.
 - It never asks for or keeps the traveller's name, contact details, flight or health. Blank lines are there to fill in by hand.
 
 **11.20 — WHO.** P1, P4 and P6 issue swap records and make air travel packets. Any member may read, print and download one (Rule 5.27). A packet is not evidence about a site, so an evidence pack does not list it.
