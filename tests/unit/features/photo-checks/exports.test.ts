@@ -37,8 +37,9 @@ function cell(row: readonly string[], heading: string): string | undefined {
 
 describe("the /batteries CSV (Rule 1.29)", () => {
   it("ends with Identified by and Damage assessed by, after every existing column", () => {
-    // b2-11 appended its four ranking columns after them (UX_SPEC.md §3.5).
-    expect(BATTERY_CSV_HEADERS.slice(-7, -4)).toEqual([
+    // b2-11 appended its four ranking columns after them, and b3-16 its three
+    // measured ones (UX_SPEC.md §3.5).
+    expect(BATTERY_CSV_HEADERS.slice(-10, -7)).toEqual([
       "Recall associations",
       "Identified by",
       "Damage assessed by",

@@ -44,6 +44,7 @@ import type {
 } from "@/types/tenancy";
 import type { Uuid } from "@/types/common";
 import type { CatalogReferencePhoto, PhotoCheck } from "@/types/photo-check";
+import type { HealthTesterRegistration } from "@/types/health-tester";
 
 import { HAZARD_RANKING_SEED } from "./hazard-ranking-seed";
 import { PRODUCER_SEED } from "./producer-seed";
@@ -104,6 +105,7 @@ export interface MockStore {
   readonly documentRenders: TenantTable<DocumentRender>;
 
   readonly damageAssessments: TenantTable<DamageAssessment>;
+  readonly healthTesters: TenantTable<HealthTesterRegistration>;
   readonly recallMatches: TenantTable<RecallMatch>;
   readonly recallCheckRuns: TenantTable<RecallCheckRun>;
   readonly photoChecks: TenantTable<PhotoCheck>;
@@ -131,6 +133,11 @@ const seededAuditEvents: readonly TenantAuditEvent[] = [
   ...PRODUCER_SEED.auditEvents,
   ...EVIDENCE_SEED.auditEvents,
   ...MOBILITY_SEED.auditEvents,
+  {
+    ...FIXTURES.SEEDED_READING_AUDIT,
+    sequenceNo:
+      Math.max(...MOBILITY_SEED.auditEvents.map((row) => row.sequenceNo)) + 1,
+  },
 ].map((event) => ({ ...event, organizationId: event.organizationId as Uuid }));
 
 /**
@@ -289,6 +296,11 @@ function buildStore(): MockStore {
       "damageAssessments",
       FIXTURES.damageAssessments,
     ),
+    healthTesters: new TenantTable(
+      "health_tester",
+      "healthTesters",
+      FIXTURES.healthTesters,
+    ),
     recallMatches: new TenantTable(
       "recall_match",
       "recallMatches",
@@ -397,6 +409,7 @@ export function resetMockStore(): MockStore {
   store.documentRenders.replaceAll(seededDocumentRenders);
 
   store.damageAssessments.replaceAll(FIXTURES.damageAssessments);
+  store.healthTesters.replaceAll(FIXTURES.healthTesters);
   store.recallMatches.replaceAll(FIXTURES.recallMatches);
   store.recallCheckRuns.replaceAll(FIXTURES.recallCheckRuns);
   store.photoChecks.replaceAll(FIXTURES.photoChecks);

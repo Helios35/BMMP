@@ -29,6 +29,7 @@ import type {
   ShippingPaper,
 } from "@/types/documents";
 import type { Container, Lot, StorageClock } from "@/types/storage";
+import { withoutTesterReadings } from "@/domain/health-tester/reading";
 import { isInForceOn } from "@/domain/rules/resolve";
 import { civilDateInZone } from "@/domain/storage/clock-display";
 import {
@@ -226,8 +227,8 @@ function currentFindings(
   ctx: RequestContext,
   recordId: Uuid,
 ): readonly string[] | null {
-  const current = store()
-    .damageAssessments.all()
+  // Rule 11.22 — a tester's reading is not an assessment, whatever it says.
+  const current = withoutTesterReadings(store().damageAssessments.all())
     .filter(
       (assessment) =>
         assessment.organizationId === ctx.organizationId &&

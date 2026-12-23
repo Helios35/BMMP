@@ -16,6 +16,7 @@ import {
   HELD_CONTAINER_STATUSES,
 } from "@/domain/hazard/run";
 import { basisDay } from "@/domain/hazard/words";
+import { withoutTesterReadings } from "@/domain/health-tester/reading";
 import {
   ALERT_SEVERITY_LABELS,
   type AlertSeverity,
@@ -108,6 +109,8 @@ export interface EvidencePackRows extends FireCodeRows {
   }[];
   readonly damageAssessments: readonly {
     readonly batteryRecordId: Uuid;
+    /** T-59. A tester reading is never counted (Rule 11.22). */
+    readonly assessmentMethod: string;
     readonly status: string;
     readonly assessedAt: IsoTimestamp;
   }[];
@@ -388,7 +391,7 @@ export function evidencePackInputs(
     }
   }
   const latestAssessment = new Map<string, IsoTimestamp>();
-  for (const assessment of rows.damageAssessments) {
+  for (const assessment of withoutTesterReadings(rows.damageAssessments)) {
     if (assessment.status === "superseded") continue;
     const seen = latestAssessment.get(assessment.batteryRecordId);
     if (seen === undefined || assessment.assessedAt > seen) {

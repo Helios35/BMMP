@@ -26,7 +26,7 @@ import {
   NotFoundError,
   ValidationError,
 } from "@/lib/errors";
-import type { DocumentRender } from "@/types/documents";
+import type { ClassificationDecision, DocumentRender } from "@/types/documents";
 import type { IsoTimestamp, TimeZone, Uuid } from "@/types/common";
 
 /**
@@ -88,6 +88,22 @@ interface SwapRead {
   readonly timeZone: TimeZone;
 }
 
+/** The plain names of the rules behind the decision — the record never prints a key (Rule 11.10). */
+async function readRuleNames(
+  ctx: RequestContext,
+  decision: ClassificationDecision | null,
+): Promise<Readonly<Record<string, string>>> {
+  const ids = new Set(
+    decision?.evaluationTrace.map((version) => version.jurisdictionRuleId),
+  );
+  const rules = await Promise.all(
+    [...ids].map((id) => data.jurisdictionRules.get(ctx, id)),
+  );
+  return Object.fromEntries(
+    rules.flatMap((rule) => (rule === null ? [] : [[rule.id, rule.title]])),
+  );
+}
+
 async function readBuild(
   ctx: RequestContext,
   recordId: Uuid,
@@ -122,6 +138,8 @@ async function readBuild(
       : data.containers.get(ctx, record.containerId),
     resolveUserNames(ctx, [ctx.userId]),
   ]);
+  const decision = decisions.items[0] ?? null;
+  const ruleNames = await readRuleNames(ctx, decision);
   const site = swapRecordSite(organization, container);
   // Rule 3.5 — the rules of the site the pack goes back to, on the day.
   const jurisdictionId = organization.primaryJurisdictionId;
@@ -142,7 +160,8 @@ async function readBuild(
   const build = buildSwapRecordContent({
     record: swapRecordRecord(record),
     testSummaryRef: entry?.un383SummaryUrl ?? null,
-    decision: swapRecordDecision(decisions.items[0] ?? null),
+    decision: swapRecordDecision(decision),
+    ruleNames,
     container:
       container === null
         ? null

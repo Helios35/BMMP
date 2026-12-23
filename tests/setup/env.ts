@@ -10,6 +10,8 @@ process.env.DATA_ADAPTER = "mock";
 process.env.VISION_PROVIDER = "fixture";
 // src/lib/recalls/index.ts selects the recall source the same way (§12.3).
 process.env.RECALL_PROVIDER = "fixture";
+// src/lib/health-tester/index.ts selects the health tester the same way (§12.4).
+process.env.HEALTH_TESTER_PROVIDER = "fixture";
 delete process.env.VERCEL_ENV;
 // The permanent origin a printed label's QR points at (src/lib/app-url.ts).
 // Playwright pins it to the server it starts; this suite pins a host no

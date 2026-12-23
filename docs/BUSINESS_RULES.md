@@ -1,5 +1,5 @@
 # Business Rules — BMMP
-**Version:** 1.9 · **Date:** 2026-12-23 · **Owner:** Nathan Ivy / Next Sketch LLC
+**Version:** 1.10 · **Date:** 2026-12-23 · **Owner:** Nathan Ivy / Next Sketch LLC
 **Answers:** What decisions does the system make, and on what basis?
 **Reads from:** `docs/_ANCHORS.md`, `docs/PRD.md`, `ROADMAP_BMMP_2026-07-28.md` (v3.0), `Decision Log.md` (D-1–D-11), `RESEARCH_battery-management-feature-sweep_2026-07-28.md`, `PROJECT_SETUP_BMMP.md`  ·  **Feeds:** `docs/TAXONOMY.md`, `docs/TECHNICAL_SPEC.md`, `docs/ERD.md`, `docs/UX_SPEC.md`, `docs/SITE_ARCHITECTURE.md`, `docs/RUNBOOK.md`, every builder brief
 
@@ -9,6 +9,16 @@
 ---
 
 ## Changelog
+
+**v1.10 · 2026-12-23 — the health tester interface (`BRIEF_b3-16-tester-socket.md`, accepted by the owner 2026-12-23)**
+
+- **New Rules 11.21–11.26** — a tester reading is measured condition, nothing decides from a reading, whose reading it is, which battery, what is shown, and who. They append to the end of section 11, after Rule 11.20.
+- Rules 2.27, 11.5 and 11.6 do not change. **No rule was renumbered.**
+- **Unit 15's rewording (`Decision Log.md` D-86):**
+  - **Rule 11.11** — a definite no comes first on a swap record (#20).
+  - **Rule 11.16** — which stops read "Not allowed under this rule" and which read "Can't tell" (#2, #21).
+  - **Rule 11.17** — an entry that can't be checked for recalls stops the packet (#21).
+  - **Rules 11.18 and 11.19** — a packet never replaces another (#1), and an airline note prints only for the battery kind it names (#17).
 
 **v1.9 · 2026-12-23 — mobility and small-battery coverage (`Decision Log.md` D-85)**
 
@@ -1341,7 +1351,7 @@ It needs a confirmed identification and an active classification decision (Rule 
 - **Doesn't fit:** the pack is classified full hazardous, or weighs more than the rule allows. The record names the reason and says the pack needs a shipment and a shipping paper.
 - **Can't tell:** a needed fact is missing, or the rule on file doesn't address the case. The record names what is missing. **It never reads as "Fits".**
 
-A damaged, defective or recalled lithium pack is always "Can't tell", because the exception doesn't mention one. The record prints the packaging the damaged-battery rule requires (Rule 6.15) and says not to rely on this exception for the pack.
+A definite no comes first: a pack that is full hazardous, or heavier than the rule allows, is "Doesn't fit" whatever its condition. Any other damaged, defective or recalled lithium pack is "Can't tell", because the exception doesn't mention one. It never reads "Fits". The record prints the packaging the damaged-battery rule requires (Rule 6.15) and says not to rely on this exception for the pack. A damaged sealed lead-acid pack follows the rule's own damaged conditions, which set no weight limit.
 
 **11.12 — THE MOBILITY CATALOG.**
 
@@ -1376,12 +1386,14 @@ A damaged, defective or recalled lithium pack is always "Can't tell", because th
 | Sealed lead-acid, marked non-spillable | No | **Remove and pack**, in strong, rigid packaging with the required mark |
 | Any | Not sure, or a fact is missing | **Can't tell** |
 
+Damage, a recall, a sealed lead-acid battery not marked non-spillable, and too many spares are "Not allowed under this rule". No test summary on file, a chemistry the rule version doesn't cover, and a recall check that couldn't be made are "Can't tell".
+
 Spares are checked against the rule's own count and energy limits.
 
 **11.17 — WHAT STOPS A PACKET.** No packet is issued when any of these is true. The screen names each one, its citation and what to do next:
 
 - **Damage or recall.** Any damaged-or-defective finding (T-29), or a recall. No role can override it (Rules 6.7, 6.8, 11.3).
-- **A possible recall.** Making a packet checks the entry's maker and model for recalls (Rules 10.11, 10.12). If one may match, the person must answer that this battery isn't part of it. "Not sure" stops the packet. So does a check that fails; it offers **Try again**.
+- **A possible recall.** Making a packet checks the entry's maker and model for recalls (Rules 10.11, 10.12). If one may match, the person must answer that this battery isn't part of it. "Not sure" stops the packet. So does a check that fails; it offers **Try again**. An entry with no model or part number to search on stops it too, because no check was made.
 - No UN 38.3 test summary on file for a lithium model.
 - A sealed lead-acid battery not marked non-spillable.
 - A chemistry the rule version doesn't cover.
@@ -1398,16 +1410,37 @@ Spares are checked against the rule's own count and energy limits.
 5. The UN 38.3 test summary reference, or the non-spillable mark
 6. The package mark, printed at full size, where a removed battery needs one
 7. A device card: battery type, energy, how to disconnect the power, freewheel
-8. Airline notes, each with its source and start date, under the words "Your airline may have stricter rules. Call before you fly."
+8. Airline notes that apply (Rule 11.19), each with its source and start date, under the words "Your airline may have stricter rules. Call before you fly." The words print even when no note applies.
 9. The rule version, its citation and the date the packet was made
+
+A packet never replaces another. Each is for one traveller.
 
 **11.19 — WHAT A PACKET NEVER SAYS OR KEEPS.**
 
 - It never says "approved", "cleared to fly", "safe" or "guaranteed", and never says an airline must accept the device.
-- An airline note never changes the outcome.
+- An airline note never changes the outcome, and prints only for the battery kind it names.
 - It never asks for or keeps the traveller's name, contact details, flight or health. Blank lines are there to fill in by hand.
 
 **11.20 — WHO.** P1, P4 and P6 issue swap records and make air travel packets. Any member may read, print and download one (Rule 5.27). A packet is not evidence about a site, so an evidence pack does not list it.
+
+**11.21 — A TESTER READING IS MEASURED CONDITION.** It is recorded with the tester's maker, model and serial number, and the time it was read. It is not a damage assessment (Rule 6.2):
+
+- It holds no finding and no assessed condition, and nobody confirms it.
+- A battery with a reading and no assessment still can't ship (Rule 6.1).
+
+**11.22 — NOTHING DECIDES FROM A READING.** A reading never sets or clears a DDR flag, the air prohibition or quarantine, and never changes assessed condition or charge at intake. No classification, ranking, grade or document reads it. A person who is concerned by a reading re-assesses the battery.
+
+**11.23 — WHOSE READING IT IS.** P6 registers each tester to one organization, by maker and serial number. A reading is accepted only from a registered tester, and only for that organization's batteries. A refusal never says anything about another organization (Rule 1.2).
+
+**11.24 — WHICH BATTERY.** The identifier sent must match the serial number or the record number of exactly one battery the organization still holds (the statuses in Rule 10.19). Case and surrounding spaces are ignored.
+
+- With no match, or more than one, no reading is recorded and the refusal is audited with its reason.
+- The identifier of the device a battery came from never matches, because one device can hold two batteries.
+- The same tester and read time again is the same reading, and is recorded once. If its content differs, the first one stays and the second is refused.
+
+**11.25 — WHAT IS SHOWN.** Only the measurements in T-77, each with the tester and the time. Anything else a tester sends is kept as received, and never shown, exported or printed (Rules 1.25, 10.3). A reading is never edited, replaced or deleted.
+
+**11.26 — WHO.** P1, P4 and P6 may fetch a reading. Any member who can open the battery can see its readings. Exports carry them in their own columns (Rule 2.27).
 
 ---
 

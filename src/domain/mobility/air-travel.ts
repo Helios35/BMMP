@@ -41,6 +41,8 @@ import { AIR_STOP_WORDS, overLimitWords, possibleRecallWords } from "./words";
  *
  * The outcome: any prohibition reads **Not allowed under this rule**; any
  * missing or unsure fact reads **Can't tell**; otherwise Rule 11.16's table.
+ * **A missing file or a silent rule is not a prohibition** (D-86 #2): no test
+ * summary, and a chemistry the rule doesn't cover, read "Can't tell".
  * Pure — the rule, the entry, the answers and the recall check arrive as
  * arguments.
  */
@@ -111,6 +113,7 @@ export const AIR_TRAVEL_STOP_CODES = [
   "recall",
   "possible_recall",
   "recall_check_failed",
+  "recall_not_searchable",
   "no_test_summary",
   "not_non_spillable",
   "chemistry_not_covered",
@@ -125,9 +128,7 @@ export type AirTravelStopCode = (typeof AIR_TRAVEL_STOP_CODES)[number];
 const PROHIBITIONS: readonly AirTravelStopCode[] = [
   "damage",
   "recall",
-  "no_test_summary",
   "not_non_spillable",
-  "chemistry_not_covered",
   "too_many_spares",
   "not_allowed",
 ];
@@ -250,6 +251,16 @@ function stop(
   };
 }
 
+/** What the stops alone say — a definite no beats "Can't tell"; `null` where nothing stops it. */
+function stoppedOutcome(
+  stops: readonly AirTravelStop[],
+): Extract<AirTravelOutcome, "not_allowed" | "undetermined"> | null {
+  if (stops.length === 0) return null;
+  return stops.some((entry) => PROHIBITIONS.includes(entry.code))
+    ? "not_allowed"
+    : "undetermined";
+}
+
 /** Whether `spares` batteries of `energy` fit any line the rule permits. */
 function sparesFit(
   family: AirTravelFamily,
@@ -311,6 +322,10 @@ export function evaluateAirTravel(
   if (recallCheck.kind === "failed") {
     stops.push(stop("recall_check_failed", null));
   }
+  // No model or part number: no check ran, which is not "no match" (D-86 #21).
+  if (recallCheck.kind === "nothing_to_match") {
+    stops.push(stop("recall_not_searchable", null));
+  }
   if (
     recallCheck.kind === "possible_match" &&
     answers.possibleRecall === "not_sure"
@@ -341,7 +356,7 @@ export function evaluateAirTravel(
       ),
     );
     return {
-      outcome: "not_allowed",
+      outcome: stoppedOutcome(stops) ?? "undetermined",
       stops,
       asked,
       unanswered,
@@ -435,13 +450,11 @@ export function evaluateAirTravel(
     );
   }
 
-  const outcome: AirTravelOutcome = stops.some((entry) =>
-    PROHIBITIONS.includes(entry.code),
-  )
-    ? "not_allowed"
-    : stops.length > 0 || unanswered.length > 0 || tableOutcome === null
+  const outcome: AirTravelOutcome =
+    stoppedOutcome(stops) ??
+    (unanswered.length > 0 || tableOutcome === null
       ? "undetermined"
-      : tableOutcome;
+      : tableOutcome);
 
   return {
     outcome,

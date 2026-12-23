@@ -111,8 +111,9 @@ Every row is fixed by `PROJECT_SETUP_BMMP.md` §1 unless marked **added here**. 
 |---|---|---|
 | `VISION_PROVIDER` | yes | Selects the `VisionProvider` implementation. `fixture` in CI and under `DATA_ADAPTER=mock`. |
 | `RECALL_PROVIDER` | yes | Selects the `RecallProvider` implementation. `fixture` is the default in CI and under `DATA_ADAPTER=mock`, keyed on part number or make/model. An unrecognized value fails at boot, the same as `VISION_PROVIDER` (§12.3). |
-| `CPSC_RECALL_BASE_URL` | yes | Consumer/mobility recall source. Complements the existing `NHTSA_RECALL_BASE_URL` (vehicle source). Both free, both unauthenticated (§11.2). |
-| `HEALTH_TESTER_WEBHOOK_SECRET` | yes | HMAC key for the B3 tester socket (§11.3). |
+| `CPSC_RECALL_BASE_URL` | yes | Consumer/mobility recall source. Complements the existing `NHTSA_RECALL_BASE_URL` (vehicle source). Both free, both unauthenticated (§12.3). |
+| `HEALTH_TESTER_PROVIDER` | yes | Selects the `HealthTesterAdapter` implementation. `fixture` is the default in CI and under `DATA_ADAPTER=mock`, and is refused in production. An unrecognized value fails at boot. **Unset anywhere else means no tester is connected**, and the app still starts (§12.4). |
+| `HEALTH_TESTER_WEBHOOK_SECRET` | yes | HMAC key for the B3 tester socket (§12.4). Unset, the route refuses everyone. |
 | `SENTRY_DSN` | yes | Optional. Unset means no-op. |
 
 ---
@@ -551,7 +552,7 @@ export type ActionResult<T> =
 | `GET /api/documents/[id]/pdf` | Stream stored PDF bytes for view, print or reprint. **Never re-renders.** Writes a `document.reprinted` audit event when `?reprint=1`. | — | `200 application/pdf`, `Content-Disposition`, `ETag: <content_hash>`, `Cache-Control: private, no-store` | any member of the owning org |
 | `GET /api/documents/[id]/verify` | Proof that a reprint is the same document (§8.4). | — | `200` `{ id, contentHash, byteSize, renderedAt, inputSnapshotHash, verificationCode, supersededByDocumentRenderId }` | any member; P5 included |
 | `GET /api/exports/audit` | Audit log export, filtered. Streams CSV or JSON. | query: `from`, `to`, `entityTable`, `actionCode`, `format` | `200` `text/csv` or `application/json` | P2, P5, P6 |
-| `POST /api/webhooks/health-tester` | Third-party battery-health tester socket (B3, §11.3). | JSON + `X-BMMP-Signature` HMAC-SHA256 + `X-Idempotency-Key` | `202 { accepted: true, damageAssessmentId }` | signature only, no session |
+| `POST /api/webhooks/health-tester` | Third-party battery-health tester socket (B3, §12.4). | JSON + `X-BMMP-Signature` HMAC-SHA256; `X-Idempotency-Key` optional | `202 { accepted: true, damageAssessmentId }` | signature only, no session |
 | `POST /api/jobs/storage-clock-alerts` | Cron. Fires each due storage-clock alert from that clock's rule-sourced `alert_schedule`. | — | `200 { evaluated, fired }` | `CRON_SECRET` bearer |
 | `POST /api/jobs/recall-sync` | Cron (B2). Refreshes recall sources, re-matches open records. | — | `200 { checked, matched }` | `CRON_SECRET` bearer |
 | `POST /api/jobs/hazard-ranking` | Cron (B2), route only. Runs a hazard ranking for every organization: its held batteries, containers and lots (Rules 10.19–10.26). | — | `200 { ranked }` | `CRON_SECRET` bearer |
@@ -584,6 +585,7 @@ Named, grouped by feature. Each has a Zod schema and a role set; the role set ma
 | `recordDamageAssessment` | condition | Appends `damage_assessment`; may set `ddr_flags` and `is_air_transport_prohibited` (`BUSINESS_RULES.md` §6). | P1, P2, P4, P6 |
 | `issueSwapRecord` | mobility | Issues a swap record for one logged pack, with its work-vehicle answer (`BUSINESS_RULES.md` Rules 11.10, 11.11). | P1, P4, P6 |
 | `makeAirTravelPacket` | mobility | Makes an air travel packet from a published catalog entry and the person's answers (`BUSINESS_RULES.md` Rules 11.13–11.19). | P1, P4, P6 |
+| `fetchTesterReading` | health tester | Asks the connected tester for one battery's reading and records it as measured condition (`BUSINESS_RULES.md` Rules 11.21–11.26; §12.4). | P1, P4, P6 |
 | `updateOrganizationProfile` | settings | Org profile, jurisdiction profile, emergency-response defaults. | P2, P6 |
 | `inviteMember`, `changeMemberRole`, `revokeMembership` | settings | Membership lifecycle. Cannot grant a role above the caller's own. | P2, P6 |
 | `proposeCatalogEntry` | catalog | Tenant-scoped proposal (`catalog_entry.organization_id` set). | P1, P2, P4, P6 |
@@ -752,7 +754,7 @@ The UI hiding a button is a fifth layer and is not counted among the four.
 | `shipping_paper` | `organization_id` | `R` | `W_SHIP` ∨ `PA` | **none** | **none** |
 | `container_label` | `organization_id` | `R` | `W_STORAGE` ∨ `PA` | **none** | **none** |
 | `document_render` | `organization_id` | `R` | `W_SHIP` ∨ `W_STORAGE` ∨ `W_PRODUCER` ∨ `PA` | **none** | **none** |
-| `damage_assessment` | `organization_id` | `R` | `W_INTAKE` ∨ `W_STORAGE` ∨ `PA` | **none** | **none** |
+| `damage_assessment` | `organization_id` | `R` | `W_INTAKE` ∨ `W_STORAGE` ∨ `PA`; a tester reading only by the definer function §12.4 names | **none** | **none** |
 | `grade` (B2) | `organization_id` | `R` | `W_INTAKE` ∨ `PA` | **none** | **none** |
 | `hazard_ranking` (B2) | `organization_id` | `R` | system (ranking run) ∨ `PA` | none — a definer trigger clears `is_current` on the superseded row | **none** |
 | `recall_match` (B2) | `organization_id` | `R` | system ∨ `W_STORAGE` (record by hand, Rule 6.23) ∨ `PA` | `W_STORAGE` (confirm) · P1, P4 (dismiss/withdraw) ∨ `PA` | none |
@@ -1042,7 +1044,7 @@ export interface HealthTesterReading {
   readonly deviceIdentifier: string        // what the tester was clipped to
   readonly readAt: string                  // ISO 8601
   readonly measurements: Readonly<Record<string, number | string | null>>
-  readonly vendorRaw: unknown              // stored verbatim
+  readonly vendorRaw: JsonValue            // as received; stored, never shown
 }
 
 export interface HealthTesterAdapter {
@@ -1052,12 +1054,34 @@ export interface HealthTesterAdapter {
 }
 ```
 
-- **Push:** `POST /api/webhooks/health-tester`, authenticated by HMAC-SHA256 over the raw body using `HEALTH_TESTER_WEBHOOK_SECRET`, with `X-Idempotency-Key` so a retried delivery cannot produce a duplicate assessment. Signature verification happens before parsing, on the raw bytes.
-- **Pull:** for testers that expose an API instead of webhooks. Same adapter, same landing place.
+- **Push:** `POST /api/webhooks/health-tester`, authenticated by HMAC-SHA256 over the raw body using `HEALTH_TESTER_WEBHOOK_SECRET`, sent as `X-BMMP-Signature: sha256=<64 lower-case hex digits>`. Signature verification happens before parsing, on the raw bytes. A body over 64 KB is refused unread.
+- **Pull:** for testers that expose an API instead of webhooks. Same adapter, same checks, same landing place. A person starts it with **Get reading** on `/batteries/[id]` (Rule 11.26). It asks for the battery's serial number, then its record number.
 
 Readings land on `damage_assessment` via `instrument_vendor`, `instrument_model`, `instrument_serial`, `instrument_read_at` and `instrument_reading jsonb`, with `assessment_method` marking the row as instrument-sourced. No new entity is created for this in B1a — see **RN-2**.
 
-**Language, binding:** the output is `assessed_condition`. Not measured condition. BMMP records what a third-party instrument reported, with the instrument's identity attached, and it never presents that as BMMP's own measurement (`_ANCHORS.md` §7.5, Roadmap Principle 7).
+A reading's row has status and condition `not_assessed`, no finding, no assessor and no confirmer (Rule 11.21). `instrument_reading` holds the identifier sent, the T-77 measurements and the payload as received. **No read of `damage_assessment` returns a reading's row**; readings have their own read, which never returns the payload.
+
+**Whose, and which battery** (Rules 11.23, 11.24). The maker and serial number find the tester's registration, which names one organization. The identifier is then matched inside that organization only. The write is one operation, by a definer function called from the server, and it writes its own `audit_event`: T-60 `integration` with no person for a push, the person for a pull.
+
+**The same reading twice.** Maker, serial number and read time are the key (`ERD.md` §8.1). The same content again returns the first row's id. Different content is refused and the first stays. A retried delivery therefore can't produce a duplicate, with or without `X-Idempotency-Key`.
+
+**What a push is answered:**
+
+| Case | Answer | Stored |
+|---|---|---|
+| Accepted | `202` with the row's id | the reading |
+| The same reading again | `202` with the first row's id | nothing new |
+| Same tester and read time, different content | `409` | the refusal, audited |
+| No battery matches, or more than one | `422`, saying which | the refusal, audited |
+| Tester not registered | `403` | server log only: no organization is known |
+| Missing or wrong signature | `401` | server log only |
+| Signed but unreadable, or read more than five minutes in the future | `400` | server log only |
+| Body over 64 KB | `413` | server log only |
+| No secret set, or no tester connected | `503` | nothing |
+
+**Choosing the tester.** `HEALTH_TESTER_PROVIDER` selects one adapter at module load. `fixture` is the only value until the vendor is chosen at Gate 3. No vendor name belongs outside `src/lib/health-tester/providers/`.
+
+**Language, binding:** the output is **measured condition**, reported by the tester named with it (Rules 2.27, 11.5, 11.21). It is never written as assessed condition, and BMMP never presents it as its own measurement (`_ANCHORS.md` §7.5, Roadmap Principle 7).
 
 ### 12.5 Package dependencies
 

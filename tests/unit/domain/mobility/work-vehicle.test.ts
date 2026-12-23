@@ -97,17 +97,63 @@ describe("Rule 11.11 — every work-vehicle answer", () => {
   });
 });
 
+describe("Rule 11.11 — a definite no beats Can't tell (D-86 #20)", () => {
+  it("names every reason: full hazardous and over the weight limit", () => {
+    const result = evaluateWorkVehicle({
+      ...SOUND_LITHIUM,
+      wasteClassification: "fully_regulated",
+      massKg: "30.001",
+      testSummaryRef: null,
+    });
+    expect(result.answer).toBe("does_not_fit");
+    expect(result.reasons).toHaveLength(2);
+    expect(result.reasons[1]?.text).toContain("30.001 kg");
+  });
+
+  it("full hazardous, whatever is missing: the weight, the test summary or the chemistry's rule", () => {
+    for (const gap of [
+      { massKg: null },
+      { testSummaryRef: null },
+      { chemistry: "nimh" },
+    ]) {
+      expect(
+        evaluateWorkVehicle({
+          ...SOUND_LITHIUM,
+          ...gap,
+          wasteClassification: "fully_regulated",
+        }).answer,
+      ).toBe("does_not_fit");
+    }
+  });
+});
+
 describe("Rule 11.11 — a damaged lithium pack never reads Fits", () => {
   for (const flags of [["damaged"], ["defective"], ["recalled"]]) {
     it(`reads Can't tell with ${flags.join(", ")}, and prints the damaged-battery packaging`, () => {
-      for (const wasteClassification of ["light_category", "fully_regulated"]) {
+      for (const gap of [{}, { massKg: null }, { testSummaryRef: null }]) {
         const result = evaluateWorkVehicle({
           ...SOUND_LITHIUM,
+          ...gap,
           ddrFlags: flags,
-          wasteClassification,
         });
         expect(result.answer).toBe("undetermined");
-        expect(result.answer).not.toBe("fits_with_conditions");
+        expect(result.conditions).toEqual([]);
+        expect(result.damagedPackaging?.kind).toBe("on_file");
+      }
+    });
+
+    it(`reads Doesn't fit with ${flags.join(", ")} and full hazardous or too heavy, and still prints the packaging`, () => {
+      for (const excluded of [
+        { wasteClassification: "fully_regulated" },
+        { massKg: "30.001" },
+      ]) {
+        const result = evaluateWorkVehicle({
+          ...SOUND_LITHIUM,
+          ...excluded,
+          ddrFlags: flags,
+        });
+        expect(result.answer).toBe("does_not_fit");
+        expect(result.reasons).toHaveLength(1);
         expect(result.conditions).toEqual([]);
         expect(result.damagedPackaging?.kind).toBe("on_file");
       }
@@ -134,5 +180,15 @@ describe("Rule 11.11 — a damaged lithium pack never reads Fits", () => {
       "49 CFR 173.159(k)(1)",
     );
     expect(result.damagedPackaging).toBeNull();
+  });
+
+  it("which carry no weight limit (D-86 #5)", () => {
+    expect(
+      evaluateWorkVehicle({
+        ...SOUND_LEAD,
+        ddrFlags: ["damaged"],
+        massKg: "30.001",
+      }).answer,
+    ).toBe("fits_with_conditions");
   });
 });

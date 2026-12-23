@@ -37,6 +37,10 @@ export interface DamageAssessmentQuery extends BaseQuery {
  * reversal is part of the record, not a replacement of it.
  *
  * A model proposes; **a human sets** (Rules 6.2, 6.6).
+ *
+ * **A person's assessments only.** A health tester's reading is stored on the
+ * same table, and no method here returns, writes or supersedes one (Rule
+ * 11.21). `testerReadings` is its door.
  */
 export interface DamageAssessmentRepository extends AppendOnlyRepository<
   DamageAssessment,

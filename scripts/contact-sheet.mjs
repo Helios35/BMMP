@@ -937,6 +937,26 @@ const SCREENS = [
     note: "Rule 9.13's opening; every T-74 section in order, training, the plan and the inspection log Not held here. The seeded pack has no stored file, and says so.",
   },
 
+  // --- health tester (b3-16) ----------------------------------------------
+  {
+    id: "health-tester-measured-condition",
+    group: "Health tester",
+    route: "/batteries/[id]",
+    title: "Battery record — Measured condition, as the technician",
+    path: `/batteries/${BR_0002}`,
+    as: "p4",
+    note: "What a health tester reported, in its own section, never beside Assessed condition: the measurements, the tester and the time, with no colour and no verdict. Get reading is P1's, P4's and P6's (Rules 11.21, 11.22, 11.26).",
+  },
+  {
+    id: "health-tester-history",
+    group: "Health tester",
+    route: "/batteries/[id]",
+    title: "Battery record — History, with a tester's reading",
+    path: `/batteries/${BR_0002}?tab=history`,
+    as: "p2",
+    note: "Tester reading recorded, under the tester's name. Never Condition assessed (Rule 11.21).",
+  },
+
   // --- mobility (b3-15) ----------------------------------------------------
   {
     id: "mobility-swap-record-button",

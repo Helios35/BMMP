@@ -131,9 +131,12 @@ describe("the swap record (Rules 11.10, 11.11, 11.20)", () => {
       "You check",
       "49 CFR 173.6(b)(6)",
       "Handed over by",
+      "Waste stream by chemistry and condition, version 2026",
     ]) {
       expect(text).toContain(printed);
     }
+    // D-86 #19 — the rule's plain name, never its key.
+    expect(text).not.toContain("classification.waste_stream");
     expect(text).not.toMatch(/approved|cleared|safe to fly|probab|percent/i);
   });
 
@@ -204,9 +207,14 @@ describe("the air travel packet (Rules 11.13–11.20)", () => {
       "25.2 V × 11.6 Ah = 292.32 Wh",
       "Your airline may have stricter rules. Call before you fly.",
       "United States federal rules only",
+      "Removed batteries are limited to 300 Wh in total.",
+      "How to put it in freewheel",
     ]) {
       expect(text).toContain(printed);
     }
+    // D-86 #18 — a fact nobody gave is a line to write on, not a sentence.
+    expect(text).not.toContain("Not given");
+    expect(issued.documentRender.pageCount).toBe(2);
     expect(text).not.toMatch(/approved|cleared|safe to fly|probab|percent/i);
     // Rule 11.13 — a packet creates no battery record, classification or clock.
     const before = mockStore().batteryRecords.all().length;
@@ -236,6 +244,47 @@ describe("the air travel packet (Rules 11.13–11.20)", () => {
     );
     expect(text).toContain("Remove and pack");
     expect(text).toContain("NONSPILLABLE BATTERY");
+    // D-86 #17 — the airline's lithium notes stay off a lead-acid packet; the
+    // words to call the airline stay on it.
+    expect(text).toContain("Your airline may have stricter rules.");
+    expect(text).not.toContain("own guidance, not law");
+    expect(text).not.toContain("300 Wh");
+    expect(text).not.toContain("IATA");
+    expect(issued.documentRender.pageCount).toBe(2);
+  });
+
+  it("stops an entry with nothing to search for recalls: Can't tell, and audited (D-86 #21)", async () => {
+    const entries = mockStore().catalogEntries;
+    entries.replaceAll(
+      entries
+        .all()
+        .map((row) =>
+          row.id === ID.CATALOG.lm26v50Lfp
+            ? { ...row, modelName: null, partNumber: null }
+            : row,
+        ),
+    );
+    const preview = await previewPacketFor(
+      OMAR,
+      ID.CATALOG.lm26v50Lfp,
+      PROTECTED,
+      NOW,
+      NO_ATTRIBUTION,
+    );
+    expect(preview.stops.map((stop) => stop.code)).toEqual([
+      "recall_not_searchable",
+    ]);
+    expect(preview.outcomeLabel).toBe("Can't tell");
+    expect(auditRows("denial.recorded", ID.CATALOG.lm26v50Lfp)).toHaveLength(1);
+    await expect(
+      issuePacketFor(
+        OMAR,
+        ID.CATALOG.lm26v50Lfp,
+        PROTECTED,
+        NOW,
+        NO_ATTRIBUTION,
+      ),
+    ).rejects.toBeInstanceOf(ValidationError);
   });
 
   it("is listed and opened by organization: Cascade and Rainier never see each other's", async () => {
@@ -319,6 +368,8 @@ describe("the air travel packet (Rules 11.13–11.20)", () => {
       NO_ATTRIBUTION,
     );
     expect(preview.stops.map((stop) => stop.code)).toEqual(["no_test_summary"]);
+    expect(preview.outcomeLabel).toBe("Can't tell");
+    expect(preview.mayIssue).toBe(false);
   });
 
   it("finds RM-12V35's possible recall, and stops on 'Not sure'", async () => {

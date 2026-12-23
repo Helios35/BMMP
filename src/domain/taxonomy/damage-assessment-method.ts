@@ -6,20 +6,21 @@
  *
  * Records how a damage assessment was produced, so a model-proposed indicator and an instrument reading are never mistaken for the human judgment that decided.
  *
- * **No method produces an assessment without human confirmation, at any
- * confidence** (Rule 6.6). **A model proposes indicators; a model never sets
+ * **Neither `visual_inspection` nor `model_assisted_visual` produces an
+ * assessment without human confirmation, at any confidence** (Rule 6.6). **A
+ * model proposes indicators; a model never sets
  * them** (Rule 6.2). `model_assisted_visual` describes how the proposal arrived,
  * not who decided.
  *
- * **An instrument reading is measured data.** It is stored, labelled and
+ * **An instrument reading is measured data, and never an assessment** (Rule
+ * 11.21; `src/domain/health-tester`). It is stored, labelled and
  * exported **separately** from assessed condition, and never merges into it or
  * silently replaces it (Rules 2.27, 11.5; Roadmap Principle 7). The vendor is
  * open until Gate 3.
  *
  * **`model_assisted_visual` is written when at least one model proposal was
  * shown to the person who confirmed** (Rule 6.25, from `b2-10`); otherwise
- * `visual_inspection`. `instrument_reading` stays unbuilt until unit 16. A
- * stored value outside this set reads as stored and is **never** taken for
+ * `visual_inspection`. A stored value outside this set reads as stored and is **never** taken for
  * model-assisted (STATE §7 #1 — the fixtures carry `human_visual_inspection`).
  *
  * Definitions for every value are in `docs/TAXONOMY.md` T-59, which is the

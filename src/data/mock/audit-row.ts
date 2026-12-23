@@ -120,22 +120,18 @@ export async function writeSystemAudit(
   );
 }
 
-/**
- * A scheduled job's row — T-60 `scheduled_job`, **no actor user**, the job
- * named in `actorLabel` (Rule 12.5: automated steps are recorded as the step
- * that ran, never attributed to a person). Same `security definer` door,
- * same tenant scope from `ctx`.
- */
-export async function writeJobAudit(
+/** A row no person's request made: no user, and no request attribution. */
+async function writeUnattendedAudit(
   ctx: RequestContext,
   at: IsoTimestamp,
-  jobLabel: string,
+  actorType: "scheduled_job" | "integration",
+  actorLabel: string,
   body: TriggerAuditBody,
 ): Promise<void> {
   const row: CreateAuditEvent = {
     actorUserId: null,
-    actorType: "scheduled_job",
-    actorLabel: jobLabel,
+    actorType,
+    actorLabel,
     eventType: body.eventType,
     entityTable: body.entityTable,
     entityId: body.entityId,
@@ -156,4 +152,34 @@ export async function writeJobAudit(
     ctx,
     buildAuditEvent(ctx, row, nextId()),
   );
+}
+
+/**
+ * A scheduled job's row — T-60 `scheduled_job`, **no actor user**, the job
+ * named in `actorLabel` (Rule 12.5: automated steps are recorded as the step
+ * that ran, never attributed to a person). Same `security definer` door,
+ * same tenant scope from `ctx`.
+ */
+export async function writeJobAudit(
+  ctx: RequestContext,
+  at: IsoTimestamp,
+  jobLabel: string,
+  body: TriggerAuditBody,
+): Promise<void> {
+  await writeUnattendedAudit(ctx, at, "scheduled_job", jobLabel, body);
+}
+
+/**
+ * A connected service's row — T-60 `integration`, **no actor user**, the
+ * service named in `actorLabel` (Rules 11.21, 12.5). A health tester that
+ * sent a reading is the only one. Same `security definer` door, same tenant
+ * scope from `ctx`.
+ */
+export async function writeIntegrationAudit(
+  ctx: RequestContext,
+  at: IsoTimestamp,
+  integrationLabel: string,
+  body: TriggerAuditBody,
+): Promise<void> {
+  await writeUnattendedAudit(ctx, at, "integration", integrationLabel, body);
 }

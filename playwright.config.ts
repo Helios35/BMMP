@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 import { E2E_CRON_SECRET } from "./tests/e2e/support/cron";
+import { E2E_HEALTH_TESTER_SECRET } from "./tests/e2e/support/health-tester";
 
 /**
  * The e2e suite is stack-critical here. It runs against DATA_ADAPTER=mock from
@@ -108,6 +109,7 @@ export default defineConfig({
       // pointing the suite at a vendor.
       VISION_PROVIDER: "fixture",
       RECALL_PROVIDER: "fixture",
+      HEALTH_TESTER_PROVIDER: "fixture",
       MOCK_LATENCY_MS: "",
       MOCK_SEEDED_FAILURES: "",
       NEXT_PUBLIC_APP_URL: baseURL,
@@ -116,6 +118,9 @@ export default defineConfig({
       // is refused and a second run fires nothing. Unset is `503`, proven in
       // `tests/integration/storage-clock-alerts.test.ts`.
       CRON_SECRET: E2E_CRON_SECRET,
+      // The key the health tester signs with. A test value for the server this
+      // suite starts, as the job secret above is.
+      HEALTH_TESTER_WEBHOOK_SECRET: E2E_HEALTH_TESTER_SECRET,
       PORT: String(PORT),
     },
   },

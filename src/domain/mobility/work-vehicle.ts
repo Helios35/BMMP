@@ -28,15 +28,17 @@ import {
  *   citation and marked "You check", because the platform can't see the
  *   vehicle.
  * - **Doesn't fit** — the pack is classified full hazardous, or weighs more
- *   than the rule allows; the reason is named.
+ *   than the rule allows; each reason is named. **This is read first: a
+ *   definite no beats "Can't tell"** (D-86 #20).
  * - **Can't tell** — a needed fact is missing, or the rule doesn't address the
  *   case; what is missing is named. **It never reads as "Fits".**
  *
  * **A damaged, defective or recalled pack of a family whose rule doesn't
- * address one is always "Can't tell"** — today every lithium family — and
- * the record prints the packaging the damaged-battery rule requires (Rule
- * 6.15). That is the payload's `whenDamaged: null`, never a branch on a
- * chemistry here. Pure.
+ * address one never reads "Fits"** — today every lithium family. It reads
+ * "Can't tell", or "Doesn't fit" where the rule excludes it anyway, and the
+ * record prints the packaging the damaged-battery rule requires (Rule 6.15).
+ * That is the payload's `whenDamaged: null`, never a branch on a chemistry
+ * here. Pure.
  */
 
 export interface WorkVehicleInput {
@@ -125,6 +127,51 @@ export function evaluateWorkVehicle(
   }
 
   const family = familyFor(rule.families, input.chemistry);
+  const onDamagedPath = input.ddrFlags.length > 0;
+  const damagedPackaging =
+    onDamagedPath && family !== null && family.whenDamaged === null
+      ? damagedPackagingFor(input.ddrPackaging, input.chemistry)
+      : null;
+
+  // What the rule excludes outright comes first, whatever else is missing.
+  const exclusions: RuleCondition[] = [];
+  if (
+    rule.excludesFullHazardous &&
+    input.wasteClassification === "fully_regulated"
+  ) {
+    exclusions.push(
+      reason(
+        "The pack is classified fully regulated hazardous, a waste that needs a manifest. The exception never covers one.",
+        rule.excludesFullHazardousCitation ?? rule.citation,
+      ),
+    );
+  }
+  // A family's own damaged conditions replace its weight limit (D-86 #5).
+  const usesDamagedConditions =
+    onDamagedPath && family !== null && family.whenDamaged !== null;
+  if (
+    family !== null &&
+    !usesDamagedConditions &&
+    input.massKg !== null &&
+    !withinLimit(input.massKg, family.maxMassKg)
+  ) {
+    exclusions.push(
+      reason(
+        `At ${printedDecimal(input.massKg)} kg the pack weighs more than the ${printedDecimal(family.maxMassKg)} kg the exception allows.`,
+        family.maxMassCitation,
+      ),
+    );
+  }
+  if (exclusions.length > 0) {
+    return {
+      answer: "does_not_fit",
+      reasons: exclusions,
+      conditions: [],
+      family,
+      damagedPackaging,
+    };
+  }
+
   if (family === null) {
     return {
       ...none,
@@ -138,7 +185,6 @@ export function evaluateWorkVehicle(
     };
   }
 
-  const onDamagedPath = input.ddrFlags.length > 0;
   if (onDamagedPath && family.whenDamaged === null) {
     return {
       answer: "undetermined",
@@ -150,28 +196,7 @@ export function evaluateWorkVehicle(
       ],
       conditions: [],
       family,
-      damagedPackaging: damagedPackagingFor(
-        input.ddrPackaging,
-        input.chemistry,
-      ),
-    };
-  }
-
-  if (
-    rule.excludesFullHazardous &&
-    input.wasteClassification === "fully_regulated"
-  ) {
-    return {
-      answer: "does_not_fit",
-      reasons: [
-        reason(
-          "The pack is classified fully regulated hazardous, a waste that needs a manifest. The exception never covers one.",
-          rule.excludesFullHazardousCitation ?? rule.citation,
-        ),
-      ],
-      conditions: [],
-      family,
-      damagedPackaging: null,
+      damagedPackaging,
     };
   }
 
@@ -198,19 +223,6 @@ export function evaluateWorkVehicle(
     missing.push(
       reason("The pack's weight is not on file.", family.maxMassCitation),
     );
-  } else if (!withinLimit(input.massKg, family.maxMassKg)) {
-    return {
-      answer: "does_not_fit",
-      reasons: [
-        reason(
-          `At ${printedDecimal(input.massKg)} kg the pack weighs more than the ${printedDecimal(family.maxMassKg)} kg the exception allows.`,
-          family.maxMassCitation,
-        ),
-      ],
-      conditions: [],
-      family,
-      damagedPackaging: null,
-    };
   }
   if (missing.length > 0) {
     return {

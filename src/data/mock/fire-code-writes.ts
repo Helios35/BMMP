@@ -18,6 +18,7 @@ import type {
 import type { ScheduledJobContext } from "@/data/contracts/jobs";
 import type { Page } from "@/data/contracts/repository";
 import type { StorageWriteAttribution } from "@/data/contracts/storage";
+import { withoutTesterReadings } from "@/domain/health-tester/reading";
 import {
   mayTakeFireCodeAction,
   rolesForFireCodeAction,
@@ -491,7 +492,8 @@ async function readPackSource(
     alerts: mine(s.alerts.all()).filter(
       (row) => row.alertType === "storage_volume",
     ),
-    damageAssessments: mine(s.damageAssessments.all()),
+    // Rule 11.22 — no pack reads a tester's reading.
+    damageAssessments: withoutTesterReadings(mine(s.damageAssessments.all())),
     recallMatches: mine(s.recallMatches.all()),
     rankings: mine(s.hazardRankings.all()).filter(
       (row) => row.isCurrent && row.scopeType === "container",

@@ -90,7 +90,7 @@ Every rule is numbered `<section>.<n>`. Other docs cite rules by number. **These
 | **8** | Producer obligations and state registration | B1b — specified (D-78, D-81) |
 | **9** | Insurance evidence and fire-code volume | B1b — specified (D-82); emergency plan and inspection log reserved |
 | **10** | Grading, damage triage and hazard ranking | B2 — recall matching and hazard ranking specified (D-73, D-77); grading reserved |
-| **11** | Mobility and small-battery coverage | B3 — specified (D-85); tester interface in unit 16 |
+| **11** | Mobility and small-battery coverage | B3 — specified (D-85), tester interface included |
 | **12** | Audit, retention and export | B1a |
 
 ---

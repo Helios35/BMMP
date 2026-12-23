@@ -39,7 +39,7 @@ import {
   AIRLINE_NOTES_HEADING,
   ENERGY_BASIS_WORDS,
   NO_ENERGY_LIMIT,
-  NOT_GIVEN,
+  NOT_ANSWERED,
   PACKET_SCOPE,
   TEST_SUMMARY_NOT_ON_FILE,
 } from "./words";
@@ -58,8 +58,8 @@ import {
  * It never keeps the traveller's name, contact details, flight or health:
  * no input asks for one, and the lines for them are blank (Rule 11.19). It
  * covers United States federal rules and says so. Airline notes are printed
- * under their heading with their source and start date and **never change the
- * outcome**. Every date it prints is in the snapshot (§8.1).
+ * under their heading with their source and start date, only for the kind of
+ * battery they are for, and **never change the outcome**. Every date it prints is in the snapshot (§8.1).
  */
 
 /** Optional device facts — printed as a blank line when empty (Rule 11.14). */
@@ -125,7 +125,11 @@ export type AirTravelPacketContent = {
     readonly question: string;
     readonly answer: string;
   }[];
-  readonly device: readonly { readonly fact: string; readonly value: string }[];
+  /** `null` — not given: the packet prints a line to fill in by hand. */
+  readonly device: readonly {
+    readonly fact: string;
+    readonly value: string | null;
+  }[];
   /** 4. The energy calculation (Rule 11.15). */
   readonly energy: {
     readonly calculation: string;
@@ -143,13 +147,15 @@ export type AirTravelPacketContent = {
   readonly deviceCard: {
     readonly batteryType: string;
     readonly energy: string;
-    readonly disconnectPower: string;
-    readonly freewheel: string;
+    /** `null` — not given: a line to fill in by hand, as in `device`. */
+    readonly disconnectPower: string | null;
+    readonly freewheel: string | null;
   };
   /** 8. Airline notes, under their heading — never the outcome. */
   readonly airlineNotes: {
     readonly heading: string;
-    readonly caption: string;
+    /** `null` where no note is for this kind of battery; the heading still prints. */
+    readonly caption: string | null;
     readonly notes: readonly {
       readonly text: string;
       readonly source: string;
@@ -193,7 +199,8 @@ const OUTCOME_SENTENCES: Readonly<Record<AirTravelOutcome, string>> = {
   remove_pack:
     "The battery comes out and goes as checked baggage in rigid, marked packaging.",
   not_allowed: "The battery is outside what the rule permits.",
-  undetermined: "A needed fact is missing.",
+  undetermined:
+    "A needed fact is missing, or the rule doesn't cover the battery.",
 };
 
 const YES_NO_WORDS: Readonly<Record<YesNo, string>> = { yes: "Yes", no: "No" };
@@ -233,9 +240,10 @@ export const DEVICE_FACT_NAMES: Readonly<
   freewheel: "How to put it in freewheel",
 };
 
-function given(value: string | null): string {
+/** An optional device fact as given, or `null` — a blank line (Rule 11.14). */
+function given(value: string | null): string | null {
   const text = value?.trim() ?? "";
-  return text === "" ? NOT_GIVEN : text;
+  return text === "" ? null : text;
 }
 
 function measured(value: string | null, unit: string): string {
@@ -274,23 +282,23 @@ function answerLines(
       question: PACKET_QUESTIONS.recalled,
       answer:
         answers.recalledOrReturning === null
-          ? NOT_GIVEN
+          ? NOT_ANSWERED
           : YES_NO_WORDS[answers.recalledOrReturning],
     },
     {
       question: PACKET_QUESTIONS.protects,
       answer:
         answers.deviceProtectsBattery === null
-          ? NOT_GIVEN
+          ? NOT_ANSWERED
           : PROTECTS_WORDS[answers.deviceProtectsBattery],
     },
     {
       question: PACKET_QUESTIONS.installed,
-      answer: String(answers.installedCount ?? NOT_GIVEN),
+      answer: String(answers.installedCount ?? NOT_ANSWERED),
     },
     {
       question: PACKET_QUESTIONS.spares,
-      answer: String(answers.spareCount ?? NOT_GIVEN),
+      answer: String(answers.spareCount ?? NOT_ANSWERED),
     },
   ];
   if (evaluation.asked.includes("non_spillable")) {
@@ -298,7 +306,7 @@ function answerLines(
       question: PACKET_QUESTIONS.nonSpillable,
       answer:
         answers.markedNonSpillable === null
-          ? NOT_GIVEN
+          ? NOT_ANSWERED
           : YES_NO_WORDS[answers.markedNonSpillable],
     });
   }
@@ -310,7 +318,7 @@ function answerLines(
       question: `${PACKET_QUESTIONS.possibleRecall} (${numbers})`,
       answer:
         answers.possibleRecall === null
-          ? NOT_GIVEN
+          ? NOT_ANSWERED
           : POSSIBLE_RECALL_WORDS[answers.possibleRecall],
     });
   }
@@ -419,6 +427,10 @@ export function buildAirTravelPacketContent(
       : `${printedDecimal(energy.usedWh)} Wh`;
   const removed = evaluation.outcome !== "travels_installed";
   const { traveller, airline } = pathLines(payload, evaluation);
+  // Rule 11.19 — a note about lithium says nothing to a lead-acid traveller.
+  const notes = payload.airlineNotes.filter((note) =>
+    note.families.includes(family.key),
+  );
 
   const content: AirTravelPacketContent = {
     documentType: "air_travel_packet",
@@ -483,8 +495,8 @@ export function buildAirTravelPacketContent(
     },
     airlineNotes: {
       heading: AIRLINE_NOTES_HEADING,
-      caption: AIRLINE_NOTE_CAPTION,
-      notes: payload.airlineNotes.map((note) => ({
+      caption: notes.length === 0 ? null : AIRLINE_NOTE_CAPTION,
+      notes: notes.map((note) => ({
         text: note.text,
         source: note.source,
         from: basisCivilDate(note.from),
@@ -609,16 +621,21 @@ export function airTravelPacketText(
     packet.testOrMark.heading,
     packet.testOrMark.text,
     packet.testOrMark.citation,
-    ...Object.values(packet.deviceCard),
+    ...Object.values(packet.deviceCard).filter((value) => value !== null),
     packet.airlineNotes.heading,
-    packet.airlineNotes.caption,
     packet.rule.citation,
   ];
+  if (packet.airlineNotes.caption !== null) {
+    texts.push(packet.airlineNotes.caption);
+  }
   for (const line of [...packet.traveller, ...packet.airline]) {
     texts.push(line.text, line.citation);
   }
   for (const line of packet.answers) texts.push(line.question, line.answer);
-  for (const line of packet.device) texts.push(line.fact, line.value);
+  for (const line of packet.device) {
+    texts.push(line.fact);
+    if (line.value !== null) texts.push(line.value);
+  }
   for (const note of packet.airlineNotes.notes) {
     texts.push(note.text, note.source, note.from);
   }

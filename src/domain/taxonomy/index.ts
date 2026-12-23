@@ -166,3 +166,5 @@ export * from "./evidence-pack-section";
 export * from "./air-travel-outcome";
 // T-76 · Work-vehicle answer
 export * from "./work-vehicle-answer";
+// T-77 · Health measurement
+export * from "./health-measurement";

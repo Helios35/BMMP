@@ -47,6 +47,7 @@ import * as B1B_12 from "./b1b-12";
 import * as B1B_13 from "./b1b-13";
 import * as B1B_14 from "./b1b-14";
 import * as B3_15 from "./b3-15";
+import * as B3_16 from "./b3-16";
 import * as B2_09 from "./b2-09";
 import * as B2_10 from "./b2-10";
 import * as B2_11 from "./b2-11";
@@ -3223,6 +3224,8 @@ export const damageAssessments: readonly DamageAssessment[] = [
   ...B2_10.damageAssessments,
   // Added by b2-11 — never an edit to a row above (STATE §7.1).
   ...B2_11.damageAssessments,
+  // Added by b3-16 — a tester's reading, not an assessment (Rule 11.21).
+  ...B3_16.damageAssessments,
 ];
 
 // ---------------------------------------------------------------------------
@@ -3395,4 +3398,7 @@ export const siteFireProfiles: readonly SiteFireProfile[] = [
 export const SEEDED_EVIDENCE_PACK = B1B_14.SEEDED_EVIDENCE_PACK;
 export const SEEDED_SWAP_RECORD = B3_15.SEEDED_SWAP_RECORD;
 export const SEEDED_AIR_TRAVEL_PACKET = B3_15.SEEDED_AIR_TRAVEL_PACKET;
+/** b3-16 — registered health testers (Rule 11.23), and the seeded reading's audit row. */
+export const healthTesters = B3_16.healthTesters;
+export const SEEDED_READING_AUDIT = B3_16.SEEDED_READING_AUDIT;
 export const CASCADE_TUMWATER_SITE_KEY = B1B_14.CASCADE_TUMWATER_SITE_KEY;

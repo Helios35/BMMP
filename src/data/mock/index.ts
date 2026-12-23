@@ -214,6 +214,8 @@ import {
 import { mockFilingPackets, mockProducerSales } from "./filing-writes";
 import { mockAirTravelPackets, mockSwapRecords } from "./mobility-writes";
 import { prohibitsAir, withDamageFlags } from "@/domain/recalls/recalled-flag";
+import { isTesterReading } from "@/domain/health-tester";
+import { mockTesterReadings } from "./health-tester-writes";
 import { alertReachesRole } from "@/domain/access/alert-audience";
 
 /**
@@ -2609,6 +2611,9 @@ const damageAssessmentsBase = tenantAppendOnlyRepository<
       search?: string;
     },
   ) =>
+    // Rule 11.21 — in the predicate, not after the read: a run of readings
+    // must never use up the page and hide the person's assessment.
+    !isTesterReading(row) &&
     eq(query.batteryRecordId, row.batteryRecordId) &&
     eq(query.status, row.status) &&
     eq(query.isAirTransportProhibited, row.isAirTransportProhibited) &&
@@ -2617,16 +2622,42 @@ const damageAssessmentsBase = tenantAppendOnlyRepository<
     (query.isCurrent === undefined ||
       query.isCurrent === (row.status !== "superseded")) &&
     matchesSearch(query.search, row.assessedCondition),
-  build: (ctx, input, id) => ({
-    ...input,
-    id,
-    organizationId: ctx.organizationId,
-    createdAt: now(),
-  }),
+  build: (ctx, input, id) => {
+    if (isTesterReading(input)) {
+      throw new DataIntegrityError({
+        userMessage: "That assessment could not be recorded.",
+        correlationId: ctx.correlationId,
+        context: { reason: "a tester reading is not an assessment" },
+      });
+    }
+    return {
+      ...input,
+      id,
+      organizationId: ctx.organizationId,
+      createdAt: now(),
+    };
+  },
 });
+
+async function assessmentOrThrow(
+  ctx: RequestContext,
+  id: Uuid,
+): Promise<DamageAssessment> {
+  const row = await store().damageAssessments.getOrThrow(ctx, id);
+  if (!isTesterReading(row)) return row;
+  throw new NotFoundError({
+    userMessage: "No damageAssessments was found.",
+    correlationId: ctx.correlationId,
+    context: { entity: "damageAssessments", id },
+  });
+}
 
 const damageAssessments: DamageAssessmentRepository = {
   ...damageAssessmentsBase,
+  async get(ctx, id) {
+    const row = await damageAssessmentsBase.get(ctx, id);
+    return row === null || isTesterReading(row) ? null : row;
+  },
   /**
    * The trigger's one update (Rule 6.12, T-46): the superseded assessment's
    * status moves and every other column stays — author, timestamp, findings
@@ -2634,10 +2665,9 @@ const damageAssessments: DamageAssessmentRepository = {
    * the definer door, because no tenant role holds UPDATE on this table.
    */
   async markSuperseded(ctx, id, supersededByDamageAssessmentId) {
-    await store().damageAssessments.getOrThrow(
-      ctx,
-      supersededByDamageAssessmentId,
-    );
+    // Rule 11.21 — a reading supersedes nothing and is never superseded.
+    await assessmentOrThrow(ctx, supersededByDamageAssessmentId);
+    await assessmentOrThrow(ctx, id);
     return store().damageAssessments.updateAsDefiner(ctx, id, {
       status: "superseded",
     });
@@ -2761,6 +2791,7 @@ export const mockAdapter: DataAdapter = {
   documentRenders,
 
   damageAssessments,
+  testerReadings: mockTesterReadings,
   recalls: mockRecalls,
   photoChecks: mockPhotoChecks,
   catalogReferencePhotos: mockCatalogReferencePhotos,

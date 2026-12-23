@@ -3,8 +3,9 @@ import type { ReactElement } from "react";
 import { StatusBadge } from "@/components/status/status-badge";
 import { Separator } from "@/components/ui/separator";
 import { data } from "@/data";
-import type { RequestContext } from "@/data/contracts";
+import type { RequestContext, TesterReading } from "@/data/contracts";
 import { canReadRoute } from "@/domain/access/route-capability";
+import { measurementRows } from "@/domain/health-tester";
 import { AUDIT_ACTOR_TYPE_LABELS } from "@/domain/taxonomy/audit-actor-type";
 import { AUDIT_EVENT_TYPE_LABELS } from "@/domain/taxonomy/audit-event-type";
 import { DAMAGE_FINDING_TYPE_LABELS } from "@/domain/taxonomy/damage-finding-type";
@@ -16,6 +17,7 @@ import {
 } from "@/domain/taxonomy/damage-assessment-method";
 import type { DamageProposalDecision } from "@/domain/photo-checks/damage-proposals";
 import { AiSuggestedTag } from "@/components/ai/ai-suggested-tag";
+import { testerName } from "@/features/health-tester/tester-name";
 import type { BatteryRecord } from "@/types/battery-record";
 import type { IsoTimestamp, TimeZone, Uuid } from "@/types/common";
 import type { DamageAssessment } from "@/types/condition";
@@ -71,9 +73,18 @@ export async function HistoryTab({
     limit: 50,
   });
 
-  const trail = canReadRoute(ctx.role, "/audit")
-    ? await readAuditTrail(ctx, record.id)
-    : await readRecordTrail(ctx, record.id, assessments.items);
+  // Rule 11.21 — a tester's reading is its own entry on both trails, never
+  // "Condition assessed" and never among the assessments below.
+  const readings = await data.testerReadings.list(ctx, {
+    batteryRecordId: record.id,
+    limit: 50,
+  });
+  const trail = withReadings(
+    canReadRoute(ctx.role, "/audit")
+      ? await readAuditTrail(ctx, record.id)
+      : await readRecordTrail(ctx, record.id, assessments.items),
+    readings.items,
+  );
 
   const names = await resolveUserNames(ctx, [
     ...trail.actorIds,
@@ -187,6 +198,32 @@ interface Trail {
   readonly description: string;
   readonly entries: readonly TrailEntry[];
   readonly actorIds: readonly (Uuid | null)[];
+}
+
+function withReadings(trail: Trail, readings: readonly TesterReading[]): Trail {
+  if (readings.length === 0) return trail;
+  const entries = readings.map((reading): TrailEntry => ({
+    id: reading.id,
+    title: AUDIT_EVENT_TYPE_LABELS["damage_assessment.reading_recorded"],
+    occurredAt: reading.readAt,
+    actorId: null,
+    actorFallback: testerName(reading),
+    actorType: "integration",
+    actorTypeLabel: null,
+    changedFields: [],
+    before: [],
+    after: measurementRows(reading.measurements).map((row) => ({
+      key: row.label,
+      text: row.text,
+    })),
+    reason: null,
+  }));
+  return {
+    ...trail,
+    entries: [...trail.entries, ...entries].sort((a, b) =>
+      b.occurredAt.localeCompare(a.occurredAt),
+    ),
+  };
 }
 
 async function readAuditTrail(

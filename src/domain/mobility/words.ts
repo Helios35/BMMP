@@ -20,7 +20,7 @@ export const PACKET_SCOPE =
 export const AIRLINE_NOTES_HEADING =
   "Your airline may have stricter rules. Call before you fly.";
 
-/** Each airline note's caption — never law, never the outcome (Rule 11.19). */
+/** Printed over airline notes, and only where there is one — never law, never the outcome (Rule 11.19). */
 export const AIRLINE_NOTE_CAPTION =
   "An airline's own guidance, not law. It does not change the outcome above.";
 
@@ -28,11 +28,8 @@ export const AIRLINE_NOTE_CAPTION =
 export const DAMAGED_CANNOT_FLY =
   "A damaged battery can't fly, even inside the device.";
 
-/** Rule 11.19 — a blank line, never a stored name. */
-export const BLANK_LINE = "____________________________";
-
-/** An optional device fact left blank — printed as a line to fill in by hand (Rule 11.14). */
-export const NOT_GIVEN = "Not given — fill in by hand";
+/** A question with no answer. An issued packet has none (Rule 11.14). */
+export const NOT_ANSWERED = "Not answered";
 
 export const TEST_SUMMARY_NOT_ON_FILE = "Not on file";
 
@@ -71,6 +68,11 @@ export const AIR_STOP_WORDS = {
     words:
       "The recall check couldn't reach its source, so whether this model is recalled is not known.",
     nextStep: "Try again.",
+  },
+  recall_not_searchable: {
+    words:
+      "This entry has no model or part number, so it can't be checked for recalls.",
+    nextStep: "An Admin adds the model or part number to the catalog entry.",
   },
   no_test_summary: {
     words: "No UN 38.3 test summary is on file for this model.",
@@ -139,6 +141,9 @@ export const NEEDS_SHIPMENT =
 export const NOT_IN_A_CONTAINER = "Not placed in a container";
 
 export const NO_SOURCE_REFERENCE = "No source reference recorded";
+
+/** A rule whose plain name can't be read — its internal key is never printed. */
+export const RULE_NAME_NOT_ON_FILE = "Rule name not on file";
 
 /** Rule 11.10 — the lines a person fills in by hand. */
 export const SWAP_HAND_LINES = [

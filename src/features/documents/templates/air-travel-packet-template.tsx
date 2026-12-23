@@ -21,14 +21,15 @@ import { CAPTIONS } from "./template-copy";
  * non-spillable mark; **the package mark at full size**, alone on its block
  * so it can be cut out; a device card; airline notes under their heading,
  * each with its source and start date, **never the outcome**; and the rule
- * version. Every limit, mark and citation is the rule data's (Rule 11.4). It
+ * version. **A device fact nobody gave prints as a line to write on** (Rule
+ * 11.14). Every limit, mark and citation is the rule data's (Rule 11.4). It
  * holds no traveller's name, contact, flight or health (Rule 11.19). Every
  * date comes from the snapshot (§8.1).
  */
 
 export const AIR_TRAVEL_PACKET_TEMPLATE = {
   templateKey: "air_travel_packet",
-  templateVersion: "1",
+  templateVersion: "2",
 } as const;
 
 const styles = StyleSheet.create({
@@ -51,6 +52,12 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 8, marginBottom: 2 },
   term: { width: 150, fontSize: 9, color: PDF_COLOR.muted },
   value: { flex: 1, fontSize: 9, lineHeight: 1.3 },
+  handRow: { marginTop: 8 },
+  handRule: {
+    flex: 1,
+    borderBottomWidth: 0.75,
+    borderBottomColor: PDF_COLOR.rule,
+  },
   line: { fontSize: 9, lineHeight: 1.3, marginBottom: 1 },
   citation: { fontSize: 8, color: PDF_COLOR.muted, marginBottom: 3 },
   mark: {
@@ -84,6 +91,23 @@ function Row({
     <View style={styles.row}>
       <Text style={styles.term}>{term}</Text>
       <Text style={styles.value}>{children}</Text>
+    </View>
+  );
+}
+
+/** A device fact, or a ruled line to fill in by hand where it wasn't given (Rule 11.14). */
+function DeviceFact({
+  term,
+  value,
+}: {
+  readonly term: string;
+  readonly value: string | null;
+}): ReactElement {
+  if (value !== null) return <Row term={term}>{value}</Row>;
+  return (
+    <View style={[styles.row, styles.handRow]}>
+      <Text style={styles.term}>{term}</Text>
+      <View style={styles.handRule} />
     </View>
   );
 }
@@ -171,9 +195,7 @@ export function AirTravelPacketTemplate({
           ))}
           <Caption>{CAPTIONS.packetDevice}</Caption>
           {payload.device.map((fact) => (
-            <Row key={fact.fact} term={fact.fact}>
-              {fact.value}
-            </Row>
+            <DeviceFact key={fact.fact} term={fact.fact} value={fact.value} />
           ))}
         </View>
 
@@ -217,12 +239,14 @@ export function AirTravelPacketTemplate({
             {payload.deviceCard.batteryType}
           </Row>
           <Row term={CAPTIONS.swapEnergy}>{payload.deviceCard.energy}</Row>
-          <Row term={CAPTIONS.packetDisconnect}>
-            {payload.deviceCard.disconnectPower}
-          </Row>
-          <Row term={CAPTIONS.packetFreewheel}>
-            {payload.deviceCard.freewheel}
-          </Row>
+          <DeviceFact
+            term={CAPTIONS.packetDisconnect}
+            value={payload.deviceCard.disconnectPower}
+          />
+          <DeviceFact
+            term={CAPTIONS.packetFreewheel}
+            value={payload.deviceCard.freewheel}
+          />
         </View>
 
         {/* 8. Airline notes — never law, never the outcome (Rule 11.19). */}
@@ -230,7 +254,11 @@ export function AirTravelPacketTemplate({
           <Text style={styles.notesHeading}>
             {payload.airlineNotes.heading}
           </Text>
-          <Text style={styles.noteCaption}>{payload.airlineNotes.caption}</Text>
+          {payload.airlineNotes.caption === null ? null : (
+            <Text style={styles.noteCaption}>
+              {payload.airlineNotes.caption}
+            </Text>
+          )}
           {payload.airlineNotes.notes.map((note) => (
             <Cited
               key={`${note.text}|${note.source}`}

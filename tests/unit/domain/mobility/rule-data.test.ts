@@ -6,6 +6,7 @@ import {
   AIR_TRAVEL_RULE_KEY,
   WORK_VEHICLE_RULE_KEY,
   airTravelPayloadOf,
+  parseAirTravelPayload,
   workVehiclePayloadOf,
 } from "@/domain/mobility";
 import { UN_TRANSPORT_IDENTIFIERS } from "@/domain/taxonomy/un-transport-identifier";
@@ -42,6 +43,24 @@ describe("Appendix D — every version parses", () => {
       const parsed = airTravelPayloadOf(version(id));
       expect(parsed.ok, parsed.ok ? "" : parsed.issues.join("; ")).toBe(true);
     }
+  });
+
+  it("refuses an airline note that names no kind of battery, or one the rule doesn't have (D-86 #17)", () => {
+    const { payload } = version(RULE_VERSION.airTravelMobility2024);
+    const note = {
+      text: "A test note.",
+      source: "A test source",
+      from: "2026-01-01",
+    };
+    const withNotes = (notes: readonly unknown[]) =>
+      parseAirTravelPayload({
+        ...(payload as Record<string, unknown>),
+        airlineNotes: notes,
+      }).ok;
+    expect(withNotes([{ ...note, families: ["lithium_ion"] }])).toBe(true);
+    expect(withNotes([note])).toBe(false);
+    expect(withNotes([{ ...note, families: [] }])).toBe(false);
+    expect(withNotes([{ ...note, families: ["not_a_family"] }])).toBe(false);
   });
 
   it("D.3 parses as transport.work_vehicle.v1", () => {

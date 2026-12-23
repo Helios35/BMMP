@@ -41,6 +41,7 @@ import {
   DO_NOT_RELY,
   NEEDS_SHIPMENT,
   NO_SOURCE_REFERENCE,
+  RULE_NAME_NOT_ON_FILE,
   NOT_A_SHIPPING_PAPER,
   NOT_IN_A_CONTAINER,
   SWAP_HAND_LINES,
@@ -109,6 +110,11 @@ export interface SwapRecordInputs {
   readonly testSummaryRef: string | null;
   /** The active decision, or `null` — none. */
   readonly decision: SwapRecordDecisionInput | null;
+  /**
+   * The plain names of the rules behind the decision, by `jurisdiction_rule`
+   * id. A stored trace holds only the rule's key, which is never printed.
+   */
+  readonly ruleNames: Readonly<Record<string, string>>;
   readonly container: {
     readonly containerCode: string;
     readonly accumulationStartedAt: IsoTimestamp | null;
@@ -381,7 +387,7 @@ export function buildSwapRecordContent(
       ),
       reasoning: decision.reasoning,
       versions: decision.ruleVersionsApplied.map((version) => ({
-        text: `${version.ruleKey}, version ${version.versionLabel}`,
+        text: `${inputs.ruleNames[version.jurisdictionRuleId] ?? RULE_NAME_NOT_ON_FILE}, version ${version.versionLabel}`,
         citation: version.citation,
       })),
     },

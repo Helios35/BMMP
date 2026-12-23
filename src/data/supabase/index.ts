@@ -183,6 +183,12 @@ export const supabaseAdapter: DataAdapter = {
     ...APPEND_ONLY,
     "markSuperseded",
   ]),
+  testerReadings: unimplemented("testerReadings", [
+    "hasRegisteredTester",
+    "list",
+    "receivePush",
+    "receiveFetch",
+  ]),
   recalls: unimplemented("recalls", [
     "listMatches",
     "listCheckRuns",
