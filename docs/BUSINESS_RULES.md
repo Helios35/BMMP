@@ -1,5 +1,5 @@
 # Business Rules — BMMP
-**Version:** 1.8 · **Date:** 2026-12-17 · **Owner:** Nathan Ivy / Next Sketch LLC
+**Version:** 1.9 · **Date:** 2026-12-23 · **Owner:** Nathan Ivy / Next Sketch LLC
 **Answers:** What decisions does the system make, and on what basis?
 **Reads from:** `docs/_ANCHORS.md`, `docs/PRD.md`, `ROADMAP_BMMP_2026-07-28.md` (v3.0), `Decision Log.md` (D-1–D-11), `RESEARCH_battery-management-feature-sweep_2026-07-28.md`, `PROJECT_SETUP_BMMP.md`  ·  **Feeds:** `docs/TAXONOMY.md`, `docs/TECHNICAL_SPEC.md`, `docs/ERD.md`, `docs/UX_SPEC.md`, `docs/SITE_ARCHITECTURE.md`, `docs/RUNBOOK.md`, every builder brief
 
@@ -9,6 +9,15 @@
 ---
 
 ## Changelog
+
+**v1.9 · 2026-12-23 — mobility and small-battery coverage (`Decision Log.md` D-85)**
+
+- **New Rules 11.7–11.20** — P4 acts as P1, setting up a supplier, the on-site swap, the swap record, carrying a pack back, the mobility catalog, the air travel packet, who supplies each fact, the energy calculation, the outcome, what stops a packet, what a packet holds, what a packet never says or keeps, and who. They append to the end of section 11, after Rule 11.6. Section 11's stub line comes off.
+- **Rule 11.1** is replaced, and **Rules 11.2 and 11.3** each gain a sentence. Rules 11.4, 11.5 and 11.6 do not change.
+- **The P1 role's CAN** gains issuing swap records and making air travel packets. **The P4 role's CAN** gains the same, and Rule 11.7 is its full permission set.
+- **The "Depth" paragraph** says sections 8, 9 and 11 are specified, and names what stays reserved.
+- **Rules 9.8, 9.9 and 9.10 reworded** (D-84 #3, #4, #5): a battery with no confirmed chemistry is a gap; Over applies even with a gap; a permit in force reads "Permit on file" through its expiry day and raises no alert on the permit line.
+- Authored by planning in `SPEC_mobility_2026-12-23.md`, transcribed by `b3-15-mobility`. **No rule was renumbered.**
 
 **v1.8 · 2026-12-17 — fire-code quantities and the evidence pack (`Decision Log.md` D-82)**
 
@@ -81,7 +90,7 @@ This document is the single source of truth for every decision BMMP makes. Every
 
 **What this document does not govern.** It does not describe how anything is built — that is `TECHNICAL_SPEC.md`. It does not enumerate valid values, categories or labels — that is `TAXONOMY.md`. Where a rule needs a set of values, it names the set and lets the taxonomy list it. It does not describe screens — that is `UX_SPEC.md`. It states what the user must be told, never where the text sits on the page.
 
-**Depth.** This stack is written to B1a depth. Sections 1–7 and 12 are specified in full and are buildable now. Sections 8, 9, 10 and 11 are stubs: they name what they will govern, state the constraints already binding on them, and reserve their numbers so later citations do not shift. A stub is not permission to invent the rules early.
+**Depth.** This stack is written to B1a depth. Sections 1–7 and 12 are specified in full and are buildable now. Sections 8, 9 and 11 are specified. Section 10 is specified except grading (Rule 10.1), which stays reserved, and section 9 reserves the emergency plan and inspection log. A reserved rule is not permission to invent it early.
 
 **How to read a rule number.** Every rule is `<section>.<n>`. Section numbers are fixed in `_ANCHORS.md` §4 and never move. A rule number, once issued, is never reused for different content; a superseded rule is marked superseded and kept.
 
@@ -211,7 +220,7 @@ Page-level access follows the fixed page list in `_ANCHORS.md` §5. Where this s
 
 ### P1 — Compliance Handler (B1a)
 
-**CAN:** sign in and act within organizations where they hold membership · view the dashboard, battery list and any battery record in their organization · start an intake session · capture and upload intake photos · review an extraction and confirm, correct or reject any field · resolve a catalog match, pick from candidates, or enter a battery manually when no match exists · work the confidence-gated review queue · record and correct a damage assessment with a stated reason and evidence · create, fill and close containers · move items between containers · print and reprint container labels · create lots · build a shipment from containers, lots or records · generate, view, print and download shipping papers and other documents · view the catalog · view audit history on records they can see.
+**CAN:** sign in and act within organizations where they hold membership · view the dashboard, battery list and any battery record in their organization · start an intake session · capture and upload intake photos · review an extraction and confirm, correct or reject any field · resolve a catalog match, pick from candidates, or enter a battery manually when no match exists · work the confidence-gated review queue · record and correct a damage assessment with a stated reason and evidence · create, fill and close containers · move items between containers · print and reprint container labels · create lots · build a shipment from containers, lots or records · generate, view, print and download shipping papers and other documents · view the catalog · view audit history on records they can see · issue swap records · make air travel packets.
 
 **CANNOT:** invite users, change any role, or remove any member · view or act in an organization where they hold no membership · disable, bypass, lower or defer the confidence gate · commit a chemistry, model or condition value without confirming it themselves · clear an air-transport block by any means other than a corrected damage assessment (Rule 6.11) · edit or delete an audit event · edit a generated document render · accept the Terms of Service on the organization's behalf · edit catalog entries or jurisdiction rules · edit the organization's jurisdiction profile · access the audit page.
 
@@ -229,11 +238,11 @@ Page-level access follows the fixed page list in `_ANCHORS.md` §5. Where this s
 
 ### P4 — Mobility Supplier Technician (B3)
 
-**CAN:** everything P1 can do, scoped to their organization, with the on-site swap and disposal-documentation workflow specified in section 11 at Gate 2 or Gate 3.
+**CAN:** everything P1 can do, scoped to their organization, with the on-site swap and disposal-documentation workflow specified in section 11 · issue swap records · make air travel packets.
 
 **CANNOT:** anything not permitted to P1 · invite users or change roles · edit catalog or jurisdiction data · disable, bypass or lower the confidence gate · clear an air-transport block · edit or delete an audit event.
 
-*P4's full permission set is specified with section 11. Until then P4 is a P1-equivalent role.*
+*Rule 11.7 is the full permission set.*
 
 ### P5 — Auditor / Underwriter (B1b) — external, read-only
 
@@ -1073,21 +1082,21 @@ A local version applies over a state version. A draft version never applies (T-4
 - **Counted containers:** containers at the site whose status is `open`, `full`, `overdue`, `closed` or `staged`, that hold at least one battery record whose chemistry the version covers.
 - **Volume** is each counted container's recorded capacity volume. The code limits the space batteries are stored in, so the container's size is the quantity, not the batteries' own volume.
 - **Energy** is the rated energy of the covered records in the counted containers.
-- A counted container with no volume on file, or a covered record with no rated energy on file, is a gap. The reading says how many are missing and reads "Can't tell". It is never shown as within a limit.
+- A counted container with no volume on file, or a covered record with no rated energy on file, is a gap. The reading says how many are missing and reads "Can't tell". It is never shown as within a limit. A battery in a counted container with no confirmed chemistry is a gap too, never "not counted".
 - Every reading names the rule version and the date it was taken.
 
 **9.9 — LIMIT STATES.** For each limit and the permit threshold, the reading is one of:
 
 - **Within:** below the configured share of the limit
 - **Approaching:** at or above the configured share, and at or below the limit
-- **Over:** above the limit
+- **Over:** above the limit. This applies even with a gap, because a gap can only add.
 - **Can't tell:** a gap in the inputs (Rule 9.8)
 
-The share is platform configuration, not law, and is stated where it is used. Over the permit threshold with a permit on file is not a breach; it reads "Permit on file" with its number. Over it with none on file is **Over**.
+The share is platform configuration, not law, and is stated where it is used. A permit in force reads "Permit on file" with its number, whatever the quantity, through its expiry day. An expired or future permit reads "not in force", and the threshold shows its measured state.
 
 **9.10 — ALERTS COME BEFORE, NOT AFTER.**
 
-- Approaching raises a `storage_volume` alert at `attention`. Over raises one at `critical`. Can't tell raises one at `attention`.
+- Approaching raises a `storage_volume` alert at `attention`. Over raises one at `critical`. Can't tell raises one at `attention`. A permit in force raises no alert on the permit line.
 - One alert per site, limit and state. Re-checking never duplicates one.
 - The reading is re-checked on every write that changes a counted container (placement, removal, status, volume), on every profile change, by the scheduled job and by **Check now** (P2, P6).
 - An action that would take a site to Approaching or Over shows the site's reading after the action before the person confirms it.
@@ -1282,21 +1291,123 @@ Language is comparative only: ranked above, ranked below, level with. **Never** 
 
 ---
 
-### 11. Mobility and small-battery coverage — B3 — STUB
+### 11. Mobility and small-battery coverage — B3
 
-*Reserved. Specified at **Gate 2 or Gate 3**, built in B3 (15 March – 9 April 2027). This is where MIP's purpose lands: MIP was about mobility-device batteries, and BMMP now handles mobility-device batteries. It was absorbed, not cut.*
+**11.1** This section governs: the mobility battery catalog, covering power wheelchair and scooter packs in sealed lead-acid and lithium; the on-site swap and its record, for mobility suppliers and repair companies; what P4 may do; air travel documents for a personal mobility device; and the interface for third-party battery-health testers. The medium-format producer rules already apply to mobility packs under section 8 (D-78).
 
-**11.1** This section will govern: the small mobility battery catalog covering power wheelchair and scooter packs in both the older sealed lead-acid type and the newer lithium type; onboarding for mobility suppliers and repair companies who swap batteries constantly and must dispose of the old ones; activation of the medium-format producer rules built in section 8; air travel documentation for a personal mobility device; and the interface for plugging in third-party handheld battery-health testers.
+**11.2** This phase **activates existing machinery**; it does not build new machinery. The battery record was sized wide in B1a under Rule 1.24, and the jurisdiction rules data model carries the medium-format category from the first migration under Rule 8.3. A builder who finds themselves widening the record or the rules model in B3 has found a defect in B1a or B1b, and raises it rather than working around it. The swap record and the air travel packet are two more document types on the existing document engine.
 
-**11.2** This phase **activates existing machinery**; it does not build new machinery. The battery record was sized wide in B1a under Rule 1.24, and the jurisdiction rules data model carries the medium-format category from the first migration under Rule 8.3. A builder who finds themselves widening the record or the rules model in B3 has found a defect in B1a or B1b, and raises it rather than working around it.
-
-**11.3** Air travel documentation for a personal mobility device follows section 5 for document generation and section 6 for the damaged-battery prohibition without exception. A damaged mobility pack is hard-blocked from air transport exactly like any other damaged battery (Rule 6.7), including when it is fitted to a device a passenger is travelling with.
+**11.3** Air travel documentation for a personal mobility device follows section 5 for document generation and section 6 for the damaged-battery prohibition without exception. A damaged mobility pack is hard-blocked from air transport exactly like any other damaged battery (Rule 6.7), including when it is fitted to a device a passenger is travelling with. Rule 11.17 says how the air travel packet enforces this.
 
 **11.4** The energy calculation performed against a carry-on or checked-baggage allowance reads its limit from the applicable rule version as data under Rule 1.23. No allowance figure is written into logic or copy.
 
 **11.5** A third-party health tester produces **measured condition**. Measured condition is stored, labeled and exported separately from assessed condition, is never merged into it, and never silently replaces it. BMMP integrates measurement; it does not invent it. (Roadmap Principle 7; Decision D-11.)
 
 **11.6** No hardware is built, sold, shipped or attached to any device in any phase of this product. The tester integration is a software interface to equipment the customer already owns. (Decision D-4, reinforced by D-8 and D-11.)
+
+**11.7 — P4 ACTS AS P1.** P4 holds every permission P1 holds, inside their own organization. Where a rule, a table or a page names P1 as someone who may act or who is alerted, it includes P4. Where one refuses P1, it refuses P4. No permission belongs to P4 alone.
+
+**11.8 — SETTING UP A SUPPLIER.** A mobility supplier or repair company signs up like any other organization. There is no supplier type or flag. P2 invites technicians as P4.
+
+- **Before the first swap:** terms accepted (Rule 7.1), the site's jurisdiction profile, and one container.
+- **Before the first shipment:** a verified 24-hour number (Rule 5.7).
+
+**11.9 — THE ON-SITE SWAP.**
+
+- The old pack is logged at the customer's site through the same intake as every other battery (section 2). There is no shorter path and no lower confidence gate.
+- The governing site is the supplier's site the pack is going back to, not the customer's address (Rule 3.5).
+- The pack is placed in a container at that site during intake. The storage clock counts from that day, even if the pack arrives later.
+- Each battery is its own record. A wheelchair with two 12 V batteries makes two.
+- The device's serial number may be recorded as the source reference (Rule 2.30). The customer's name and address are not asked for.
+- The new battery is not logged. It is in use, not waste.
+
+**11.10 — THE SWAP RECORD.** A document for one logged pack, issued before the technician leaves. It holds:
+
+- the record number, site, date and who issued it
+- maker, model, part number, chemistry, voltage, capacity, energy and weight, as confirmed
+- the source reference, where one was recorded
+- the waste classification, with its rule version and citation
+- the assessed condition and any damaged, defective or recalled flag
+- the container it was logged into and that container's clock start date
+- the work-vehicle answer and its conditions (Rule 11.11)
+- blank lines to fill in by hand: taken from, handed over by, signature, date
+- the words "This is not a shipping paper."
+
+It needs a confirmed identification and an active classification decision (Rule 3.12). It has no draft. A later change to the record does not alter it; issuing again supersedes it (Rule 5.15).
+
+**11.11 — CARRYING A PACK BACK.** A technician's trip from a customer to their own site is not a shipment, so Rule 5.4 does not apply to it. The swap record says whether the pack fits the federal exception for materials carried in a work vehicle, from the rule version in force:
+
+- **Fits, if the conditions are met:** every condition is printed with its citation. The platform can't see the vehicle, so each one is marked "You check".
+- **Doesn't fit:** the pack is classified full hazardous, or weighs more than the rule allows. The record names the reason and says the pack needs a shipment and a shipping paper.
+- **Can't tell:** a needed fact is missing, or the rule on file doesn't address the case. The record names what is missing. **It never reads as "Fits".**
+
+A damaged, defective or recalled lithium pack is always "Can't tell", because the exception doesn't mention one. The record prints the packaging the damaged-battery rule requires (Rule 6.15) and says not to rely on this exception for the pack.
+
+**11.12 — THE MOBILITY CATALOG.**
+
+- An entry is one battery as the maker sells it, not the set a device uses.
+- A mobility entry (T-02 `small_mobility`) can be published only with a voltage, capacity, energy, weight, removability and full shipping identity (Rule 5.9). Entries published before this rule stay as they are.
+- A lithium entry also says whether a UN 38.3 test summary is on file (Rule 5.23). "Not on file" is allowed and stops an air travel packet (Rule 11.17).
+- Size bands are never typed in. Each state's rule sets them (Rule 8.3).
+
+**11.13 — THE AIR TRAVEL PACKET.** For a person flying with their own wheelchair or scooter. It is made from a published catalog entry, never from a battery record, because logging a battery classifies it as waste. It covers United States federal rules, and says so.
+
+**11.14 — WHO SUPPLIES EACH FACT.**
+
+- **From the catalog entry, not editable here:** maker, model, chemistry, voltage, capacity, energy, weight and test summary.
+- **Answered by the person, looking at the device.** Nothing is preselected, and each question must be answered:
+  1. Is there any damage? The T-29 findings, including "None observed".
+  2. Is the battery recalled, or going back to the maker for a safety problem?
+  3. Does the device hold the battery securely and protect it from damage? Yes, No or Not sure.
+  4. How many batteries are installed, and how many spares?
+  5. Sealed lead-acid only: is the battery marked non-spillable? Yes or No.
+- **Optional, printed as a blank line when empty:** device maker and model, total weight, size, whether parts come off, how to disconnect the power, how to put it in freewheel.
+
+**11.15 — THE ENERGY CALCULATION.** Watt-hours are volts times amp-hours. The packet prints the calculation, the entry's rated energy and the limit it is compared with. Where the calculation and the rated energy differ, **the larger one is used** and both are printed. The limit and its citation come from the rule version (Rule 11.4). Each battery is compared on its own.
+
+**11.16 — THE OUTCOME.** One T-75 value per packet:
+
+| Battery | Device protects it | Outcome |
+|---|---|---|
+| Lithium ion | Yes | **Travels installed.** The federal rule sets no energy limit. |
+| Lithium ion, within the limit | No | **Remove and carry on.** Cabin only, terminals protected. |
+| Lithium ion, over the limit | No | **Not allowed under this rule** |
+| Sealed lead-acid, marked non-spillable | Yes | **Travels installed** |
+| Sealed lead-acid, marked non-spillable | No | **Remove and pack**, in strong, rigid packaging with the required mark |
+| Any | Not sure, or a fact is missing | **Can't tell** |
+
+Spares are checked against the rule's own count and energy limits.
+
+**11.17 — WHAT STOPS A PACKET.** No packet is issued when any of these is true. The screen names each one, its citation and what to do next:
+
+- **Damage or recall.** Any damaged-or-defective finding (T-29), or a recall. No role can override it (Rules 6.7, 6.8, 11.3).
+- **A possible recall.** Making a packet checks the entry's maker and model for recalls (Rules 10.11, 10.12). If one may match, the person must answer that this battery isn't part of it. "Not sure" stops the packet. So does a check that fails; it offers **Try again**.
+- No UN 38.3 test summary on file for a lithium model.
+- A sealed lead-acid battery not marked non-spillable.
+- A chemistry the rule version doesn't cover.
+- An outcome of "Not allowed under this rule" or "Can't tell".
+- More spares than the rule allows.
+- No rule version in force.
+
+**11.18 — WHAT A PACKET HOLDS.** It has no draft. In order:
+
+1. The outcome, in one sentence, with its citation
+2. What the traveller does, and what the airline does
+3. The battery and device facts of Rule 11.14
+4. The energy calculation
+5. The UN 38.3 test summary reference, or the non-spillable mark
+6. The package mark, printed at full size, where a removed battery needs one
+7. A device card: battery type, energy, how to disconnect the power, freewheel
+8. Airline notes, each with its source and start date, under the words "Your airline may have stricter rules. Call before you fly."
+9. The rule version, its citation and the date the packet was made
+
+**11.19 — WHAT A PACKET NEVER SAYS OR KEEPS.**
+
+- It never says "approved", "cleared to fly", "safe" or "guaranteed", and never says an airline must accept the device.
+- An airline note never changes the outcome.
+- It never asks for or keeps the traveller's name, contact details, flight or health. Blank lines are there to fill in by hand.
+
+**11.20 — WHO.** P1, P4 and P6 issue swap records and make air travel packets. Any member may read, print and download one (Rule 5.27). A packet is not evidence about a site, so an evidence pack does not list it.
 
 ---
 

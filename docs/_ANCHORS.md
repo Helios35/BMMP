@@ -90,7 +90,7 @@ Every rule is numbered `<section>.<n>`. Other docs cite rules by number. **These
 | **8** | Producer obligations and state registration | B1b — specified (D-78, D-81) |
 | **9** | Insurance evidence and fire-code volume | B1b — specified (D-82); emergency plan and inspection log reserved |
 | **10** | Grading, damage triage and hazard ranking | B2 — recall matching and hazard ranking specified (D-73, D-77); grading reserved |
-| **11** | Mobility and small-battery coverage | B3 — stub |
+| **11** | Mobility and small-battery coverage | B3 — specified (D-85); tester interface in unit 16 |
 | **12** | Audit, retention and export | B1a |
 
 ---
@@ -104,13 +104,13 @@ Site Architecture and UX Spec must use exactly these. Route groups per `PROJECT_
 | `/sign-in`, `/sign-up`, `/invite/[token]` | Authentication | public |
 | `/` | Dashboard — open storage clocks, review queue count, alerts | any member |
 | `/batteries` | Battery list, filter and search | any member |
-| `/batteries/new` | Intake flow — multi-step: photo → extraction review → confirm | P1, P6 |
+| `/batteries/new` | Intake flow — multi-step: photo → extraction review → confirm | P1, P4, P6 |
 | `/batteries/[id]` | Battery record detail, history, linked documents | any member |
-| `/review` | Confidence-gated review queue — low-confidence extractions | P1, P6 resolve · **P2 view-only** |
+| `/review` | Confidence-gated review queue — low-confidence extractions | P1, P4, P6 resolve · **P2 view-only** |
 | `/containers` | Container list with fill level and storage clock | any member |
-| `/containers/[id]` | Container detail, contents, label generation | P1, P2, P6 |
+| `/containers/[id]` | Container detail, contents, label generation | P1, P2, P4, P6 |
 | `/shipments` | Shipment list | any member |
-| `/shipments/new` | Build a shipment from containers or lots | P1, P6 |
+| `/shipments/new` | Build a shipment from containers or lots | P1, P4, P6 |
 | `/shipments/[id]` | Shipment detail with generated shipping paper | any member |
 | `/documents/[id]` | Document viewer — print / download any generated document | any member |
 | `/catalog` | Battery catalog browse and search | any member |

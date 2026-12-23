@@ -422,7 +422,7 @@ The six FIXED personas of `_ANCHORS.md` §2 map one-to-one onto `membership.role
 | P1 | Compliance Handler | B1a | Read + write across intake, containers, shipments |
 | P2 | Facility Manager | B1a | Read + write on containers, storage events, org settings, members |
 | P3 | Producer Compliance Officer | B1b | Member-level read in B1a; no seats provisioned until B1b |
-| P4 | Mobility Supplier Technician | B3 | Member-level read in B1a; no seats provisioned until B3 (see RN-2) |
+| P4 | Mobility Supplier Technician | B3 | B3 — P1's access (Rule 11.7) |
 | P5 | Auditor / Underwriter | B1b | **Read-only, externally, everywhere, always** (Rule 1.14). Access is granted per organization by P2 or P6 and **every grant carries a scope and an expiry; a grant without an expiry cannot be created** (Rule 1.15). An expired or revoked grant terminates access immediately, inside an already-open session (Rule 1.28). |
 | P6 | Platform Admin | B1a | Next Sketch / Jonathan side. **Platform-scope, not a tenant member by default** — platform scope alone confers no tenant data access (Rule 1.17). P6 acts inside a tenant only under a **recorded support grant** naming reason, scope and expiry, and every such action is marked in the audit log as a platform action, distinguishable from a member's (Rule 1.18). Every `W` in §5.2 for P6 is read as "under an active support grant". |
 
@@ -441,14 +441,14 @@ Derived from the FIXED table in `_ANCHORS.md` §5, with "any member" expanded to
 | `/invite/[token]` | public | public | public | public | public | public | Token-scoped; shows no tenant data before authentication |
 | `/` | R | R | R | R | R | R | Alert content differs by role; P5 sees no create actions |
 | `/batteries` | R | R | R | R | R | R | Export is P2, P5, P6 |
-| `/batteries/new` | **W** | — | — | — | — | **W** | See RN-2 |
-| `/batteries/[id]` | **W** | R | R | R | R | **W** | Only P1/P6 edit assessed condition, re-run matching, attach photos |
-| `/review` | **W** | **R** | — | — | — | **W** | **P2 is view-only** (`_ANCHORS.md` §5; Rule 2.22; CL-1). Confirming and voiding a queue item are P1/P6 only. P2's view is composed for her question, not a disabled copy of P1's — `UX_SPEC.md` §3.8. |
-| `/containers` | R | R | R | R | R | R | Rows are non-navigating for P3, P4, P5 — see §5.4 |
-| `/containers/[id]` | **W** | **W** | — | — | — | **W** | P2's write set differs from P1's — see §5.5 |
+| `/batteries/new` | **W** | — | — | **W** | — | **W** | RN-2, done in B3 |
+| `/batteries/[id]` | **W** | R | R | **W** | R | **W** | Only P1/P4/P6 edit assessed condition, re-run matching, attach photos |
+| `/review` | **W** | **R** | — | **W** | — | **W** | **P2 is view-only** (`_ANCHORS.md` §5; Rule 2.22; CL-1). Confirming and voiding a queue item are P1/P4/P6 only. P2's view is composed for her question, not a disabled copy of P1's — `UX_SPEC.md` §3.8. |
+| `/containers` | R | R | R | R | R | R | Rows are non-navigating for P3, P5 — see §5.4 |
+| `/containers/[id]` | **W** | **W** | — | **W** | — | **W** | P2's write set differs from P1's — see §5.5 |
 | `/shipments` | R | R | R | R | R | R | |
-| `/shipments/new` | **W** | — | — | — | — | **W** | P2 hands off via the container's ready-to-ship status |
-| `/shipments/[id]` | **W** | R | R | R | R | **W** | Reprint and re-render are P1/P6 |
+| `/shipments/new` | **W** | — | — | **W** | — | **W** | P2 hands off via the container's ready-to-ship status |
+| `/shipments/[id]` | **W** | R | R | **W** | R | **W** | Reprint and re-render are P1/P4/P6 |
 | `/documents/[id]` | R | R | R | R | R | R | Print and download available to all six; every render is logged |
 | `/catalog` | R | R | R | R | R | R | |
 | `/catalog/[id]` | R | R | R | R | R | R | "Edit this entry" appears for P6 only |
@@ -479,13 +479,13 @@ Derived from the FIXED table in `_ANCHORS.md` §5, with "any member" expanded to
 
 `/containers` is reachable by all six roles; `/containers/[id]` is not. This is the one place in B1a where a list is broader than its detail, and it is the most likely thing for a builder to get wrong.
 
-**Required behaviour:** for P3, P4 and P5, container rows are **not links**. The row renders its data, the cursor does not change, and a tooltip (or, on touch, a tap-to-reveal helper line) states: *"Container detail requires the Handler, Facility Manager or Admin role."* No navigation attempt, no redirect, no toast. See RN-1.
+**Required behaviour:** for P3 and P5, container rows are **not links**. The row renders its data, the cursor does not change, and a tooltip (or, on touch, a tap-to-reveal helper line) states: *"Container detail requires the Handler, Mobility Supplier Technician, Facility Manager or Admin role."* No navigation attempt, no redirect, no toast. See RN-1.
 
 ### 5.5 Where P1 and P2 differ on `/containers/[id]`
 
 Both hold `W`. They do not hold the same `W`.
 
-| Action | P1 | P2 | P6 |
+| Action | P1, P4 | P2 | P6 |
 |---|:--:|:--:|:--:|
 | Record a `storage_event` (inspection, relocation) | ✓ | ✓ | ✓ |
 | Move batteries between containers — consolidate or split (Rules 4.9–4.12) | ✓ | — | ✓ |
@@ -512,8 +512,8 @@ Behavioural and visual treatment lives in `UX_SPEC.md` §5. These are the **rout
 
 | # | Case | Routing behaviour |
 |---|---|---|
-| E-1 | Zero batteries in the organization | `/` and `/batteries` render empty states. For P1/P6 the single call to action routes to `/batteries/new`. For P2/P3/P4/P5 there is no create action and the empty state says who can create one. |
-| E-2 | Zero containers | `/containers` empty. Intake step 3 cannot assign a container; it offers "Create a container" inline for P1/P6 and blocks for anyone else. `/shipments/new` step 1 is unreachable with an explanatory state rather than an empty picker. |
+| E-1 | Zero batteries in the organization | `/` and `/batteries` render empty states. For P1/P4/P6 the single call to action routes to `/batteries/new`. For P2/P3/P5 there is no create action and the empty state says who can create one. |
+| E-2 | Zero containers | `/containers` empty. Intake step 3 cannot assign a container; it offers "Create a container" inline for P1/P4/P6 and blocks for anyone else. `/shipments/new` step 1 is unreachable with an explanatory state rather than an empty picker. |
 | E-3 | Photo fails to upload | The `intake_session` persists as a draft. The flow does not advance. Retry in place; on repeated failure the capture queues and the user may leave — the draft is on `/review` as an unprocessed session, not lost. |
 | E-4 | Label unreadable — zero fields extracted | Step 2 renders the no-read state, not the low-confidence state. Manual entry and catalog search are offered on the same screen. Routing to `/review` happens only if the user leaves without resolving. |
 | E-5 | Catalog miss — no match | Step 2 continues on the manual entry path (Rule 2.20). Proposing an entry creates a proposal visible at `/settings/catalog` for P6. The record commits, classifies and gets a clock — **but cannot ship until shipping identifiers resolve** (Rule 5.9), and the intake screen says so at the moment of the miss. |
