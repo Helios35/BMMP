@@ -1,9 +1,14 @@
 import "server-only";
 
 import { data } from "@/data";
-import type { Page, PageRequest, RequestContext } from "@/data/contracts";
+import type { Page, RequestContext } from "@/data/contracts";
+import {
+  toPageRequest,
+  type ListQuery,
+} from "@/components/record-table/list-url";
 import { basisCivilDate, basisDay } from "@/domain/hazard/words";
 import { formatAddressLine } from "@/domain/storage/sites";
+import { EVIDENCE_PACK_STATUS_LABELS } from "@/domain/taxonomy/evidence-pack-status";
 import { isAppError } from "@/lib/errors";
 import type { EvidencePack } from "@/types/evidence";
 import type { TimeZone } from "@/types/common";
@@ -17,6 +22,9 @@ import { ALL_SITES, NO_GRANT } from "../copy";
  * issued by and when, status. **P5 sees only the packs prepared for their
  * grant** — the adapter holds that line, not this reader (Rule 9.14).
  */
+
+/** A search reads every pack at once — an organization makes a handful a year. */
+const SEARCH_LIMIT = 500;
 
 export interface PackRowView {
   readonly id: string;
@@ -34,6 +42,17 @@ export interface PacksTab {
   readonly error?: { readonly message: string; readonly correlationId: string };
 }
 
+/** A search matches what the row shows, and nothing the reader can't see. */
+function matches(row: PackRowView, search: string): boolean {
+  return [
+    row.scope,
+    row.period,
+    row.preparedFor,
+    row.issued,
+    EVIDENCE_PACK_STATUS_LABELS[row.status],
+  ].some((text) => text.toLowerCase().includes(search));
+}
+
 async function nameOf(
   ctx: RequestContext,
   userId: string | null,
@@ -45,12 +64,17 @@ async function nameOf(
 
 export async function readPacksTab(
   ctx: RequestContext,
-  page: PageRequest,
+  query: ListQuery,
   timeZone: TimeZone,
 ): Promise<PacksTab> {
+  const page = toPageRequest(query);
+  const search = query.q?.trim().toLowerCase() ?? "";
   let result: Page<EvidencePack>;
   try {
-    result = await data.evidencePacks.list(ctx, page);
+    result = await data.evidencePacks.list(
+      ctx,
+      search === "" ? page : { limit: SEARCH_LIMIT },
+    );
   } catch (error) {
     if (!isAppError(error) || error.code !== "INTEGRATION") throw error;
     return {
@@ -88,5 +112,11 @@ export async function readPacksTab(
       status: pack.status,
     });
   }
-  return { rows, total: result.total };
+  if (search === "") return { rows, total: result.total };
+  const found = rows.filter((row) => matches(row, search));
+  const offset = page.offset ?? 0;
+  return {
+    rows: found.slice(offset, offset + page.limit),
+    total: found.length,
+  };
 }

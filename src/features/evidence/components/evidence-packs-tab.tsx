@@ -3,10 +3,7 @@ import { FileCheck } from "lucide-react";
 
 import { GatedControl } from "@/components/access/gated-control";
 import { ACTION_BUTTON_CLASS, EmptyState } from "@/components/page";
-import {
-  toPageRequest,
-  type ListQuery,
-} from "@/components/record-table/list-url";
+import type { ListQuery } from "@/components/record-table/list-url";
 import { RecordTable } from "@/components/record-table/record-table";
 import { Button } from "@/components/ui/button";
 import type { RequestContext } from "@/data/contracts";
@@ -24,6 +21,7 @@ import type { TimeZone } from "@/types/common";
 import {
   MAKE_PACK,
   PACKS_CAPTION,
+  PACKS_SEARCH_PLACEHOLDER,
   ZERO_PACKS_BODY,
   ZERO_PACKS_FOR_AUDITOR,
   ZERO_PACKS_TITLE,
@@ -97,7 +95,7 @@ export async function EvidencePacksTab({
   readonly timeZone: TimeZone;
 }): Promise<ReactElement> {
   const [tab, toolbar] = await Promise.all([
-    readPacksTab(ctx, toPageRequest(query), timeZone),
+    readPacksTab(ctx, query, timeZone),
     makeControl(ctx),
   ]);
   return (
@@ -114,6 +112,8 @@ export async function EvidencePacksTab({
       query={query}
       querySpec={AUDIT_LIST_SPEC}
       basePath="/audit"
+      searchPlaceholder={PACKS_SEARCH_PLACEHOLDER}
+      filteredEmpty={{ noun: "evidence packs" }}
       emptyState={
         <EmptyState
           icon={FileCheck}

@@ -7,6 +7,7 @@
 export const TAB_LOG = "Audit log";
 export const TAB_PACKS = "Evidence packs";
 export const PACKS_CAPTION = "Evidence packs, newest first";
+export const PACKS_SEARCH_PLACEHOLDER = "Search packs";
 export const MAKE_PACK = "Make evidence pack";
 export const ISSUE_PACK = "Issue pack";
 export const ISSUING = "Issuing…";

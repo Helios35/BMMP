@@ -7,6 +7,9 @@ import { canonicalJson } from "@/domain/documents/snapshot";
 import { readStoredEvidencePack } from "@/domain/evidence";
 import { siteKeyOf } from "@/domain/storage/sites";
 import { documentRefusal } from "@/features/documents/server/document-access";
+import { decodeListQuery } from "@/components/record-table/list-url";
+import { AUDIT_LIST_SPEC } from "@/features/audit/audit-query";
+import { readPacksTab } from "@/features/evidence/server/read-packs";
 import { EVIDENCE_PACK_TEMPLATE } from "@/features/documents/templates/evidence-pack-template";
 import {
   issuePackFor,
@@ -378,6 +381,22 @@ describe("the evidence pack (Rules 9.12–9.14)", () => {
         ID.DOCUMENT_RENDER.cascadeEvidencePack,
       ),
     ).not.toBeNull();
+  });
+
+  it("searches what a row shows, and finds nothing where nothing matches", async () => {
+    const found = async (q: string | null) => {
+      const query = {
+        ...decodeListQuery({ tab: "packs" }, AUDIT_LIST_SPEC),
+        q,
+      };
+      const tab = await readPacksTab(MANAGER, query, "America/Los_Angeles");
+      expect(tab.rows).toHaveLength(tab.total);
+      return tab.total;
+    };
+    expect(await found(null)).toBe(1);
+    expect(await found("  sam reyes ")).toBe(1);
+    expect(await found("30 Sept 2026")).toBe(1);
+    expect(await found("no such pack")).toBe(0);
   });
 
   it("refuses a grant that isn't in force here", async () => {
