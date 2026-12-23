@@ -545,6 +545,8 @@ export interface DocumentRenderQuery extends BaseQuery {
   readonly batteryRecordId?: Uuid;
   /** A deadline's filing packets (Rule 8.19). */
   readonly obligationDeadlineId?: Uuid;
+  /** An entry's air travel packets, in the caller's organization only (Rule 11.13). */
+  readonly catalogEntryId?: Uuid;
   readonly verificationCode?: string;
   readonly contentHash?: Sha256;
 }

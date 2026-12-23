@@ -28,12 +28,14 @@ describe("mayTakeRecallAction", () => {
     expect(mayTakeRecallAction("facility_manager", "withdraw")).toBe(false);
   });
 
-  it("gives P5, P3 and P4 nothing", () => {
-    for (const role of [
-      "auditor",
-      "producer_compliance_officer",
-      "mobility_supplier_technician",
-    ] as const) {
+  // b3-15 — P4 left this list: it acts as P1 (Rule 11.7).
+  it("gives P5 and P3 nothing, and P4 every act P1 has", () => {
+    for (const action of RECALL_ACTIONS) {
+      expect(mayTakeRecallAction("mobility_supplier_technician", action)).toBe(
+        true,
+      );
+    }
+    for (const role of ["auditor", "producer_compliance_officer"] as const) {
       for (const action of RECALL_ACTIONS) {
         expect(mayTakeRecallAction(role, action)).toBe(false);
       }
@@ -43,6 +45,7 @@ describe("mayTakeRecallAction", () => {
   it("names the roles that can, from the same map", () => {
     expect(rolesForRecallAction("dismiss")).toEqual([
       "compliance_handler",
+      "mobility_supplier_technician",
       "platform_admin",
     ]);
     expect(

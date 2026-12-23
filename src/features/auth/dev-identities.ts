@@ -87,7 +87,8 @@ export const DEV_IDENTITIES: readonly DevIdentity[] = [
     role: "mobility_supplier_technician",
     name: "Omar Haddad",
     email: "omar.haddad@cascade-recyclers.example",
-    scenario: "Gains intake at B3 and holds none of it here.",
+    scenario:
+      "Acts as a Compliance Handler (Rule 11.7): logs a swapped wheelchair or scooter battery, issues its swap record, and makes air travel packets from the catalog.",
   },
   {
     key: "p5",
@@ -124,6 +125,15 @@ export const DEV_IDENTITIES: readonly DevIdentity[] = [
     email: "rosa.delgado@olympic-mobility.example",
     scenario:
       "E-12's named remedy — the person the intake block tells Tom to ask.",
+  },
+  {
+    key: "p4-olympic",
+    personaId: "P4",
+    role: "mobility_supplier_technician",
+    name: "Lena Ortiz",
+    email: "lena.ortiz@olympic-mobility.example",
+    scenario:
+      "A technician in an organization with no terms accepted: Log a battery leads to the E-12 block.",
   },
   {
     key: "p1-rainier",

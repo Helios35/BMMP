@@ -2,11 +2,6 @@ import {
   PACKING_GROUP_LABELS,
   type PackingGroup,
 } from "@/domain/taxonomy/packing-group";
-import {
-  UN_TRANSPORT_IDENTIFIER_LABELS,
-  type UnTransportIdentifier,
-} from "@/domain/taxonomy/un-transport-identifier";
-
 import type { BasicDescriptionField } from "./rule-data";
 
 /**
@@ -18,12 +13,19 @@ import type { BasicDescriptionField } from "./rule-data";
  * typed by a handler (Rule 5.9). Display forms are the taxonomy's labels —
  * `UN3480`, never `un3480` (T-17's fixed casing), and the packing group by
  * T-19's label — and a line with no packing group prints none rather than
- * the words "not applicable".
+ * the words "not applicable". An identifier outside T-17 prints the label its
+ * `transport.identifiers` version carries (D-85 #4).
  */
 
 export interface LineIdentity {
-  /** Never `not_assigned` — a line with an unassigned identifier is not a line (T-17). */
-  readonly unIdentifier: Exclude<UnTransportIdentifier, "not_assigned">;
+  /**
+   * A T-17 value other than `not_assigned`, or an identifier the
+   * `transport.identifiers` version in force lists — never an unassigned one
+   * (T-17; `readShippingIdentifier`).
+   */
+  readonly unIdentifier: string;
+  /** Its printed form: T-17's label, or the rule version's. */
+  readonly unIdentifierLabel: string;
   readonly properShippingName: string;
   readonly hazardClass: string;
   readonly packingGroup: PackingGroup;
@@ -35,7 +37,7 @@ function fieldText(
 ): string | null {
   switch (field) {
     case "un_identifier":
-      return UN_TRANSPORT_IDENTIFIER_LABELS[identity.unIdentifier];
+      return identity.unIdentifierLabel;
     case "proper_shipping_name":
       return identity.properShippingName;
     case "hazard_class":

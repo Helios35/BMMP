@@ -643,16 +643,17 @@ One per route in `_ANCHORS.md` §5. Access per `SITE_ARCHITECTURE.md` §5.2.
 |---|---|
 | **Purpose** | Show this role the work that needs doing today, ordered by urgency. |
 | **Who uses it** | P1 P2 P3 P4 P5 P6 — content differs by role. |
-| **Primary action** | P1/P6: **Log a battery**. P2: the most urgent storage-clock alert. P3: **Open obligations**. P5: **Open the audit log**. |
+| **Primary action** | P1/P4/P6: **Log a battery**. P2: the most urgent storage-clock alert. P3: **Open obligations**. P5: **Open the audit log**. |
 | **On success** | Every alert card routes to the screen where it is resolved. |
 | **On failure** | Per-region errors — a failed alerts fetch never blanks the whole page. |
 
 **What's on it.**
 - **Alerts region** (`AlertCard` §2.11), most urgent first: overdue containers → the configured alert-ladder tiers → over-limit quantity → open review items. Overdue cards pinned, non-dismissible for every role. Storage-clock alerts go to **P2 always, and to P1 for containers at their site** (Rule 4.14). P3's alerts region shows `obligation_deadline` alerts, each linking to its deadline. `storage_volume` alerts render as `AlertCard`s for P2 and P6, linking to `/containers`.
-- **Review queue card** — routes to `/review`. **P1 and P6** see it as work: *"7 readings need confirming."* **P2** sees the same count framed as her problem: *"7 batteries in your containers aren't identified yet"* — and it lands her on §3.8b, not on P1's queue (`SITE_ARCHITECTURE.md` CL-1). P3, P4 and P5 do not see the card at all.
+- **Review queue card** — routes to `/review`. **P1, P4 and P6** see it as work: *"7 readings need confirming."* **P2** sees the same count framed as her problem: *"7 batteries in your containers aren't identified yet"* — and it lands her on §3.8b, not on P1's queue (`SITE_ARCHITECTURE.md` CL-1). P3 and P5 do not see the card at all.
 - **Storage summary** — container count by clock tier, `StorageClockMeter` per attention-or-worse container.
 - **Recent activity** — last ten `audit_event`s the role may see, each linked.
 - **Quick actions** — role-filtered: Log a battery, Build a shipment, Print a container label.
+- **Phone tabs** — P4's phone tabs are P1's.
 - **No hazard, risk or fire-probability surface. None. In any phase.** (`_ANCHORS.md` §7.1.)
 
 **shadcn:** Card, Alert, Badge, Progress, Button, Skeleton, Separator.
@@ -686,7 +687,7 @@ One per route in `_ANCHORS.md` §5. Access per `SITE_ARCHITECTURE.md` §5.2.
 | | |
 |---|---|
 | **Purpose** | Take a battery from a photograph to a confirmed, classified, placed record. |
-| **Who uses it** | P1, P6. (P4 in B3 — see `SITE_ARCHITECTURE.md` RN-2.) |
+| **Who uses it** | P1, P4, P6. |
 | **Primary action** | Step 1 **Take photo** · Step 2 **Confirm and continue** · Step 3 **Confirm and log battery** |
 | **On success** | `battery_record` written, photo + label crop + confirmed facts stored as a linked set, `classification_decision` written with reasoning, storage clock joined, redirect to `/batteries/[id]` with **Log another**. |
 | **On failure** | Draft `intake_session` always survives. Nothing partial commits. Every failure names what failed and what to do. |
@@ -718,12 +719,12 @@ One per route in `_ANCHORS.md` §5. Access per `SITE_ARCHITECTURE.md` §5.2.
 | | |
 |---|---|
 | **Purpose** | Everything known about one battery, and the evidence for each of it. |
-| **Who uses it** | All six. Write for P1/P6. |
-| **Primary action** | **Edit assessed condition** (P1/P6) · **Print documents** (all) |
+| **Who uses it** | All six. Write for P1/P4/P6. |
+| **Primary action** | **Edit assessed condition** (P1/P4/P6) · **Print documents** (all) |
 | **On success** | Edits write immediately with a toast and an `audit_event`; the history tab updates. |
 | **On failure** | Optimistic edit rolls back with a `critical` toast naming the field and the reason. |
 
-**What's on it.** Header: record ID (mono, copyable), manufacturer + model, chemistry, `StatusBadge` for assessed condition, container link (P1/P2/P6 only — §5.4 of `SITE_ARCHITECTURE.md`), storage clock tier.
+**What's on it.** Header: record ID (mono, copyable), manufacturer + model, chemistry, `StatusBadge` for assessed condition, container link (P1/P2/P4/P6 only — §5.4 of `SITE_ARCHITECTURE.md`), storage clock tier.
 
 Tabs:
 - **Overview** — identity fields with **each value's source retained and visible** (Read from label / Matched from catalog / Decoded / Detected from image / Entered by *name*). Specification. Classification outcome with its recorded reasoning. Placement and clock.
@@ -731,7 +732,7 @@ Tabs:
   - **Recalls** (Rules 10.10–10.18):
     - **Standing line:** the T-35 label, the last checked time, and the source(s).
     - **Each match row:** source; recall number, linked to the recall; title, published date and remedy; **"Matched on:"** in words; status, who, when and reason.
-    - **Actions, by role:** **Confirm** (P1/P2/P6) · **Dismiss** (P1/P6, needs a reason) · **Record a recall** (P1/P2/P6: source, reference, optional title) · **Check now** (P1/P2/P6).
+    - **Actions, by role:** **Confirm** (P1/P2/P4/P6) · **Dismiss** (P1/P4/P6, needs a reason) · **Record a recall** (P1/P2/P4/P6: source, reference, optional title) · **Check now** (P1/P2/P4/P6).
     - **Colors:** a possible match is `warning`. A confirmed recall is the existing `HardBlockNotice`, named as a recall (§2.6).
     - **No match-strength wording anywhere.**
 - **Photos & extraction** — every `intake_photo`, the label crop, and the full `label_extraction` with per-field confidence and the extracted-vs-confirmed pair. Also shows the record's **training-eligible state** and the Terms of Service version in force at capture, so eligibility can be verified from outside the system rather than trusted (Rules 7.16, 7.22). Read-only after commit. The Photos tab links a look-alike to the other record (Rule 2.37).
@@ -739,6 +740,11 @@ Tabs:
 - **History** — the `audit_event` trail, newest first, each with actor, time and what changed. Any superseded `damage_assessment` is displayed **alongside** the current one with its author, timestamp, indicators and evidence (Rule 6.12). The assessment history shows proposals and decisions (Rules 6.25, 7.25).
 
 **Edit assessed condition** shows the same **Suggestions** list as the condition step (§3.6 step 3) for whole-pack and damage photos attached for the re-assessment (Rule 6.25).
+
+**Swap record** (Rules 11.10, 11.11):
+
+- **Swap record** button (P1, P4, P6), beside **Log another** right after logging and on the Documents tab. It issues the record and opens it at `/documents/[id]`.
+- While identification or classification is unfinished, the button is disabled and says which one is missing.
 
 **Editing a confirmed field creates a superseding version — it never overwrites.** Prior values, their confirmer and their timestamps stay readable. **A correction to chemistry, model or condition re-opens the confidence gate for that field** and requires confirmation again (Rule 2.32); a condition change also triggers a re-classification check (Rules 3.15, 6.20). The edit `Dialog` says so *before* the change is saved, not after.
 
@@ -836,8 +842,8 @@ That copy is doing real work: it explains why an intake backlog is a storage pro
 | | |
 |---|---|
 | **Purpose** | See every container's fill and storage clock at a glance, and which need action. |
-| **Who uses it** | All six. Detail only for P1/P2/P6. |
-| **Primary action** | **New container** (P1/P2/P6) |
+| **Who uses it** | All six. Detail only for P1/P2/P4/P6. |
+| **Primary action** | **New container** (P1/P2/P4/P6) |
 | **On success** | Row opens `/containers/[id]` for roles that may. |
 | **On failure** | `RecordTable` error state. |
 
@@ -853,7 +859,7 @@ Above the table, a **Fire code** panel per site:
 - **Check now** (P2, P6), and when the reading was taken
 - P3, P4 and P5 see the panel with no live controls
 
-**For P3, P4 and P5 the rows are not links** — no hover, no pointer, no ring, and a tooltip / tap-to-reveal naming the roles who may open the detail (`SITE_ARCHITECTURE.md` §5.4). This is the single easiest thing on this route to build wrong.
+**For P3 and P5 the rows are not links** — no hover, no pointer, no ring, and a tooltip / tap-to-reveal naming the roles who may open the detail (`SITE_ARCHITECTURE.md` §5.4). This is the single easiest thing on this route to build wrong.
 
 **shadcn:** Table, Progress, Badge, Button, Select, Tooltip, Pagination, Skeleton.
 
@@ -964,6 +970,8 @@ Then: the generated basic description per line; emergency response information f
 
 **Evidence packs.** An `evidence_pack` is readable by P2, P6, and P5 per Rule 9.14. P1, P3 and P4 are refused, citing Rule 9.14.
 
+**Swap records and air travel packets.** A swap record and an air travel packet are readable by all six roles.
+
 **Every render is immutable.** No render is edited after generation by any role, including P6 (Rule 5.12). A correction produces a **new** render that references the one it supersedes; both are retained, both readable, and the superseded one is **clearly marked as no longer valid** (Rule 5.15). A voided render renders with a full-page `critical` void treatment carrying the reason and the actor, and remains in audit and evidence exports (Rules 5.13, 5.14). **Void marking must survive printing** — it is part of the print stylesheet, not an on-screen overlay.
 
 **Label and mark artwork is versioned.** The version applied is the one in force **on the print date**, not the shipment creation date; a reprint after an artwork rule changes uses the new version and supersedes the old render (Rules 5.21, 5.22). No artwork requirement is drawn into a template as a fixed design.
@@ -1001,6 +1009,18 @@ Then: the generated basic description per line; emergency response information f
 **What's on it.** Manufacturer and model, chemistry, form factor, specification, certification marks, source and last-updated. A list of `battery_record`s matched to this entry, linked. No edit affordance renders for non-P6 roles. A **Reference label photo** section, read-only, or "None on file" (Rule 2.36).
 
 **`[B1b]` reserves space for the format band — and reserves it as a *list*, not a field.** A format band is a `format_classification`, keyed on `(battery_record, jurisdiction, rule_version)`, because **the same battery classifies differently in different states** (`_ANCHORS.md` §3; Rule 3.5). B1a renders none. But B1a must not render a single organization-wide size or format value anywhere either — doing so bakes in exactly the assumption that entity exists to prevent, and B1b then has to unpick the screen instead of filling it in.
+
+**Air travel** section, on published `small_mobility` entries only:
+
+- **Make air travel packet** (P1, P4, P6)
+- this organization's packets for the entry: date, outcome, made by, status, each linking to `/documents/[id]`
+
+**The packet sheet**, full screen on a phone:
+
+- the entry's facts, read-only
+- the questions of Rule 11.14, one group at a time, nothing preselected
+- then the outcome, the energy calculation and its citation, shown before **Issue packet**
+- when something stops it (Rule 11.17), a `HardBlockNotice` replaces the button. Damage reads: *"A damaged battery can't fly, even inside the device."* There is no way past it.
 
 **shadcn:** Card, Badge, Table, Button, Separator.
 
@@ -1189,9 +1209,9 @@ Every empty state has exactly four parts: **what is true · why · the single mo
 
 | Role | Copy | Action |
 |---|---|---|
-| P1, P6 | *"No batteries logged yet. Log your first one — photograph the label and we'll read it."* | **Log a battery** → `/batteries/new` |
+| P1, P4, P6 | *"No batteries logged yet. Log your first one — photograph the label and we'll read it."* | **Log a battery** → `/batteries/new` |
 | P2 | *"No batteries logged yet. Once your handlers start logging, containers and storage clocks appear here."* | **View containers** |
-| P3, P4 | *"No batteries logged yet."* | **View catalog** |
+| P3 | *"No batteries logged yet."* | **View catalog** |
 | P5 | *"No battery records in this organization yet. The audit log shows everything that has happened so far."* | **Open the audit log** |
 
 **Never show a create action to a role that cannot create.** A dead CTA is worse than no CTA.
@@ -1202,7 +1222,7 @@ Every empty state has exactly four parts: **what is true · why · the single mo
 
 **Where:** `/containers`, `/batteries/new` step 3, `/shipments/new` step 1.
 
-- `/containers` — P1/P2/P6: *"No containers yet. Create one to start a storage clock."* → **New container**. P3/P4/P5: the same first sentence, plus who can create one.
+- `/containers` — P1/P2/P4/P6: *"No containers yet. Create one to start a storage clock."* → **New container**. P3/P5: the same first sentence, plus who can create one.
 - **Intake step 3 with no containers** — the container picker renders a `HardBlockNotice`-styled `Alert`: *"A battery whose classification is decided needs a container before you can log it — the storage clock starts when the battery goes into one."* A battery whose classification cannot be decided yet (E-13) is logged **unplaced**, and its record says so (D-41). P1/P6 get **Create a container** inline, which returns to step 3 with it selected. Other roles get the names of who can. **The intake draft is never discarded to go create a container.**
 - `/shipments/new` step 1 — the picker is replaced by an explanatory state, not an empty list.
 
@@ -1279,7 +1299,7 @@ Entering by hand puts every field in the `Entered by you` source state; the thre
 **Where:** `/`, `/containers`, `/containers/[id]`.
 
 - `ContainerFillMeter` and the Fire code panel render the rule's own number, unit and citation (Rule 1.23). Volume or energy, whichever the rule uses.
-- Approaching and Over raise `storage_volume` alerts to P2 (Rule 9.10). Nothing is blocked.
+- Approaching and Over raise `storage_volume` alerts to P2 and P6 (Rule 9.10). Nothing is blocked.
 - No rule on file, or no method recorded: the panel says which input is missing and who can supply it. **Never a default number.**
 - A gap in the inputs reads "Can't tell", never "Within".
 

@@ -43,6 +43,8 @@ export const USER = {
   rosaOlympicManager: uid("0a000002", 9),
   /** P1 at Olympic. */
   tomOlympicHandler: uid("0a000002", 10),
+  /** b3-15 — P4 at Olympic: acts as P1 (Rule 11.7), so E-12 blocks her intake (spec §6). */
+  lenaOlympicTechnician: uid("0a000002", 11),
 } as const;
 
 export const MEMBERSHIP = {
@@ -68,6 +70,8 @@ export const MEMBERSHIP = {
   expiredInvite: uid("0a000003", 14),
   /** Invited, then withdrawn. Token state `revoked`. */
   revokedInvite: uid("0a000003", 15),
+  /** b3-15 — Lena, P4 at Olympic, the zero-record organization (spec §6). */
+  lenaOlympic: uid("0a000003", 16),
 } as const;
 
 export const TOS = {
@@ -185,6 +189,12 @@ export const JURISDICTION_RULE = {
   njProducerFilings: uid("0a000006", 43),
   /** b1b-14 — Washington's fire code for stored lithium batteries (Rule 9.7; Appendix C). */
   waFireCode: uid("0a000006", 44),
+  /** b3-15 — identifiers outside T-17, UN2800 the first (Appendix D.4; D-85 #4). */
+  federalTransportIdentifiers: uid("0a000006", 45),
+  /** b3-15 — flying with a personal mobility device (Appendix D.1, D.2). */
+  federalAirTravelMobility: uid("0a000006", 46),
+  /** b3-15 — carrying a pack back in a work vehicle (Appendix D.3). */
+  federalWorkVehicle: uid("0a000006", 47),
 } as const;
 
 export const RULE_VERSION = {
@@ -243,6 +253,16 @@ export const RULE_VERSION = {
   waFireCode2024: uid("0a000007", 47),
   /** b1b-14 — Appendix C: WAC 51-54A-0320 as proposed. **Draft — never resolves** (T-42). */
   waFireCode2027Draft: uid("0a000007", 48),
+  /** b3-15 — Appendix D.4: `transport.identifiers` 2026.1, published. */
+  transportIdentifiers2026: uid("0a000007", 49),
+  /** b3-15 — Appendix D.1: 49 CFR 175.10, published, version `2024-05-10`. */
+  airTravelMobility2024: uid("0a000007", 50),
+  /** b3-15 — Appendix D.2: proposed rule HM-215S. **Draft — never resolves** (T-42). */
+  airTravelMobilityHm215sDraft: uid("0a000007", 51),
+  /** b3-15 — Appendix D.3: 49 CFR 173.6, published, in force from 2026-09-03. */
+  workVehicle2026: uid("0a000007", 52),
+  /** b3-15 — Appendix D.4: a lead-acid family for `transport.ddr_packaging`. **Draft** — it needs its own decision. */
+  ddrPackagingLeadAcidDraft: uid("0a000007", 53),
 } as const;
 
 export const CATALOG = {
@@ -260,6 +280,21 @@ export const CATALOG = {
   harborTrollingLfp: uid("0a000008", 6),
   /** b1b-12 — zinc-air hearing-aid cells, T-01 `other`: can't tell. */
   brightlineZincAir: uid("0a000008", 7),
+  // b3-15 — Appendix D.5's nine mobility entries (fictional makers, spec §6).
+  rm12v12Agm: uid("0a000008", 8),
+  rm12v35Agm: uid("0a000008", 9),
+  rm12v55Gel: uid("0a000008", 10),
+  rm12v75Gel: uid("0a000008", 11),
+  /** 151.2 Wh — can travel as one of two spares. */
+  lm25v6Li: uid("0a000008", 12),
+  /** 252 Wh — **no UN 38.3 test summary on file**: stopped (Rule 11.17). */
+  lm25v10Li: uid("0a000008", 13),
+  /** 292.32 Wh — just under the removed-battery limit. */
+  lm25v11Li: uid("0a000008", 14),
+  /** 438.48 Wh — over the limit once removed. */
+  lm25v17Li: uid("0a000008", 15),
+  /** 1,280 Wh LFP — over the limit, and usually stays installed. */
+  lm26v50Lfp: uid("0a000008", 16),
 } as const;
 
 export const BATTERY = {
@@ -431,6 +466,10 @@ export const DOCUMENT_RENDER = {
   caNoticePacket: uid("0a000013", 4),
   /** b1b-14 — Cascade's evidence pack, Jan–Sep 2026, prepared for Sam's grant (spec §6). */
   cascadeEvidencePack: uid("0a000013", 5),
+  /** b3-15 — Omar's swap record for BR-0002, issued 2026-11-18 (spec §6). */
+  cascadeSwapRecord: uid("0a000013", 6),
+  /** b3-15 — Omar's air travel packet for LM-26V50-LFP, issued 2026-12-01 (spec §6). */
+  cascadeAirTravelPacket: uid("0a000013", 7),
 } as const;
 
 export const SHIPPING_PAPER = {
@@ -541,6 +580,10 @@ export const AUDIT = {
   tumwaterFireProfileRecorded: uid("0a000018", 13),
   /** b1b-14 — Marta issues the evidence pack prepared for Sam's grant (Rule 9.12). */
   cascadeEvidencePackIssued: uid("0a000018", 14),
+  /** b3-15 — Omar issues BR-0002's swap record (Rule 11.10). */
+  cascadeSwapRecordIssued: uid("0a000018", 15),
+  /** b3-15 — Omar makes an air travel packet (Rule 11.18). */
+  cascadeAirTravelPacketIssued: uid("0a000018", 16),
 } as const;
 
 /** b2-11 — Cascade's seeded ranking run, so the screens show a ranking before Rank now. */

@@ -283,7 +283,9 @@ describe("a gap is a gap (Rule 9.3)", () => {
     expect(profile?.status).toBe("gap");
   });
 
-  it("refuses only where no site in scope has any fire-code rule to record", () => {
+  // D-84 #11 (b3-15) — this test asserted the refusal; the pack now issues
+  // and prints the missing rule as a gap. It fails only with no site in scope.
+  it("issues where no site in scope has a fire-code rule, printing the missing rule as a gap", () => {
     const build = buildEvidencePackContent(
       inputs({
         sites: [
@@ -302,8 +304,26 @@ describe("a gap is a gap (Rule 9.3)", () => {
         ],
       }),
     );
-    expect(build.ok).toBe(false);
-    if (!build.ok) expect(build.reason).toBe("no_rule_version");
+    expect(build.ok).toBe(true);
+    if (!build.ok) return;
+    // TECHNICAL_SPEC.md §6.3's one exception: the list is empty.
+    expect(build.outcome.ruleVersionsApplied).toEqual([]);
+    const profile = build.outcome.result.sections.find(
+      (section) => section.section === "site_profile",
+    );
+    expect(profile?.status).toBe("gap");
+    expect(
+      profile?.lines.some(
+        (line) =>
+          line.kind === "gap" &&
+          line.what === "1 Test Way: fire code in force" &&
+          line.why === "No fire-code rule on file for this site's jurisdiction",
+      ),
+    ).toBe(true);
+    const reading = build.outcome.result.sections.find(
+      (section) => section.section === "fire_code_reading",
+    );
+    expect(reading?.status).toBe("gap");
   });
 
   it("prints every limit with its state and citation, and what isn't checked", () => {

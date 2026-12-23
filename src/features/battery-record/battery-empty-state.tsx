@@ -51,6 +51,8 @@ const LOG_A_BATTERY: EmptyStateAction = {
 /** §5 E-1's copy, verbatim. It is the sentence, not a paraphrase of it. */
 const EMPTY_STATE: Readonly<Record<RoleCode, EmptyStateVariant>> = {
   compliance_handler: { message: START_HERE, action: LOG_A_BATTERY },
+  // UX E-1 — P4 is on the P1 and P6 row (Rule 11.7).
+  mobility_supplier_technician: { message: START_HERE, action: LOG_A_BATTERY },
   platform_admin: { message: START_HERE, action: LOG_A_BATTERY },
   facility_manager: {
     message:
@@ -62,10 +64,6 @@ const EMPTY_STATE: Readonly<Record<RoleCode, EmptyStateVariant>> = {
     },
   },
   producer_compliance_officer: {
-    message: "No batteries logged yet.",
-    action: { label: "View catalog", route: "/catalog", capability: "read" },
-  },
-  mobility_supplier_technician: {
     message: "No batteries logged yet.",
     action: { label: "View catalog", route: "/catalog", capability: "read" },
   },

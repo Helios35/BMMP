@@ -21,20 +21,25 @@ describe("the container write set (§5.5)", () => {
     ]);
   });
 
-  it("lets P1 and P6 — and never P2 — add or remove records", () => {
+  // b3-15 — §5.5's P1 column is "P1, P4" (Rule 11.7): these two tests named
+  // P1 and P6 only, and now name P4 beside P1.
+  it("lets P1, P4 and P6 — and never P2 — add or remove records", () => {
     expect(rolesForContainerAction("add_or_remove_records")).toEqual([
       "compliance_handler",
+      "mobility_supplier_technician",
       "platform_admin",
     ]);
   });
 
-  it("gives Ship this container to P1 and P6, and Mark ready to ship to all three", () => {
+  it("gives Ship this container to P1, P4 and P6, and Mark ready to ship to all four", () => {
     expect(rolesForContainerAction("ship_this_container")).toEqual([
       "compliance_handler",
+      "mobility_supplier_technician",
       "platform_admin",
     ]);
     expect(rolesForContainerAction("mark_ready_to_ship")).toEqual([
       "compliance_handler",
+      "mobility_supplier_technician",
       "facility_manager",
       "platform_admin",
     ]);
@@ -49,17 +54,23 @@ describe("the container write set (§5.5)", () => {
     }
   });
 
-  it("gives P3, P4 and P5 nothing at all — they cannot open the page", () => {
-    for (const role of [
-      "producer_compliance_officer",
-      "mobility_supplier_technician",
-      "auditor",
-    ] as const) {
+  // b3-15 — P4 left this list: it acts as P1 (Rule 11.7).
+  it("gives P3 and P5 nothing at all — they cannot open the page", () => {
+    for (const role of ["producer_compliance_officer", "auditor"] as const) {
       for (const action of CONTAINER_ACTIONS) {
         expect(mayTakeContainerAction(role, action), `${role} ${action}`).toBe(
           false,
         );
       }
+    }
+  });
+
+  it("gives P4 exactly P1's write set (Rule 11.7)", () => {
+    for (const action of CONTAINER_ACTIONS) {
+      expect(
+        mayTakeContainerAction("mobility_supplier_technician", action),
+        action,
+      ).toBe(mayTakeContainerAction("compliance_handler", action));
     }
   });
 

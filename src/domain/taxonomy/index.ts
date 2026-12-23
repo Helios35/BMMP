@@ -162,3 +162,7 @@ export * from "./fire-code-storage-method";
 export * from "./evidence-pack-status";
 // T-74 · Evidence pack section
 export * from "./evidence-pack-section";
+// T-75 · Air travel outcome
+export * from "./air-travel-outcome";
+// T-76 · Work-vehicle answer
+export * from "./work-vehicle-answer";

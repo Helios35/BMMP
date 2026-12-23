@@ -64,6 +64,22 @@ import {
   SHIPPING_PAPER_TEMPLATE,
   ShippingPaperTemplate,
 } from "../templates/shipping-paper-template";
+import {
+  SWAP_RECORD_TEMPLATE,
+  SwapRecordTemplate,
+} from "../templates/swap-record-template";
+import {
+  AIR_TRAVEL_PACKET_TEMPLATE,
+  AirTravelPacketTemplate,
+} from "../templates/air-travel-packet-template";
+import {
+  buildSwapRecordPayload,
+  type SwapRecordContent,
+} from "@/domain/mobility/build-swap-record-payload";
+import {
+  buildAirTravelPacketPayload,
+  type AirTravelPacketContent,
+} from "@/domain/mobility/build-air-travel-packet-payload";
 
 /**
  * The document engine — `TECHNICAL_SPEC.md` §8.1–§8.4, in the order they
@@ -359,6 +375,73 @@ export function composeEvidencePack(input: {
       payload,
       outcome,
       (verificationCode) => EvidencePackTemplate({ payload, verificationCode }),
+    );
+  };
+}
+
+/**
+ * The swap record, exactly as `buildSwapRecordContent` decided it (Rules
+ * 11.10, 11.11) — issued in one deliberate act; there is no draft.
+ */
+export function composeSwapRecord(input: {
+  readonly content: RuleOutcome<SwapRecordContent>;
+  /** The site's zone — the issue instant prints in it (Rule 4.29). */
+  readonly timeZone: TimeZone;
+}): DocumentComposer {
+  return async (identity) => {
+    const outcome = accepted(
+      buildSwapRecordPayload({
+        content: input.content,
+        document: identityFor(
+          identity,
+          "swap_record",
+          SWAP_RECORD_TEMPLATE,
+          input.timeZone,
+          "",
+        ),
+      }),
+    );
+    const payload = outcome.result;
+    return compose(
+      "swap_record",
+      SWAP_RECORD_TEMPLATE,
+      payload,
+      outcome,
+      (verificationCode) => SwapRecordTemplate({ payload, verificationCode }),
+    );
+  };
+}
+
+/**
+ * The air travel packet, exactly as `buildAirTravelPacketContent` decided it
+ * (Rules 11.13–11.19) — no draft, and nothing that stops a packet reaches here.
+ */
+export function composeAirTravelPacket(input: {
+  readonly content: RuleOutcome<AirTravelPacketContent>;
+  /** The organization's zone — the making instant prints in it. */
+  readonly timeZone: TimeZone;
+}): DocumentComposer {
+  return async (identity) => {
+    const outcome = accepted(
+      buildAirTravelPacketPayload({
+        content: input.content,
+        document: identityFor(
+          identity,
+          "air_travel_packet",
+          AIR_TRAVEL_PACKET_TEMPLATE,
+          input.timeZone,
+          "",
+        ),
+      }),
+    );
+    const payload = outcome.result;
+    return compose(
+      "air_travel_packet",
+      AIR_TRAVEL_PACKET_TEMPLATE,
+      payload,
+      outcome,
+      (verificationCode) =>
+        AirTravelPacketTemplate({ payload, verificationCode }),
     );
   };
 }

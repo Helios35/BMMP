@@ -774,6 +774,7 @@ export const documentRenders: readonly DocumentRender[] = [
     batteryRecordId: null,
     evidencePackId: null,
     obligationDeadlineId: null,
+    catalogEntryId: null,
     templateKey: "shipping_paper.us.air",
     templateVersion: "2026.10",
     rendererName: "react-pdf",

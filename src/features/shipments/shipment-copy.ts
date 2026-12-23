@@ -24,7 +24,7 @@ export const ZERO_SHIPMENTS_TITLE = "No shipments yet.";
 export const ZERO_SHIPMENTS_BODY =
   "A shipment is built from containers that are labelled and ready to leave. Its shipping paper is generated before it departs.";
 export const ZERO_SHIPMENTS_WHO_CAN =
-  "A Compliance Handler or a Platform Admin builds a shipment.";
+  "A Compliance Handler, a Mobility Supplier Technician or a Platform Admin builds a shipment.";
 export const SHIPMENT_DETAIL_REASON =
   "Open the shipment to see its paper, contents and history.";
 

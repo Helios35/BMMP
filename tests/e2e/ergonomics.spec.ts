@@ -449,7 +449,8 @@ test.describe("44 × 44 px minimum interactive target", () => {
    * both viewports now assert cleanly.
    *
    * Unit 04 inherits this path: `/containers` renders the same not-linked
-   * primary for P3, P4 and P5 (`SITE_ARCHITECTURE.md` §5.4).
+   * primary for P3 and P5 (`SITE_ARCHITECTURE.md` §5.4; P4 opens rows from
+   * b3-15, Rule 11.7).
    */
   test.describe("the audit log", () => {
     test.use({ storageState: storageStateFor("p2") });
@@ -487,7 +488,7 @@ test.describe("44 × 44 px minimum interactive target", () => {
    *
    * So this asserts the trigger is **there**, on every row, and measures it
    * directly, on each route that renders non-navigable rows: `/audit` for
-   * everyone (there is no `/audit/[id]`), and `/containers` for P3, P4 and P5
+   * everyone (there is no `/audit/[id]`), and `/containers` for P3 and P5
    * (`SITE_ARCHITECTURE.md` §5.4) — added by unit 04 here rather than in a
    * second test.
    */

@@ -20,7 +20,6 @@ import type { PackagingException } from "@/domain/taxonomy/packaging-exception";
 import type { PackingGroup } from "@/domain/taxonomy/packing-group";
 import type { ShipmentStatus } from "@/domain/taxonomy/shipment-status";
 import type { TransportMode } from "@/domain/taxonomy/transport-mode";
-import type { UnTransportIdentifier } from "@/domain/taxonomy/un-transport-identifier";
 import type { WasteClassification } from "@/domain/taxonomy/waste-classification";
 import type { AppliedRuleVersion } from "@/domain/rules/outcome";
 import type { ShippingPaperLine } from "@/domain/transport/shipping-paper";
@@ -180,8 +179,12 @@ export interface ShippingPaper extends TenantScoped, Created {
   readonly shipmentId: Uuid;
   /** **Required** — a legal record cannot exist without the bytes that were issued. */
   readonly documentRenderId: Uuid;
-  /** T-17. Derived from the catalog entry plus the active decision, **never free-typed** (Rule 5.9). */
-  readonly unIdentifier: UnTransportIdentifier;
+  /**
+   * T-17, or an identifier the `transport.identifiers` version in force lists
+   * (D-85 #4). Derived from the catalog entry plus the active decision,
+   * **never free-typed** (Rule 5.9).
+   */
+  readonly unIdentifier: string;
   readonly properShippingName: string;
   readonly hazardClass: string;
   /** T-19. */
@@ -285,6 +288,14 @@ export interface DocumentRender extends TenantScoped, Created {
    * migration in `BUILD_NOTES_b1b-13-filings.md` §3.
    */
   readonly obligationDeadlineId: Uuid | null;
+  /**
+   * An air travel packet is made from a catalog entry, never a battery
+   * record (Rule 11.13) — the arc's sixth column, and the first document
+   * whose source is shared by every organization, so it is always read
+   * within the render's own organization. Argued for the first migration in
+   * `BUILD_NOTES_b3-15-mobility.md` §3.
+   */
+  readonly catalogEntryId: Uuid | null;
   readonly templateKey: string;
   /** Bumped on change; **never silently alters an issued document**. */
   readonly templateVersion: string;

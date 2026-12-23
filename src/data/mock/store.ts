@@ -48,6 +48,7 @@ import type { CatalogReferencePhoto, PhotoCheck } from "@/types/photo-check";
 import { HAZARD_RANKING_SEED } from "./hazard-ranking-seed";
 import { PRODUCER_SEED } from "./producer-seed";
 import { EVIDENCE_SEED } from "./evidence-seed";
+import { MOBILITY_SEED } from "./mobility-seed";
 import type { EvidencePack, SiteFireProfile } from "@/types/evidence";
 import type {
   ObligationDeadline,
@@ -129,6 +130,7 @@ const seededAuditEvents: readonly TenantAuditEvent[] = [
   HAZARD_RANKING_SEED.auditEvent,
   ...PRODUCER_SEED.auditEvents,
   ...EVIDENCE_SEED.auditEvents,
+  ...MOBILITY_SEED.auditEvents,
 ].map((event) => ({ ...event, organizationId: event.organizationId as Uuid }));
 
 /**
@@ -139,6 +141,7 @@ const seededDocumentRenders: readonly DocumentRender[] = [
   ...FIXTURES.documentRenders,
   ...PRODUCER_SEED.documentRenders,
   EVIDENCE_SEED.documentRender,
+  ...MOBILITY_SEED.documentRenders,
 ];
 
 /**

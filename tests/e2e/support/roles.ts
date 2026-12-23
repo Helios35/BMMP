@@ -106,6 +106,7 @@ export const PERSONA_KEYS = [
   "p1Rainier",
   "p1Olympic",
   "p2Olympic",
+  "p4Olympic",
 ] as const;
 
 export type PersonaKey = (typeof PERSONA_KEYS)[number];
@@ -145,7 +146,7 @@ export const PERSONAS: Readonly<Record<PersonaKey, FixturePersona>> = {
     fullName: "Omar Haddad",
     email: "omar.haddad@cascade-recyclers.example",
     organizationName: "Cascade Auto Recyclers",
-    note: "Gains write on /batteries/new at B3; holds none of it here.",
+    note: "Acts as P1 (Rule 11.7): logs a battery, issues its swap record, makes air travel packets. Still refused /audit, settings and /obligations.",
   },
   p5: {
     key: "p5",
@@ -191,6 +192,15 @@ export const PERSONAS: Readonly<Record<PersonaKey, FixturePersona>> = {
     email: "rosa.delgado@olympic-mobility.example",
     organizationName: "Olympic Mobility Supply",
     note: "E-12's named remedy — Olympic's binding-authority holder, the person the intake block tells Tom to ask.",
+  },
+  p4Olympic: {
+    key: "p4Olympic",
+    personaId: "P4",
+    role: "mobility_supplier_technician",
+    fullName: "Lena Ortiz",
+    email: "lena.ortiz@olympic-mobility.example",
+    organizationName: "Olympic Mobility Supply",
+    note: "b3-15 — P4 in the zero-record organization with no terms accepted: E-1's handler variant, and Log a battery leads to E-12.",
   },
 };
 

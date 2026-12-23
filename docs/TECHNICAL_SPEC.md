@@ -187,7 +187,7 @@ Built wide means all of the following, verifiable by reading `ERD.md`:
 4. **Lead-acid is a first-class chemistry from day one**, not a lithium schema with an exception. Mobility devices are mid-transition between sealed lead-acid and lithium, so both appear in the same tenant simultaneously and both must classify, store, ship and document correctly. Nothing in the schema assumes lithium.
 5. **Cell/module structure is nullable, not required.** `cell_count`, `module_count`, `cell_form_factor` are nullable because a consumer cell has no modules and a mobility pack rarely publishes cell counts. A NOT NULL here would force fake data.
 6. **Provenance covers devices, not just vehicles.** `source_device_identifier` is `text` and holds a VIN, a wheelchair serial, a scooter serial or an equipment asset tag. It is not named `vin`.
-7. **Air-transport fields exist from `0005`.** Mobility packs travel by air with their owner; B3's air-travel documentation reads `rated_energy_wh`, `ddr_flags` and `is_air_transport_prohibited`, all of which exist already.
+7. **Air-transport fields exist from `0005`.** `ddr_flags` and `is_air_transport_prohibited` drive the shipping block. The air travel packet reads the catalog entry instead, because a battery in use is never logged (Rule 11.13).
 8. **Every jurisdiction rule that will ever apply to a mobility pack can be evaluated against columns that already exist** — mass, energy, voltage, chemistry, category, removability, replaceability. B3 activates rule rows; it does not add columns.
 
 **The rule for builders, stated so there is no room for interpretation:** widening `battery_record` after `0005` for a battery class that was known in August 2026 is a defect, not a feature. If a B3 brief needs a new column on `battery_record` for a mobility pack, this specification failed and the gap is escalated at the gate rather than patched.
@@ -506,6 +506,8 @@ export interface RuleOutcome<T> {
 }
 ```
 
+An evidence pack is the one exception. Its list may be empty when no site in scope has a rule on file, and the pack prints that gap (D-84).
+
 Every table that stores a decision — `classification_decision`, `format_classification`, `storage_clock`, `shipping_paper`, `container_label`, `damage_assessment`, `alert`, `producer_obligation`, `obligation_deadline`, `grade`, `hazard_ranking` — carries `governing_rule_version_id` (named `rule_version_id` on `format_classification`, where it is part of the key) (a real FK, indexed, for querying "show me everything decided under version X") **and** an `evaluation_trace jsonb` holding the full `ruleVersionsApplied` array with its citations frozen at decision time. The FK survives; the trace is the reproduction.
 
 An auditor in 2029 asking why a battery logged in October 2026 was routed the way it was gets: the inputs, the reasoning sentence, the rule key, the version label, the citation text as it read that day, and the row that proves nobody edited it since.
@@ -549,7 +551,6 @@ export type ActionResult<T> =
 | `GET /api/documents/[id]/pdf` | Stream stored PDF bytes for view, print or reprint. **Never re-renders.** Writes a `document.reprinted` audit event when `?reprint=1`. | — | `200 application/pdf`, `Content-Disposition`, `ETag: <content_hash>`, `Cache-Control: private, no-store` | any member of the owning org |
 | `GET /api/documents/[id]/verify` | Proof that a reprint is the same document (§8.4). | — | `200` `{ id, contentHash, byteSize, renderedAt, inputSnapshotHash, verificationCode, supersededByDocumentRenderId }` | any member; P5 included |
 | `GET /api/exports/audit` | Audit log export, filtered. Streams CSV or JSON. | query: `from`, `to`, `entityTable`, `actionCode`, `format` | `200` `text/csv` or `application/json` | P2, P5, P6 |
-| `GET /api/exports/evidence-pack/[id]` | Evidence pack download (B1b). | — | `200 application/pdf` or `application/zip` | P2, P5, P6 |
 | `POST /api/webhooks/health-tester` | Third-party battery-health tester socket (B3, §11.3). | JSON + `X-BMMP-Signature` HMAC-SHA256 + `X-Idempotency-Key` | `202 { accepted: true, damageAssessmentId }` | signature only, no session |
 | `POST /api/jobs/storage-clock-alerts` | Cron. Fires each due storage-clock alert from that clock's rule-sourced `alert_schedule`. | — | `200 { evaluated, fired }` | `CRON_SECRET` bearer |
 | `POST /api/jobs/recall-sync` | Cron (B2). Refreshes recall sources, re-matches open records. | — | `200 { checked, matched }` | `CRON_SECRET` bearer |
@@ -558,6 +559,8 @@ export type ActionResult<T> =
 | `POST /api/jobs/fire-code-quantities` | Cron, route only (D-63 #6), actor `scheduled_job`. Re-checks every site with a fire-code profile, then raises and resolves its `storage_volume` alerts (Rules 9.8–9.10). | — | `200 { checked, raised }` | `CRON_SECRET` bearer |
 | `GET /api/exports/obligations` | CSV per Rule 8.16. | — | `200 text/csv` | P2, P3, P5, P6 |
 | `GET /api/health` | Liveness. No tenant data, no database write. Reports the **active adapter name** so a production instance running on mock data is externally detectable (§5.1.1). | — | `200 { status, version, adapter, visionProvider }` | public |
+
+Packs download through `/api/documents/[id]/pdf`.
 
 Route-handler errors are **RFC 9457 `application/problem+json`**: `{ type, title, status, code, detail, correlationId }`. No stack traces, ever.
 
@@ -571,17 +574,19 @@ Named, grouped by feature. Each has a Zod schema and a role set; the role set ma
 | `runLabelExtraction` | intake | Steps 2–4 of the pipeline: crop, extract, match, gate (§11.1). Appends `label_extraction`. | P1, P4, P6 |
 | `setLabelCropRegion` | intake | Human fallback when automatic region detection returns nothing or low confidence. Produces the crop as a new `intake_photo`. | P1, P4, P6 |
 | `confirmIntake` | intake | The human gate. Calls `intakeSessions.commitConfirmation` — one transaction (§11.1). | P1, P4, P6 |
-| `sendToReview` / `resolveReviewItem` | review | Moves a session in and out of `/review`; records who resolved it and how. | P1, P6 |
-| `createContainer`, `updateContainer`, `closeContainer` | containers | Container lifecycle. Closing seals the accumulation period. | P1, P2, P6 |
-| `assignBatteryToContainer` | containers | Sets `battery_record.container_id`; writes `storage_event`. | P1, P2, P6 |
-| `generateContainerLabel` | containers | Renders the label, appends `container_label` + `document_render` (§8). | P1, P2, P6 |
-| `createLot`, `updateLot` | lots | Groups containers for handling and reporting. | P1, P2, P6 |
-| `createShipment`, `addContainersToShipment` | shipments | Builds a shipment. Selecting a lot in the UI adds its containers — shipment membership has exactly one storage path (§3.2, `ERD.md` §4). | P1, P6 |
-| `generateShippingPaper` | shipments | Renders the shipping paper with emergency response information and the 24-hour number (§8.3). **Issuing is the act that offers the shipment** — it stamps `offered_at` in the same operation, so there is no separate offer action. Refuses without a successful render; the database refuses too (§10.4). | P1, P6 |
-| `recordDamageAssessment` | condition | Appends `damage_assessment`; may set `ddr_flags` and `is_air_transport_prohibited` (`BUSINESS_RULES.md` §6). | P1, P2, P6 |
+| `sendToReview` / `resolveReviewItem` | review | Moves a session in and out of `/review`; records who resolved it and how. | P1, P4, P6 |
+| `createContainer`, `updateContainer`, `closeContainer` | containers | Container lifecycle. Closing seals the accumulation period. | P1, P2, P4, P6 |
+| `assignBatteryToContainer` | containers | Sets `battery_record.container_id`; writes `storage_event`. | P1, P2, P4, P6 |
+| `generateContainerLabel` | containers | Renders the label, appends `container_label` + `document_render` (§8). | P1, P2, P4, P6 |
+| `createLot`, `updateLot` | lots | Groups containers for handling and reporting. | P1, P2, P4, P6 |
+| `createShipment`, `addContainersToShipment` | shipments | Builds a shipment. Selecting a lot in the UI adds its containers — shipment membership has exactly one storage path (§3.2, `ERD.md` §4). | P1, P4, P6 |
+| `generateShippingPaper` | shipments | Renders the shipping paper with emergency response information and the 24-hour number (§8.3). **Issuing is the act that offers the shipment** — it stamps `offered_at` in the same operation, so there is no separate offer action. Refuses without a successful render; the database refuses too (§10.4). | P1, P4, P6 |
+| `recordDamageAssessment` | condition | Appends `damage_assessment`; may set `ddr_flags` and `is_air_transport_prohibited` (`BUSINESS_RULES.md` §6). | P1, P2, P4, P6 |
+| `issueSwapRecord` | mobility | Issues a swap record for one logged pack, with its work-vehicle answer (`BUSINESS_RULES.md` Rules 11.10, 11.11). | P1, P4, P6 |
+| `makeAirTravelPacket` | mobility | Makes an air travel packet from a published catalog entry and the person's answers (`BUSINESS_RULES.md` Rules 11.13–11.19). | P1, P4, P6 |
 | `updateOrganizationProfile` | settings | Org profile, jurisdiction profile, emergency-response defaults. | P2, P6 |
 | `inviteMember`, `changeMemberRole`, `revokeMembership` | settings | Membership lifecycle. Cannot grant a role above the caller's own. | P2, P6 |
-| `proposeCatalogEntry` | catalog | Tenant-scoped proposal (`catalog_entry.organization_id` set). | P1, P2, P6 |
+| `proposeCatalogEntry` | catalog | Tenant-scoped proposal (`catalog_entry.organization_id` set). | P1, P2, P4, P6 |
 | `publishCatalogEntry`, `upsertJurisdictionRule`, `publishRuleVersion` | admin | Platform data. `publishRuleVersion` is one-way and immutable after (§6.2). | P6 only |
 | `acceptTerms` | auth | Appends `tos_acceptance` with the document hash and the training-rights grant. | any authenticated user |
 
@@ -635,6 +640,14 @@ One pure builder, `src/domain/documents/build-filing-packet-payload.ts`, returns
 ### 8.6 Evidence packs
 
 One pure builder, `src/domain/evidence/build-evidence-pack-payload.ts`, returns `RuleOutcome<DocumentPayload>` from the scope, the period, the profiles, the readings and the records each T-74 section reads. Gaps are payload values, not errors. The builder fails only when the scope holds no site. The manifest lists each included `document_render` by id and content hash.
+
+### 8.7 Swap records and air travel packets
+
+Two pure builders in `src/domain/mobility/`, each returning `RuleOutcome<DocumentPayload>`.
+
+- `build-swap-record-payload.ts` reads the record, its decision, its assessment, its container and the work-vehicle rule version.
+- `build-air-travel-packet-payload.ts` reads the catalog entry, the person's answers, the recall check and the air travel rule version.
+- A reason not to issue is an error naming the rule, never a payload.
 
 ---
 
@@ -694,8 +707,8 @@ Writer sets, defined once and referenced everywhere:
 | Set | Members | Governs |
 |---|---|---|
 | `W_INTAKE` | P1, P4 | `intake_session`, `intake_photo`, `label_extraction`, `date_code_decode`, `battery_record`, `damage_assessment` |
-| `W_STORAGE` | P1, P2 | `container`, `lot`, `storage_clock`, `storage_event`, `container_label` |
-| `W_SHIP` | P1 | `shipment`, `shipping_paper`, `classification_decision` |
+| `W_STORAGE` | P1, P2, P4 | `container`, `lot`, `storage_clock`, `storage_event`, `container_label` |
+| `W_SHIP` | P1, P4 | `shipment`, `shipping_paper`, `classification_decision` |
 | `W_ORG` | P2 | `organization`, `membership`, `site_fire_profile`, `evidence_pack` (B1b) |
 | `W_PRODUCER` | P3 | `producer_obligation`, `obligation_deadline` |
 | `R_AUDIT` | P2, P5 | `audit_event` read |
@@ -738,11 +751,11 @@ The UI hiding a button is a fifth layer and is not counted among the four.
 | `shipment` | `organization_id` | `R` | `W_SHIP` ∨ `PA` | `W_SHIP` ∨ `PA` | none (retention trigger) |
 | `shipping_paper` | `organization_id` | `R` | `W_SHIP` ∨ `PA` | **none** | **none** |
 | `container_label` | `organization_id` | `R` | `W_STORAGE` ∨ `PA` | **none** | **none** |
-| `document_render` | `organization_id` | `R` | `W_SHIP` ∨ `W_STORAGE` ∨ `PA` | **none** | **none** |
+| `document_render` | `organization_id` | `R` | `W_SHIP` ∨ `W_STORAGE` ∨ `W_PRODUCER` ∨ `PA` | **none** | **none** |
 | `damage_assessment` | `organization_id` | `R` | `W_INTAKE` ∨ `W_STORAGE` ∨ `PA` | **none** | **none** |
 | `grade` (B2) | `organization_id` | `R` | `W_INTAKE` ∨ `PA` | **none** | **none** |
 | `hazard_ranking` (B2) | `organization_id` | `R` | system (ranking run) ∨ `PA` | none — a definer trigger clears `is_current` on the superseded row | **none** |
-| `recall_match` (B2) | `organization_id` | `R` | system ∨ `W_STORAGE` (record by hand, Rule 6.23) ∨ `PA` | `W_STORAGE` (confirm) · P1 (dismiss/withdraw) ∨ `PA` | none |
+| `recall_match` (B2) | `organization_id` | `R` | system ∨ `W_STORAGE` (record by hand, Rule 6.23) ∨ `PA` | `W_STORAGE` (confirm) · P1, P4 (dismiss/withdraw) ∨ `PA` | none |
 | `jurisdiction` | — | any authenticated | `PA` | `PA` | none |
 | `jurisdiction_rule` | — | any authenticated | `PA` | `PA` | none |
 | `rule_version` | — | any authenticated | `PA` | `PA` **only while `published_at is null`** | none |
@@ -846,7 +859,7 @@ Every rule evaluator is a pure function in `src/domain`, takes `(input, Resolved
 | **§8** | Producer obligations and state registration — B1b | `src/domain/producer/*` | `producer_obligation`, `obligation_deadline`, `format_classification` | **Rule 8.2** the same battery classifies differently by state, expressed as data and never as per-state branching; **8.3** the medium-format band exists from the first migration; **8.4** obligations are dated, cited, versioned evidence; **8.6–8.16** products and states in; a band per state; obligations and deadlines out; a gap is `undetermined`, never `not_applicable`; dates only from the rule. Deadline alert offsets are platform configuration, read by `readObligationAlertConfiguration` (v1: 90, 30 and 7 days before, plus overdue); **8.17–8.23** one sales dataset; packets built from it as cited rule data; a gap is printed, never filled; a packet is not the filing |
 | **§9** | Insurance evidence and fire-code volume — B1b | `src/domain/fire-code/*` (profile, reading, states), `src/domain/evidence/*` | `site_fire_profile`, `evidence_pack`, `alert` | **Rule 9.2** per-jurisdiction versioning is a day-one property, which is why `rule_version` ships in `0003`; **9.3** a gap appears in the pack as a gap; **9.4** never a probability of ignition; **9.5** B1a warns on a crossed limit (Rule 4.26) and does no more; **9.8–9.11** one reading per site from cited rule data, a gap reads Can't tell, alerts come before a limit; **9.12–9.14** a pack built only from records held, every gap printed |
 | **§10** | Grading, damage triage and hazard ranking — B2 | `src/domain/grading/*`, `src/domain/hazard/*` | `grade`, `hazard_ranking`, `recall_match` | **Rules 10.3, 10.5** the absolute prohibition, in force now and binding on B1a work — enforced in the schema by the absence of any probability column; **10.4** relative ranking with a stated basis per factor; **10.6** BMMP's own published scheme, no false claim of conformance; **10.7** a recall association is advisory until confirmed, but a confirmed one triggers §6 immediately; **10.8** improved label reading is still label reading; **10.9** provenance binding; **10.19–10.26** hazard ranking: factor-by-factor order, no total, gaps never move an item down |
-| **§11** | Mobility and small-battery coverage — B3 | No new machinery. Category rows, rule rows, catalog rows. | Existing tables | **Rule 11.2** B3 activates, it never widens — a builder widening `battery_record` or the rules model here has found a B1a/B1b defect and raises it; **11.3** a damaged mobility pack is hard-blocked from air exactly like any other; **11.4** the allowance figure is rule data; **11.5** measured condition stays separate from assessed condition and never merges; **11.6** no hardware, any phase. The absence of a schema change is the proof (§4.2) |
+| **§11** | Mobility and small-battery coverage — B3 | `src/domain/mobility/*` | `document_render` | **11.7** P4 passes every P1 permission test; **11.11** a damaged lithium pack never reads Fits; **11.15** the larger energy is used; **11.16, 11.17** each outcome and each stop has a test |
 | **§12** | Audit, retention and export | `app.write_audit_event()`, retention guard trigger, `/api/exports/audit` | `audit_event` | **Rules 12.1** every state change; **12.2** actor, org, entity, timestamp, before, after, governing rule; **12.3, 12.4** append-only with no edit path for any role including P6; **12.5** pipeline steps audited like humans, carrying the model or rule version; **12.6** denials audited because attempts are evidence; **12.7** platform actions distinguishable; **12.8, 12.9** P2/P5/P6 see the org-wide log; **12.10–12.12** rule-sourced retention, nothing hard-deleted inside it; **12.15, 12.16** the stored rule version is the answer to “why”; **12.17, 12.18** exports scoped and themselves audited; **12.20** every timestamp carries a zone; **12.22** rule versions never edited in place; **12.24** training exports verify eligibility per record |
 
 ### 11.1 The intake pipeline — Sequential (pipeline)

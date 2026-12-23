@@ -100,8 +100,8 @@ describe("the capability map", () => {
 
   it("keeps the /containers → /containers/[id] asymmetry (§5.4)", () => {
     // The one place in B1a where a list is broader than its detail, and the
-    // most likely thing for a builder to get wrong. For P3, P4 and P5 the rows
-    // are not links.
+    // most likely thing for a builder to get wrong. For P3 and P5 the rows are
+    // not links. b3-15: P4 opens them as P1 does (Rule 11.7; SITE §5.4).
     for (const role of ROLE_CODES) {
       expect(canReadRoute(role, "/containers")).toBe(true);
     }
@@ -109,8 +109,8 @@ describe("the capability map", () => {
       canReadRoute("producer_compliance_officer", "/containers/[id]"),
     ).toBe(false);
     expect(
-      canReadRoute("mobility_supplier_technician", "/containers/[id]"),
-    ).toBe(false);
+      canWriteRoute("mobility_supplier_technician", "/containers/[id]"),
+    ).toBe(true);
     expect(canReadRoute("auditor", "/containers/[id]")).toBe(false);
     expect(canWriteRoute("compliance_handler", "/containers/[id]")).toBe(true);
     expect(canWriteRoute("facility_manager", "/containers/[id]")).toBe(true);

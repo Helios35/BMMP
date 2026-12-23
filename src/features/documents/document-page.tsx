@@ -4,6 +4,10 @@ import type { ReactElement } from "react";
 import { ContainerLabelDocument } from "@/components/documents/container-label-document";
 import { EvidencePackSummary } from "@/components/documents/evidence-pack-summary";
 import { FilingPacketSummary } from "@/components/documents/filing-packet-summary";
+import {
+  AirTravelPacketSummary,
+  SwapRecordSummary,
+} from "./components/mobility-document-summary";
 import { ShippingPaperDocument } from "@/components/documents/shipping-paper-document";
 import {
   DocumentStatusMarking,
@@ -124,6 +128,26 @@ export function DocumentPageContent({
         {marking}
         <p className="text-h1">{view.page.content.title}</p>
         <FilingPacketSummary content={view.page.content} />
+      </div>
+    );
+  }
+
+  if (view.page.kind === "swap_record") {
+    return (
+      <div className="flex flex-col gap-6" data-swap-record-page="true">
+        {marking}
+        <p className="text-h1">{view.page.content.title}</p>
+        <SwapRecordSummary content={view.page.content} />
+      </div>
+    );
+  }
+
+  if (view.page.kind === "air_travel_packet") {
+    return (
+      <div className="flex flex-col gap-6" data-air-travel-packet-page="true">
+        {marking}
+        <p className="text-h1">{view.page.content.title}</p>
+        <AirTravelPacketSummary content={view.page.content} />
       </div>
     );
   }

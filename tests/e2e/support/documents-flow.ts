@@ -57,11 +57,18 @@ export async function generateLabel(
   return new URL(page.url()).pathname.replace("/documents/", "");
 }
 
-/** The stored PDF drawn on the page, from its bytes. */
-export async function expectDrawnPdf(page: Page): Promise<void> {
+/**
+ * The stored PDF drawn on the page, from its bytes. A label and a shipping
+ * paper are one page; a swap record and an air travel packet run to two
+ * (b3-15), so the caller states the count it expects.
+ */
+export async function expectDrawnPdf(
+  page: Page,
+  { pageCount = 1 }: { readonly pageCount?: number } = {},
+): Promise<void> {
   const pages = page.locator('[data-pdf-pages="ready"]');
   await expect(pages).toBeVisible();
-  await expect(pages).toHaveAttribute("data-page-count", "1");
+  await expect(pages).toHaveAttribute("data-page-count", String(pageCount));
   await expect
     .poll(() =>
       page

@@ -128,7 +128,8 @@ const BATTERIES_THEN_CONTAINERS: readonly MobileTabSlot[] = [
  *
  * P2 works out of her containers first, so her slot 2 is Containers and slot
  * 4 Batteries, and her raised centre is the alerting filter. The centre for
- * P3, P4 and P5 is `/shipments`, restored by `b1a-05`.
+ * P3 and P5 is `/shipments`, restored by `b1a-05`. P4's tabs are P1's (UX
+ * §3.4; Rule 11.7).
  */
 export const MOBILE_TAB_SLOTS: Readonly<Record<RoleCode, MobileTabSlots>> = {
   compliance_handler: {
@@ -145,7 +146,7 @@ export const MOBILE_TAB_SLOTS: Readonly<Record<RoleCode, MobileTabSlots>> = {
   },
   mobility_supplier_technician: {
     destinations: BATTERIES_THEN_CONTAINERS,
-    centre: SHIPMENTS,
+    centre: LOG_A_BATTERY,
   },
   auditor: {
     destinations: BATTERIES_THEN_CONTAINERS,

@@ -12,7 +12,6 @@ import type { CellFormFactor } from "@/domain/taxonomy/cell-form-factor";
 import type { Chemistry } from "@/domain/taxonomy/chemistry";
 import type { PackingGroup } from "@/domain/taxonomy/packing-group";
 import type { Removability } from "@/domain/taxonomy/removability";
-import type { UnTransportIdentifier } from "@/domain/taxonomy/un-transport-identifier";
 
 /**
  * Known battery products — `ERD.md` §5.2.
@@ -59,8 +58,11 @@ export interface CatalogEntry extends Timestamped, Attributed {
   readonly ratedCapacityAh: Decimal | null;
   readonly ratedEnergyWh: Decimal | null;
   readonly massKg: Decimal | null;
-  /** T-17. Transport identity carried onto the shipping paper (Rule 5.9). */
-  readonly unIdentifier: UnTransportIdentifier | null;
+  /**
+   * T-17, or an identifier the `transport.identifiers` version in force lists
+   * (D-85 #4). Transport identity carried onto the shipping paper (Rule 5.9).
+   */
+  readonly unIdentifier: string | null;
   readonly properShippingName: string | null;
   readonly hazardClass: string | null;
   /** T-19. */

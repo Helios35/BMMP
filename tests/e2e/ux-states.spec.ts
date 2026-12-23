@@ -101,10 +101,10 @@ test.describe("the dashboard's alerts (§2.11; E-6)", () => {
     });
   });
 
-  // P3 receives obligation_deadline alerts from b1b-12 (T-44; D-78), so the
-  // role no alert is routed to is now P4.
-  test.describe("p4", () => {
-    test.use({ storageState: storageStateFor("p4") });
+  // P3 receives obligation_deadline alerts from b1b-12 (T-44; D-78), and P4
+  // P1's from b3-15 (Rule 11.7), so the role no alert is routed to is P5.
+  test.describe("p5", () => {
+    test.use({ storageState: storageStateFor("p5") });
 
     test("a role no alert is routed to reads the empty state, as a good state", async ({
       page,

@@ -138,11 +138,11 @@ export const ROUTE_ACCESS: Readonly<Record<AppRoute, RouteAccessRule>> = {
       compliance_handler: "write",
       facility_manager: "none",
       producer_compliance_officer: "none",
-      mobility_supplier_technician: "none",
+      mobility_supplier_technician: "write",
       auditor: "none",
       platform_admin: "write",
     },
-    note: "P4 gains write at B3; the map expresses that as a value change, not a rewrite.",
+    note: "P4 holds P1's write from B3 (Rule 11.7) — a value change, not a rewrite.",
   },
   "/batteries/[id]": {
     route: "/batteries/[id]",
@@ -151,11 +151,11 @@ export const ROUTE_ACCESS: Readonly<Record<AppRoute, RouteAccessRule>> = {
       compliance_handler: "write",
       facility_manager: "read",
       producer_compliance_officer: "read",
-      mobility_supplier_technician: "read",
+      mobility_supplier_technician: "write",
       auditor: "read",
       platform_admin: "write",
     },
-    note: "Only P1/P6 edit assessed condition, re-run matching or attach photos.",
+    note: "Only P1/P4/P6 edit assessed condition, re-run matching or attach photos (Rule 11.7).",
   },
 
   "/review": {
@@ -165,7 +165,7 @@ export const ROUTE_ACCESS: Readonly<Record<AppRoute, RouteAccessRule>> = {
       compliance_handler: "write",
       facility_manager: "read",
       producer_compliance_officer: "none",
-      mobility_supplier_technician: "none",
+      mobility_supplier_technician: "write",
       auditor: "none",
       platform_admin: "write",
     },
@@ -174,7 +174,7 @@ export const ROUTE_ACCESS: Readonly<Record<AppRoute, RouteAccessRule>> = {
     // gets from a confirm or void posted to the server names it (Rule 1.26).
     deniedRule: "2.22",
     note:
-      "P2 is view-only (Rule 2.22). Her view is composed for her question — which " +
+      "P4 resolves as P1 does (Rule 11.7). P2 is view-only (Rule 2.22). Her view is composed for her question — which " +
       "batteries in her containers are still unidentified — not a disabled copy of " +
       "P1's: confirm and void are absent, not greyed out (UX_SPEC.md §3.8, E-8b). " +
       "This row is why the map is a capability and not a boolean.",
@@ -186,8 +186,8 @@ export const ROUTE_ACCESS: Readonly<Record<AppRoute, RouteAccessRule>> = {
     capabilities: MEMBER_READ,
     note:
       "Reachable by all six while /containers/[id] is not — the one place in B1a " +
-      "where a list is broader than its detail. For P3, P4 and P5 the rows are not " +
-      "links (SITE_ARCHITECTURE.md §5.4).",
+      "where a list is broader than its detail. For P3 and P5 the rows are not " +
+      "links (SITE_ARCHITECTURE.md §5.4); P4 opens them as P1 does (Rule 11.7).",
   },
   "/containers/[id]": {
     route: "/containers/[id]",
@@ -196,7 +196,7 @@ export const ROUTE_ACCESS: Readonly<Record<AppRoute, RouteAccessRule>> = {
       compliance_handler: "write",
       facility_manager: "write",
       producer_compliance_officer: "none",
-      mobility_supplier_technician: "none",
+      mobility_supplier_technician: "write",
       auditor: "none",
       platform_admin: "write",
     },
@@ -219,11 +219,11 @@ export const ROUTE_ACCESS: Readonly<Record<AppRoute, RouteAccessRule>> = {
       compliance_handler: "write",
       facility_manager: "none",
       producer_compliance_officer: "none",
-      mobility_supplier_technician: "none",
+      mobility_supplier_technician: "write",
       auditor: "none",
       platform_admin: "write",
     },
-    note: "P2 hands off via the container's ready-to-ship status.",
+    note: "P2 hands off via the container's ready-to-ship status. P4 ships as P1 does (Rule 11.7).",
   },
   "/shipments/[id]": {
     route: "/shipments/[id]",
@@ -232,11 +232,11 @@ export const ROUTE_ACCESS: Readonly<Record<AppRoute, RouteAccessRule>> = {
       compliance_handler: "write",
       facility_manager: "read",
       producer_compliance_officer: "read",
-      mobility_supplier_technician: "read",
+      mobility_supplier_technician: "write",
       auditor: "read",
       platform_admin: "write",
     },
-    note: "Reprint and re-render are P1/P6.",
+    note: "Reprint and re-render are P1/P4/P6.",
   },
 
   "/documents/[id]": {
@@ -335,7 +335,7 @@ export const ROUTE_ACCESS: Readonly<Record<AppRoute, RouteAccessRule>> = {
     note:
       "B1b, D-78. P3 and P6 change products and states, run Check now, and mark " +
       "or reopen deadlines; P2 reads; P5 reads inside an unexpired grant and " +
-      "exports where it allows (Rule 8.15). P1 and P4 have no obligations page.",
+      "exports where it allows (Rule 8.15). P1 and P4 have no obligations page (Rules 8.15, 11.7).",
   },
 };
 

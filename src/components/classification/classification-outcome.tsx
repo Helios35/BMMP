@@ -61,7 +61,7 @@ const TITLE = "Classification outcome";
 const WHO_CAN_SUPPLY_RULE = `A ${ROLE_LABELS.facility_manager} or a ${ROLE_LABELS.platform_admin} can supply what is missing.`;
 
 /** Rules 3.3, 3.4 — who confirms a chemistry, in the domain's own words. */
-const WHO_CAN_CONFIRM_CHEMISTRY = `A ${ROLE_LABELS.compliance_handler} or a ${ROLE_LABELS.facility_manager} must confirm chemistry before this record can be classified.`;
+const WHO_CAN_CONFIRM_CHEMISTRY = `A ${ROLE_LABELS.compliance_handler}, a ${ROLE_LABELS.mobility_supplier_technician} or a ${ROLE_LABELS.facility_manager} must confirm chemistry before this record can be classified.`;
 
 const MISSING_INPUT_TEXT: Readonly<Record<ClassificationMissingInput, string>> =
   {

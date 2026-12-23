@@ -209,8 +209,9 @@ describe("tenant isolation", () => {
 
   it("shares the platform catalog and hides another tenant's proposals", async () => {
     const page = await mockAdapter.catalogEntries.list(HANDLER, PAGE);
-    // Three from B1a, and the four b1b-12 adds for Priya's products.
-    expect(page.items.length).toBe(7);
+    // Three from B1a, the four b1b-12 adds for Priya's products, and b3-15's
+    // nine mobility entries (Appendix D.5).
+    expect(page.items.length).toBe(16);
     for (const entry of page.items) {
       expect(entry.organizationId).toBeNull();
     }
@@ -291,13 +292,14 @@ describe("role enforcement, using the same sets Postgres uses", () => {
     // notice issued, its deadline marked done with the notice as evidence,
     // and its alert resolved (Rule 8.19); and b1b-14's two: Tumwater's
     // fire-code profile recorded, and the pack prepared for Sam's grant
-    // issued (Rules 9.6, 9.12).
+    // issued (Rules 9.6, 9.12); and b3-15's two: Omar's swap record and air
+    // travel packet issued (Rules 11.10, 11.18).
     await expect(
       mockAdapter.auditEvents.list(MANAGER, PAGE),
-    ).resolves.toHaveProperty("total", 14);
+    ).resolves.toHaveProperty("total", 16);
     await expect(
       mockAdapter.auditEvents.list(AUDITOR, PAGE),
-    ).resolves.toHaveProperty("total", 14);
+    ).resolves.toHaveProperty("total", 16);
   });
 
   it("refuses a rule-version publish from anyone but P6", async () => {

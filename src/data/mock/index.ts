@@ -164,7 +164,13 @@ import {
 import { addDecimal } from "@/domain/units";
 import { isTaxonomyValue } from "@/domain/taxonomy/lookup";
 import { PACKING_GROUPS } from "@/domain/taxonomy/packing-group";
-import { UN_TRANSPORT_IDENTIFIERS } from "@/domain/taxonomy/un-transport-identifier";
+import { civilDateInZone } from "@/domain/storage/clock-display";
+import {
+  isAcceptedShippingIdentifier,
+  TRANSPORT_IDENTIFIERS_RULE_KEY,
+  transportIdentifiersOf,
+  type RuleShippingIdentifier,
+} from "@/domain/transport/identifiers";
 import {
   ConflictError,
   DataIntegrityError,
@@ -206,7 +212,9 @@ import {
   recordFireCodeAlertsForJob,
 } from "./fire-code-writes";
 import { mockFilingPackets, mockProducerSales } from "./filing-writes";
+import { mockAirTravelPackets, mockSwapRecords } from "./mobility-writes";
 import { prohibitsAir, withDamageFlags } from "@/domain/recalls/recalled-flag";
+import { alertReachesRole } from "@/domain/access/alert-audience";
 
 /**
  * The condition door carries no request attribution (`ConditionOutcome`), so
@@ -1023,6 +1031,40 @@ function blankToNull(value: string | null): string | null {
 }
 
 /**
+ * The identifiers outside T-17 that the federal `transport.identifiers`
+ * version in force lists on `at`'s day (D-85 #4) — UN2800 the first. The
+ * catalog is platform-wide, so the version is the national one; none in
+ * force reads as none, never as a default.
+ */
+export async function shippingIdentifiersInForce(
+  ctx: RequestContext,
+  at: string,
+): Promise<readonly RuleShippingIdentifier[]> {
+  const organization = store()
+    .organizations.all()
+    .find((row) => row.id === ctx.organizationId);
+  const asOf = civilDateInZone(at, organization?.timeZone ?? "UTC");
+  const federal = store()
+    .jurisdictions.all()
+    .filter((row) => row.level === "federal");
+  for (const jurisdiction of federal) {
+    const resolution = await ruleVersions.resolve(ctx, {
+      ruleKeys: [TRANSPORT_IDENTIFIERS_RULE_KEY],
+      jurisdictionId: jurisdiction.id,
+      asOf,
+    });
+    const rules = resolution.ok
+      ? resolution.resolved.rules
+      : resolution.partial.rules;
+    const found = transportIdentifiersOf(
+      rules[TRANSPORT_IDENTIFIERS_RULE_KEY] ?? null,
+    );
+    if (found.length > 0) return found;
+  }
+  return [];
+}
+
+/**
  * D-50 — P6 edits an entry's transport identity, with a reason, as one
  * operation with its `catalog_entry.updated` row. **Every other role is
  * refused**: a shipping identifier is derived from the catalog and never typed
@@ -1059,7 +1101,10 @@ async function editTransportIdentity(
   }
   if (
     input.unIdentifier !== null &&
-    !isTaxonomyValue(UN_TRANSPORT_IDENTIFIERS, input.unIdentifier)
+    !isAcceptedShippingIdentifier(
+      input.unIdentifier,
+      await shippingIdentifiersInForce(ctx, input.at),
+    )
   ) {
     throw new ValidationError({
       userMessage: "Choose an identification number from the list.",
@@ -1154,6 +1199,7 @@ const catalogEntries: CatalogRepository = {
     return catalogBase.create(ctx, input);
   },
   editTransportIdentity,
+  shippingIdentifiersInForce,
   async get(ctx, id) {
     const entry = await catalogBase.get(ctx, id);
     if (entry === null || !catalogVisible(ctx, entry)) return null;
@@ -2097,7 +2143,7 @@ const alertBase = tenantRepository<
     (query.isOpen === undefined ||
       query.isOpen === (row.resolvedAt === null)) &&
     (query.audienceRole === undefined ||
-      row.audienceRoles.includes(query.audienceRole)) &&
+      alertReachesRole(row.audienceRoles, query.audienceRole)) &&
     matchesSearch(query.search, row.title, row.body),
   build: (ctx, input, id) => ({
     ...input,
@@ -2414,6 +2460,7 @@ const documentRenderBase = tenantAppendOnlyRepository<
       containerId?: Uuid;
       batteryRecordId?: Uuid;
       obligationDeadlineId?: Uuid;
+      catalogEntryId?: Uuid;
       verificationCode?: string;
       contentHash?: Sha256;
       search?: string;
@@ -2425,6 +2472,7 @@ const documentRenderBase = tenantAppendOnlyRepository<
     eq(query.containerId, row.containerId ?? undefined) &&
     eq(query.batteryRecordId, row.batteryRecordId ?? undefined) &&
     eq(query.obligationDeadlineId, row.obligationDeadlineId ?? undefined) &&
+    eq(query.catalogEntryId, row.catalogEntryId ?? undefined) &&
     eq(query.verificationCode, row.verificationCode) &&
     eq(query.contentHash, row.contentHash) &&
     matchesSearch(query.search, row.templateKey, row.verificationCode),
@@ -2725,6 +2773,8 @@ export const mockAdapter: DataAdapter = {
   siteFireProfiles: mockSiteFireProfiles,
   fireCodeReadings: mockFireCodeReadings,
   evidencePacks: mockEvidencePacks,
+  swapRecords: mockSwapRecords,
+  airTravelPackets: mockAirTravelPackets,
   auditEvents,
 
   objects,

@@ -127,6 +127,7 @@ export const supabaseAdapter: DataAdapter = {
     ...CRUD,
     "findCandidates",
     "editTransportIdentity",
+    "shippingIdentifiersInForce",
   ]),
   intakeSessions: unimplemented("intakeSessions", [
     ...CRUD,
@@ -230,6 +231,11 @@ export const supabaseAdapter: DataAdapter = {
     "forDocument",
     "source",
     "issue",
+  ]),
+  swapRecords: unimplemented("swapRecords", ["issue"]),
+  airTravelPackets: unimplemented("airTravelPackets", [
+    "issue",
+    "recordRefusal",
   ]),
   // `write` is the `security definer` door (§10.5, `app.write_audit_event()`).
   // It refuses here like everything else — an adapter that answered it silently

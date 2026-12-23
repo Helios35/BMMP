@@ -56,6 +56,10 @@ import type { AuditEventRepository } from "./audit";
 import type { IdentityRepository } from "./identity";
 import type { PlatformConfigurationRepository } from "./platform-configuration";
 import type { ScheduledJobRepository } from "./jobs";
+import type {
+  AirTravelPacketRepository,
+  SwapRecordRepository,
+} from "./mobility";
 
 /**
  * The contract every data adapter satisfies.
@@ -189,6 +193,9 @@ export interface DataAdapter {
   readonly siteFireProfiles: SiteFireProfileRepository;
   readonly fireCodeReadings: FireCodeReadingRepository;
   readonly evidencePacks: EvidencePackRepository;
+  // Mobility documents (B3, D-85). Rules 11.10, 11.13–11.20. No new table.
+  readonly swapRecords: SwapRecordRepository;
+  readonly airTravelPackets: AirTravelPacketRepository;
 
   // Evidence and audit — ERD.md §10.2. evidence_pack is B1b (D-24).
   readonly auditEvents: AuditEventRepository;
@@ -235,3 +242,4 @@ export * from "./photo-checks";
 export * from "./hazard-rankings";
 export * from "./producer";
 export * from "./fire-code";
+export * from "./mobility";

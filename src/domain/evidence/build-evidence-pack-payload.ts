@@ -22,7 +22,7 @@ import {
 } from "@/domain/fire-code/words";
 import { basisCivilDate } from "@/domain/hazard/words";
 import {
-  ruleOutcome,
+  evidencePackOutcome,
   type AppliedRuleVersion,
   type RuleOutcome,
 } from "@/domain/rules/outcome";
@@ -312,7 +312,7 @@ export type EvidencePackBuild =
   | { readonly ok: true; readonly outcome: RuleOutcome<EvidencePackContent> }
   | {
       readonly ok: false;
-      readonly reason: "no_site" | "no_rule_version";
+      readonly reason: "no_site";
       readonly words: string;
     };
 
@@ -857,14 +857,10 @@ export function buildEvidencePackContent(
       });
     }
   }
-  if (applied.length === 0) {
-    return {
-      ok: false,
-      reason: "no_rule_version",
-      words:
-        "No fire-code rule is on file for any site in scope, so the pack would record no rule version. An Admin adds the fire-code rule for the site's jurisdiction.",
-    };
-  }
+  // D-84 #11 — no site in scope has a fire-code rule on file: the pack still
+  // issues, and the fire-code profile and reading sections print the missing
+  // rule as a gap, site by site. It fails only when the scope holds no site
+  // (TECHNICAL_SPEC.md §6.3's one exception, §8.6).
 
   const siteKeys = new Set(inputs.sites.map((site) => site.key));
   const zone = inputs.organization.timeZone;
@@ -938,7 +934,7 @@ export function buildEvidencePackContent(
 
   return {
     ok: true,
-    outcome: ruleOutcome({
+    outcome: evidencePackOutcome({
       result: content,
       reasoning: `Evidence pack, ${periodWords}: ${content.gaps.words}`,
       ruleVersionsApplied: applied,
@@ -953,7 +949,6 @@ export function buildEvidencePackContent(
           (document) => document.documentRenderId,
         ),
       },
-      context: "evidence_pack.content",
     }),
   };
 }
@@ -1005,12 +1000,12 @@ export function buildEvidencePackPayload(input: {
   if (missing.length > 0) return { ok: false, missing };
   return {
     ok: true,
-    outcome: ruleOutcome({
+    // TECH §6.3's one exception carries through to the render (D-84 #11).
+    outcome: evidencePackOutcome({
       result: { ...pack, document },
       reasoning: content.reasoning,
       ruleVersionsApplied: content.ruleVersionsApplied,
       inputsSnapshot: content.inputsSnapshot,
-      context: "evidence_pack.render_payload",
     }),
   };
 }

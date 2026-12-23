@@ -9,9 +9,9 @@
  * anything (Rule 1.25).
  */
 
-/** `SITE_ARCHITECTURE.md` §5.4 — for P3, P4 and P5 on a container row, verbatim. */
+/** `SITE_ARCHITECTURE.md` §5.4 — for P3 and P5 on a container row, verbatim. */
 export const CONTAINER_DETAIL_ROLES_REASON =
-  "Container detail requires the Handler, Facility Manager or Admin role.";
+  "Container detail requires the Handler, Mobility Supplier Technician, Facility Manager or Admin role.";
 
 /** The unit `container.current_net_mass_kg` and `capacity_kg` are stored in (`ERD.md` §6.1). */
 export const CONTAINER_MASS_UNIT = "kg";
@@ -24,7 +24,7 @@ export const NEW_CONTAINER = "New container";
 export const ZERO_CONTAINERS_TITLE =
   "No containers yet. Create one to start a storage clock.";
 export const ZERO_CONTAINERS_WHO_CAN =
-  "A Handler, a Facility Manager or an Admin can create one.";
+  "A Handler, a Mobility Supplier Technician, a Facility Manager or an Admin can create one.";
 
 export const COLUMN_ID = "Container";
 export const COLUMN_TYPE = "Type";
@@ -137,7 +137,7 @@ export const ZERO_LOTS_TITLE = "No lots yet.";
 export const ZERO_LOTS_BODY =
   "A lot groups containers for shipping and reporting. Start one here, or when you log a battery.";
 export const ZERO_LOTS_WHO_CAN =
-  "A Compliance Handler or an Admin can start one.";
+  "A Compliance Handler, a Mobility Supplier Technician or an Admin can start one.";
 
 export const NEW_LOT = "New lot";
 export const NEW_LOT_TITLE = "Start a new lot";

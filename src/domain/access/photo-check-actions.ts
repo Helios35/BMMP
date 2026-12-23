@@ -28,6 +28,8 @@ const BY_ROLE: Readonly<
   Partial<Record<RoleCode, readonly PhotoCheckAction[]>>
 > = {
   compliance_handler: ["run_check", "decide_proposal"],
+  // Rule 11.7 — P4 holds every permission P1 holds.
+  mobility_supplier_technician: ["run_check", "decide_proposal"],
   platform_admin: [...PHOTO_CHECK_ACTIONS],
 };
 

@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { RequestContext } from "@/data/contracts";
 import { data } from "@/data";
 import { PACKING_GROUPS } from "@/domain/taxonomy/packing-group";
-import { UN_TRANSPORT_IDENTIFIERS } from "@/domain/taxonomy/un-transport-identifier";
+import { isAcceptedShippingIdentifier } from "@/domain/transport/identifiers";
 import type { RequestAttribution } from "@/features/intake/server/audit";
 import { requestAttribution } from "@/features/intake/server/session-action";
 import { firstIssue } from "@/features/intake/schemas";
@@ -138,6 +138,8 @@ export async function rejectCatalogProposal(
 
 /** Shape limits on typed text — not regulatory figures (Rule 1.23). */
 const MAX_IDENTITY_TEXT = 200;
+/** A stored identifier's shape limit (TAXONOMY.md §4.4 rule 9). */
+const MAX_IDENTIFIER_LENGTH = 40;
 
 const identityText = z
   .string()
@@ -148,10 +150,13 @@ const identityText = z
 
 const identitySchema = z.object({
   catalogEntryId: z.uuid(),
+  // A T-17 value or one the `transport.identifiers` version in force lists
+  // (D-85 #4) — checked against the list below and again by the adapter.
   unIdentifier: z
-    .enum(UN_TRANSPORT_IDENTIFIERS, {
-      error: "Choose an identification number from the list.",
-    })
+    .string({ error: "Choose an identification number from the list." })
+    .trim()
+    .min(1, "Choose an identification number from the list.")
+    .max(MAX_IDENTIFIER_LENGTH)
     .nullable(),
   properShippingName: identityText,
   hazardClass: identityText,
@@ -189,6 +194,22 @@ export async function editCatalogTransportIdentity(
     });
   }
 
+  const at = new Date().toISOString();
+  if (
+    parsed.data.unIdentifier !== null &&
+    !isAcceptedShippingIdentifier(
+      parsed.data.unIdentifier,
+      await data.catalogEntries.shippingIdentifiersInForce(ctx, at),
+    )
+  ) {
+    return actionFailed({
+      code: "VALIDATION",
+      message: "Choose an identification number from the list.",
+      field: "unIdentifier",
+      correlationId: ctx.correlationId,
+    });
+  }
+
   try {
     const entry = await data.catalogEntries.editTransportIdentity(
       ctx,
@@ -199,7 +220,7 @@ export async function editCatalogTransportIdentity(
         hazardClass: parsed.data.hazardClass,
         packingGroup: parsed.data.packingGroup,
         reason: parsed.data.reason,
-        at: new Date().toISOString(),
+        at,
         attribution: await requestAttribution(),
       },
     );
