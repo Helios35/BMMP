@@ -98,7 +98,9 @@ test.describe("P4 — Omar, the technician", () => {
     await tap(button, "Swap record");
     await page.waitForURL(/\/documents\/[^/]+$/);
     await expect(page.locator("#page-title")).toContainText("Swap record");
-    await expectDrawnPdf(page);
+    // The battery and its work-vehicle answer fill page 1; the lines filled
+    // in by hand move whole to page 2.
+    await expectDrawnPdf(page, { pageCount: 2 });
   });
 
   test("makes an air travel packet and issues it", async ({ page }) => {
@@ -118,7 +120,7 @@ test.describe("P4 — Omar, the technician", () => {
     await expect(page.locator("#page-title")).toContainText(
       "Air travel packet",
     );
-    await expectDrawnPdf(page);
+    await expectDrawnPdf(page, { pageCount: 2 });
   });
 
   test("says the battery is swollen: the packet stops, and there is no way past it", async ({
